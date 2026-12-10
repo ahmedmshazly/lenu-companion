@@ -1,0 +1,150 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Enquiry system, rebuilt (DESIGN.md §5.6, §7 slice 9;
+// RESEARCH_CONTENT_COMMERCIAL §§2.3, 3.2–3.4). Static source checks:
+// four fields only, blur validation in عامية, WhatsApp escape hatch on
+// the form / success / every error state, mascot focus/delight/oops
+// wiring, reference + lookup against the existing API endpoints, and the
+// API contract satisfied inside the marketing app (the API is untouched).
+// Run by `npm test`.
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SRC = join(ROOT, 'apps/marketing/src');
+const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const componentsCss = readFileSync(join(SRC, 'components.css'), 'utf8');
+const api = readFileSync(join(ROOT, 'apps/api/index.mjs'), 'utf8');
+
+function fnBody(src, start) {
+  const i = src.indexOf(start);
+  assert.ok(i >= 0, `${start} not found`);
+  const next = src.indexOf('\n  async function ', i + 1);
+  const end = src.indexOf('\n  return (', i);
+  const cut = [next, end].filter((x) => x > i);
+  return src.slice(i, Math.min(...cut));
+}
+
+test('the form has exactly the design’s four fields — business and budget are gone', () => {
+  for (const f of ['name="name"', 'name="phone"', 'name="sector"', 'name="message"']) {
+    assert.ok(app.includes(f), `enquiry form is missing field ${f}`);
+  }
+  assert.ok(!app.includes('name="business"'), 'old business-name field still in App.tsx');
+  assert.ok(!app.includes('name="budget"'), 'old budget field still in App.tsx');
+  assert.ok(!app.includes('enquiryBusiness'), 'enquiryBusiness copy key still in App.tsx');
+  assert.ok(!app.includes('enquiryBudget'), 'enquiryBudget copy key still in App.tsx');
+  assert.ok(!app.includes('budgetLabel'), 'budgetLabel table still in App.tsx');
+  // The sector dropdown is the design's seven options, not the old sixteen.
+  assert.ok(app.includes("const enquirySectors = ['clinic', 'lab', 'retail', 'hotel', 'restaurant', 'travel', 'other']"), 'sector dropdown is not the design’s seven options');
+  assert.ok(app.includes('enquirySectors.map((s)'), 'sector select does not use enquirySectors');
+});
+
+test('validation runs on blur, in عامية, and never wipes input on error', () => {
+  assert.ok(app.includes('blurEnquiryField'), 'no blur-validation handler');
+  assert.ok(app.includes("onBlur={(e) => blurEnquiryField('name', e.currentTarget.value)}"), 'name field has no blur validation');
+  assert.ok(app.includes("onBlur={(e) => blurEnquiryField('phone', e.currentTarget.value)}"), 'phone field has no blur validation');
+  assert.ok(app.includes("onBlur={(e) => blurEnquiryField('message', e.currentTarget.value)}"), 'message field has no blur validation');
+  assert.ok(app.includes('noValidate'), 'form does not disable native validation (native bubbles would replace the عامية errors)');
+  // Inline errors name the problem and the fix, in the visitor's words.
+  assert.ok(app.includes("enquiryNameError: 'اكتب اسمك عشان نعرف نرد عليك باسمك.'"), 'Arabic name error is not the design’s copy');
+  assert.ok(app.includes("enquiryPhoneError: 'الرقم ده شكله ناقص — اكتب رقم موبايل مصري 11 رقم، زي 01xxxxxxxxx.'"), 'Arabic phone error is not the design’s copy');
+  assert.ok(app.includes('enquiryMessageError'), 'message error key missing');
+  // The form is reset only after a successful submit — never on error.
+  const submit = fnBody(app, 'async function submitEnquiry');
+  assert.equal((submit.match(/\.reset\(\)/g) || []).length, 1, 'submitEnquiry must reset exactly once (on success)');
+  const catchBlock = submit.slice(submit.indexOf('} catch {'));
+  assert.ok(!catchBlock.includes('.reset()'), 'submitEnquiry resets the form on failure');
+  // Errors are tied to their fields for assistive tech.
+  assert.ok(app.includes('aria-invalid={enquiryErrors.name'), 'name field has no aria-invalid');
+  assert.ok(app.includes('aria-describedby={enquiryErrors.phone'), 'phone field has no aria-describedby');
+});
+
+test('phone is validated as an Egyptian mobile — 11 digits starting 01', () => {
+  assert.ok(app.includes('/^01[0-9]{9}$/'), 'Egyptian mobile rule (11 digits, 01…) not found');
+  assert.ok(app.includes("local.startsWith('+20')"), '+20 spelling is not normalised to 01…');
+  assert.ok(app.includes('inputMode="tel"'), 'phone field does not open the numeric keypad');
+  assert.ok(app.includes('enquiryPhoneError'), 'phone error key missing');
+});
+
+test('the WhatsApp escape hatch is on the form, the success state, and every error state', () => {
+  assert.ok(app.includes("enquiryWhatsAppInstead: 'أو ابعت لنا على واتساب على طول:'"), 'Arabic escape-hatch line missing');
+  assert.ok(app.includes("enquiryWhatsAppInstead: 'Or message us on WhatsApp instead:'"), 'English escape-hatch line missing');
+  assert.ok(app.includes('<p className="enquiry-whatsapp">{c.enquiryWhatsAppInstead}'), 'escape hatch is not rendered on the form');
+  assert.ok(app.includes('whatsappEnquiry'), 'pre-filled WhatsApp link (visitor sends it themself) missing');
+  // Success repeats the WhatsApp link, next to the reference.
+  const success = app.slice(app.indexOf('enquiry-success" role="status"'), app.indexOf('enquiry-success" role="status"') + 800);
+  assert.ok(success.includes('href={whatsapp}'), 'success state does not repeat the WhatsApp link');
+  // Send failure names WhatsApp with the number and links to it.
+  assert.ok(app.includes('01554684553'), 'failure copy does not carry the WhatsApp number');
+  assert.ok(app.includes('{enquiry.error ? <p role="alert">{c.enquiryFailed} <a href={whatsapp}>'), 'failure state has no WhatsApp link');
+  // No-API is a WhatsApp card, not a paragraph.
+  assert.ok(app.includes('className="enquiry-noapi"'), 'no-API WhatsApp card missing');
+  assert.ok(app.includes('href={whatsappEnquiry}>{c.whatsappLabel}'), 'no-API card has no WhatsApp button');
+  // Lookup errors point to WhatsApp too.
+  assert.ok(app.includes("{lookup.error === 'notfound' ? <p role=\"alert\">{c.lookupNotFound} <a href={whatsapp}>"), 'lookup not-found has no WhatsApp link');
+  assert.ok(app.includes("{lookup.error === 'failed' ? <p role=\"alert\">{c.lookupFailed} <a href={whatsapp}>"), 'lookup failed has no WhatsApp link');
+  // The reference is never put into a WhatsApp message (needs Ahmed's
+  // explicit approval for that specific message — not given here).
+  const prefill = app.slice(app.indexOf('const whatsappEnquiry ='), app.indexOf('const whatsappEnquiry =') + 300);
+  assert.ok(!/reference|LN-/.test(prefill), 'prefilled WhatsApp text mentions a reference');
+});
+
+test('the reply promise is the published one (2 working days) — the design’s same-day promise is unconfirmed (§5.7.13)', () => {
+  const replies = [...app.matchAll(/enquiryReply: '([^']+)'/g)].map((m) => m[1]);
+  assert.equal(replies.length, 2, 'enquiryReply must exist in both languages');
+  assert.ok(replies.some((r) => r.includes('يومي عمل')), 'Arabic reply promise is not the published "within 2 working days" wording');
+  assert.ok(replies.some((r) => r.includes('2 working days')), 'English reply promise is not the published "within 2 working days" wording');
+  assert.ok(!replies.some((r) => r.includes('في نفس اليوم') || r.includes('same working day') || r.includes('same day')), 'the unconfirmed same-day promise shipped as fact');
+});
+
+test('the mascot is wired into the enquiry flow — focus / delight / oops', () => {
+  assert.ok(app.includes('<Mascot state={enquiryMascotState}'), 'enquiry does not render the mascot with the parent-owned state');
+  assert.ok(app.includes("lookAt={enquiryMascotState === 'focus' ? enquiryFocus : null}"), 'mascot is not given lookAt in focus state');
+  assert.ok(app.includes("enquiry.reference || lookup.result ? 'delight'"), 'mascot does not show delight on success');
+  assert.ok(app.includes("enquiryHasError ? 'oops'"), 'mascot does not show oops on error');
+  assert.ok(app.includes("enquiryFocus ? 'focus' : 'follow'"), 'mascot does not show focus while a field has focus');
+  // focus aims at the focused field's inline-start third (viewport coords).
+  assert.ok(app.includes('getBoundingClientRect()'), 'focus aim does not measure the focused field');
+  assert.ok(app.includes('r.right - r.width / 6'), 'focus aim does not use the inline-start third in RTL');
+  assert.ok(app.includes('r.left + r.width / 6'), 'focus aim does not use the inline-start third in LTR');
+  // The mascot sits in the flow next to the heading — never overlapping.
+  assert.ok(app.includes('<div className="enquiry-mascot">'), 'enquiry mascot container missing');
+  assert.ok(componentsCss.includes('.enquiry-mascot{width:72px'), 'enquiry mascot has no small in-flow size rule');
+});
+
+test('submit returns a reference and the lookup keeps working against the existing endpoints', () => {
+  const submit = fnBody(app, 'async function submitEnquiry');
+  assert.ok(submit.includes("fetch(apiUrl + '/v1/public/leads'"), 'submit does not POST to /v1/public/leads');
+  assert.ok(submit.includes("method: 'POST'"), 'submit is not a POST');
+  assert.ok(submit.includes('d.reference'), 'submit does not keep the returned reference');
+  assert.ok(app.includes('enquirySuccessRef'), 'success state does not show the reference');
+  const lookup = fnBody(app, 'async function submitLookup');
+  assert.ok(lookup.includes("fetch(apiUrl + '/v1/public/leads/' + encodeURIComponent(reference)"), 'lookup does not GET /v1/public/leads/:reference');
+  assert.ok(lookup.includes("'?phone=' + encodeURIComponent(phone)"), 'lookup does not pass the phone');
+  // The five API statuses map to the design's four display states (§5.6).
+  for (const s of ['وصلنا طلبك', 'بنتواصل معاك', 'بعتنا لك الديمو', 'تم الاتفاق', 'مغلق — لم يتم الاتفاق']) {
+    assert.ok(app.includes(s), `lookup display state missing: ${s}`);
+  }
+  for (const s of ['We received your enquiry', 'We are in touch with you', 'We sent you the demo', 'Agreed', 'Closed — no agreement']) {
+    assert.ok(app.includes(s), `lookup display state missing: ${s}`);
+  }
+});
+
+test('the API contract is satisfied inside the marketing app — the API is untouched', () => {
+  // The API still requires business (min 2) and message (min 10).
+  assert.ok(api.includes('business:z.string().trim().min(2).max(120)'), 'API no longer requires business — contract assumption broken');
+  assert.ok(api.includes('message:z.string().trim().min(10).max(1000)'), 'API no longer requires message (min 10) — contract assumption broken');
+  const submit = fnBody(app, 'async function submitEnquiry');
+  // Budget is omitted (optional in the API); business comes from the
+  // sector label, never from a form field the visitor no longer sees.
+  assert.ok(!submit.includes('budget:'), 'submit still sends a budget');
+  assert.ok(submit.includes('sectorLabel.ar[sectorValue]'), 'submit does not derive business from the sector label');
+  assert.ok(submit.includes("'غير محدد'"), 'submit has no fallback business value for an unpicked sector');
+  // An empty message becomes a system note — never a fabricated message.
+  assert.ok(submit.includes("'طلب من الموقع — بدون تفاصيل إضافية.'"), 'empty message has no system-note fallback');
+  // The lookup normalises the phone the same way as the submit.
+  const lookupFn = fnBody(app, 'async function submitLookup');
+  assert.ok(lookupFn.includes('normalizeEgyptianPhone'), 'lookup does not normalise the phone like the submit does');
+});

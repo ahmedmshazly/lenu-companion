@@ -407,3 +407,26 @@ details p{color:var(--color-text-muted)}
   .process-before-after-grid{grid-template-columns:1fr;gap:var(--space-5)}
   .process-after{border-inline-start:0;border-top:1px solid var(--color-line);padding-inline-start:0;padding-top:var(--space-5)}
 }
+
+/* --- Slice 9: Enquiry system, rebuilt (DESIGN.md §5.6, §7 slice 9) ---
+ * Four fields, blur validation, WhatsApp escape hatch at equal weight,
+ * the mascot as the feedback (focus/delight/oops) next to the heading —
+ * in the flow, never overlapping the form. Error text and the invalid
+ * border use the AA action token, never coral (see the guard test). The
+ * success reference is large LTR type; the no-API state is a WhatsApp
+ * card, not a paragraph. */
+.enquiry-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.enquiry-head h3{margin:0}
+.enquiry-mascot{width:72px;flex:none}
+.enquiry-mascot svg{width:100%;height:auto;display:block}
+.enquiry-form input[aria-invalid="true"],.enquiry-form textarea[aria-invalid="true"]{border-color:var(--color-text-action)}
+.field-error{display:block;font-size:13px;font-weight:500;color:var(--color-text-action)}
+.enquiry-form>p{grid-column:1/-1;margin:0}
+.enquiry-reply{font-size:14px;color:var(--color-text-muted)}
+.enquiry-whatsapp{font-size:14px}
+.enquiry-whatsapp a{color:var(--color-text-action);font-weight:700}
+.enquiry-success p{margin:0 0 12px}
+.enquiry-success-ref{font-size:18px}
+.enquiry-success-ref strong{font-size:22px}
+.enquiry-noapi{border:1px solid var(--color-line);border-radius:20px;background:var(--color-surface-peach);padding:24px}
+.enquiry-noapi p{margin:0 0 16px}

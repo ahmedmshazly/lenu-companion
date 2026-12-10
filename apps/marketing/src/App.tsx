@@ -7,7 +7,7 @@ import OperationsIllustration from './components/illustrations/Operations';
 import PresenceIllustration from './components/illustrations/Presence';
 import { useLanguage } from './useLanguage';
 import { useReducedMotion } from './lib/useReducedMotion';
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react';
 
 const portal = import.meta.env.VITE_PORTAL_URL || 'https://app.lenu.me';
 const apiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
@@ -25,12 +25,60 @@ const sectorLabel: Record<'ar' | 'en', Record<Sector, string>> = {
   en: { clinic: 'Clinic', lab: 'Medical lab', furniture: 'Furniture', education: 'Academy or learning centre', 'real-estate': 'Real estate', automotive: 'Cars', hotel: 'Hotel', retail: 'Retail', gym: 'Gym or sports club', travel: 'Travel', pharmacy: 'Pharmacy', restaurant: 'Restaurant or café', wedding: 'Wedding hall', 'car-rental': 'Car rental', printing: 'Printing & advertising', other: 'Something else' },
 };
 
-const budgets = ['under-10k', '10-25k', '25-50k', 'over-50k', 'not-sure'] as const;
-type Budget = (typeof budgets)[number];
-const budgetLabel: Record<'ar' | 'en', Record<Budget, string>> = {
-  ar: { 'under-10k': 'أقل من 10,000 جنيه', '10-25k': '10,000 – 25,000 جنيه', '25-50k': '25,000 – 50,000 جنيه', 'over-50k': 'أكثر من 50,000 جنيه', 'not-sure': 'لست متأكداً بعد' },
-  en: { 'under-10k': 'Under EGP 10,000', '10-25k': 'EGP 10,000 – 25,000', '25-50k': 'EGP 25,000 – 50,000', 'over-50k': 'Over EGP 50,000', 'not-sure': 'Not sure yet' },
-};
+// Slice 9 — enquiry validation + the API contract (DESIGN.md §5.6, §7
+// slice 9; RESEARCH_CONTENT_COMMERCIAL §§2.3, 3.2). The rebuilt form asks
+// four things only. Validation is per field, on blur, in plain Egyptian
+// عامية that says what happened and how to fix it — never blaming the
+// visitor. Input is never wiped on error: the form is only reset after a
+// successful submit.
+//
+// API contract (apps/api/index.mjs `publicLeadSchema`, strict — read
+// before changing this form): `business` (min 2) and `message` (min 10)
+// are REQUIRED by the API, and `sector` must be one of the 16 API sectors.
+// The API is NOT modified in this slice; the marketing app satisfies the
+// contract instead (see submitEnquiry): the business descriptor becomes
+// the chosen sector's Arabic label (or "غير محدد"), an empty message
+// becomes a system note, and budget is omitted (optional in the API).
+// The phone rule is the design's: an Egyptian mobile, 11 digits starting
+// 01 — the API's own regex is looser, so the stricter client rule is what
+// the visitor sees, and the normalised 01… form is what is sent (and what
+// the lookup matches against, so +20/01 spellings of one number agree).
+
+// The design's seven sector options (DESIGN.md §5.6). `محل` maps to the
+// API's `retail`; an unpicked sector is sent as `other` — the API's
+// unspecified bucket — never as a fabricated sector.
+const enquirySectors = ['clinic', 'lab', 'retail', 'hotel', 'restaurant', 'travel', 'other'] as const;
+
+function normalizeEgyptianPhone(raw: string): string | null {
+  const digits = raw.replace(/[\s()\-]/g, '');
+  let local = digits;
+  if (local.startsWith('+20')) local = '0' + local.slice(3);
+  else if (local.startsWith('20') && local.length === 12) local = '0' + local.slice(2);
+  return /^01[0-9]{9}$/.test(local) ? local : null;
+}
+
+type EnquiryErrors = { name?: string; phone?: string; message?: string };
+
+function enquiryFieldError(field: 'name' | 'phone' | 'message', value: string): string | undefined {
+  if (field === 'name') return value.trim().length < 2 ? 'name' : undefined;
+  if (field === 'phone') return normalizeEgyptianPhone(value) ? undefined : 'phone';
+  const msg = value.trim();
+  // Optional field — but a non-empty message shorter than 10 chars is
+  // rejected by the API, so it is asked for a little more, not silently
+  // dropped or padded.
+  return msg.length > 0 && msg.length < 10 ? 'message' : undefined;
+}
+
+function validateEnquiry(values: { name: string; phone: string; message: string }): EnquiryErrors {
+  const errors: EnquiryErrors = {};
+  const n = enquiryFieldError('name', values.name);
+  if (n) errors.name = n;
+  const p = enquiryFieldError('phone', values.phone);
+  if (p) errors.phone = p;
+  const m = enquiryFieldError('message', values.message);
+  if (m) errors.message = m;
+  return errors;
+}
 
 // The 15 sector demos. Links only — the demos themselves are untouched.
 // Order is the sector priority (DESIGN.md §4.1.4, slice 6): Sohag sectors
@@ -289,28 +337,33 @@ const copy = {
     contactText: 'Tell us what you want to improve. We’ll explore the practical options together — or check an enquiry you already sent.',
     enquiryTitle: 'Send an enquiry',
     enquiryName: 'Your name',
-    enquiryBusiness: 'Business name',
-    enquiryPhone: 'Phone / WhatsApp',
-    enquirySector: 'What kind of business?',
-    enquiryMessage: 'What do you want to improve?',
-    enquiryBudget: 'Rough budget (optional)',
-    enquirySend: 'Send enquiry',
+    enquiryPhone: 'Your mobile number (WhatsApp)',
+    enquirySector: 'What kind of business? (optional)',
+    enquiryMessage: 'What exactly do you want? (optional)',
+    enquirySend: 'Send your enquiry — we’ll reply on WhatsApp',
     enquirySending: 'Sending…',
-    enquirySuccess: 'Received. Your reference number is',
-    enquiryReply: 'Ahmed replies within 2 working days. Keep your reference number — you can check your enquiry’s status with it below.',
-    enquiryFailed: 'The form could not send right now. Please message us on WhatsApp instead — mention what you want to improve.',
-    enquiryNoApi: 'The online form needs the workspace connection. For now, please message us on WhatsApp — mention what you want to improve.',
+    enquirySuccessName: 'Got your message,',
+    enquirySuccessReply: 'We will reply on WhatsApp within 2 working days.',
+    enquirySuccessRef: 'Your reference number:',
+    enquirySuccessKeep: 'Keep it — you can ask about your enquiry below.',
+    enquiryReply: 'Ahmed replies within 2 working days. Asking costs nothing and commits you to nothing.',
+    enquiryNameError: 'Write your name so we can reply to you by name.',
+    enquiryPhoneError: 'That number looks incomplete — write an Egyptian mobile number, 11 digits, like 01xxxxxxxxx.',
+    enquiryMessageError: 'Write one line about what you need, even two words — so we can reply with something useful.',
+    enquiryFailed: 'Your message didn’t go through — your connection may be weak. Try again, or message us on WhatsApp right away: 01554684553.',
+    enquiryNoApi: 'The online form is not working right now — message us on WhatsApp right away and tell us what you need.',
+    enquiryWhatsAppInstead: 'Or message us on WhatsApp instead:',
     lookupTitle: 'Check an enquiry',
     lookupRef: 'Reference number (e.g. LN-ABC123)',
-    lookupPhone: 'The phone number you used',
+    lookupPhone: 'The mobile number you sent it with',
     lookupButton: 'Check status',
     lookupChecking: 'Checking…',
     lookupNotFound: 'No enquiry matches that reference and phone number. Check the details, or message us on WhatsApp.',
     lookupFailed: 'Could not check right now. Try again, or message us on WhatsApp.',
-    statusNew: 'New — received, awaiting review',
-    statusQualified: 'Qualified — we are preparing a proposal',
-    statusProposal: 'Proposal — an offer has been prepared',
-    statusWon: 'Agreed — work is starting',
+    statusNew: 'We received your enquiry',
+    statusQualified: 'We are in touch with you',
+    statusProposal: 'We sent you the demo',
+    statusWon: 'Agreed',
     statusLost: 'Closed — no agreement',
     sign: 'Client workspace',
     privacy: 'Privacy',
@@ -437,30 +490,35 @@ const copy = {
     founderLinks: 'الموقع والبحث',
     contact: 'خلّينا نسهّل الخطوة الجاية.',
     contactText: 'احكِ لنا عن العمل الذي تريد تطويره، ونستكشف الحلول العملية معاً — أو تابع طلباً أرسلته من قبل.',
-    enquiryTitle: 'أرسل طلبك',
+    enquiryTitle: 'ابعت طلبك',
     enquiryName: 'اسمك',
-    enquiryBusiness: 'اسم النشاط',
-    enquiryPhone: 'الهاتف / واتساب',
-    enquirySector: 'ما نوع النشاط؟',
-    enquiryMessage: 'ماذا تريد أن تطوّر؟',
-    enquiryBudget: 'الميزانية التقريبية (اختياري)',
-    enquirySend: 'أرسل الطلب',
+    enquiryPhone: 'رقم موبايلك (واتساب)',
+    enquirySector: 'نشاطك إيه؟ (اختياري)',
+    enquiryMessage: 'عايز إيه بالظبط؟ (اختياري)',
+    enquirySend: 'ابعت طلبك — وهنرد عليك على واتساب',
     enquirySending: 'جارٍ الإرسال…',
-    enquirySuccess: 'تم الاستلام. رقم مرجعك هو',
-    enquiryReply: 'يرد أحمد خلال يومي عمل. احتفظ برقم المرجع — يمكنك به متابعة حالة طلبك أدناه.',
-    enquiryFailed: 'تعذّر إرسال النموذج الآن. راسلنا على واتساب بدلاً من ذلك — واذكر ما تريد تطويره.',
-    enquiryNoApi: 'النموذج الإلكتروني يحتاج اتصال مساحة العمل. في الوقت الحالي، راسلنا على واتساب — واذكر ما تريد تطويره.',
+    enquirySuccessName: 'وصلتنا رسالتك، يا',
+    enquirySuccessReply: 'هنرد عليك على واتساب خلال يومي عمل.',
+    enquirySuccessRef: 'رقم طلبك:',
+    enquirySuccessKeep: 'احتفظ بيه — تقدر تسأل عنه من تحت.',
+    enquiryReply: 'أحمد بيرد خلال يومي عمل. الطلب مش بيلزمك بحاجة.',
+    enquiryNameError: 'اكتب اسمك عشان نعرف نرد عليك باسمك.',
+    enquiryPhoneError: 'الرقم ده شكله ناقص — اكتب رقم موبايل مصري 11 رقم، زي 01xxxxxxxxx.',
+    enquiryMessageError: 'اكتب سطر واحد عن اللي محتاجه، حتى لو كلمتين — عشان نرد عليك رد مفيد.',
+    enquiryFailed: 'الرسالة ما اتبعتتش — النت عندك ممكن يكون ضعيف. جرّب تاني، أو ابعت لنا على واتساب على طول: 01554684553.',
+    enquiryNoApi: 'الفورم مش شغالة دلوقتي — ابعت لنا على واتساب على طول، وقولنا عايز إيه.',
+    enquiryWhatsAppInstead: 'أو ابعت لنا على واتساب على طول:',
     lookupTitle: 'تابع طلبك',
     lookupRef: 'رقم المرجع (مثال: LN-ABC123)',
-    lookupPhone: 'رقم الهاتف الذي استخدمته',
+    lookupPhone: 'رقم الموبايل اللي بعتّ بيه',
     lookupButton: 'تحقق من الحالة',
     lookupChecking: 'جارٍ التحقق…',
     lookupNotFound: 'لا يوجد طلب يطابق هذا المرجع ورقم الهاتف. راجع البيانات، أو راسلنا على واتساب.',
     lookupFailed: 'تعذّر التحقق الآن. حاول مرة أخرى، أو راسلنا على واتساب.',
-    statusNew: 'جديد — تم الاستلام وبانتظار المراجعة',
-    statusQualified: 'مؤهل — نجهّز عرضاً',
-    statusProposal: 'عرض — تم إعداد العرض',
-    statusWon: 'تم الاتفاق — بدأ العمل',
+    statusNew: 'وصلنا طلبك',
+    statusQualified: 'بنتواصل معاك',
+    statusProposal: 'بعتنا لك الديمو',
+    statusWon: 'تم الاتفاق',
     statusLost: 'مغلق — لم يتم الاتفاق',
     sign: 'مساحة العملاء',
     privacy: 'الخصوصية',
@@ -513,8 +571,47 @@ export default function App() {
   const [postsFailed, setPostsFailed] = useState(false);
   const [openPost, setOpenPost] = useState<{ post: Post; comments: Comment[] } | null>(null);
   const [commentSent, setCommentSent] = useState(false);
-  const [enquiry, setEnquiry] = useState<{ sending: boolean; reference: string; error: string; noApi: boolean }>({ sending: false, reference: '', error: '', noApi: false });
+  const [enquiry, setEnquiry] = useState<{ sending: boolean; reference: string; error: string; noApi: boolean; name: string }>({ sending: false, reference: '', error: '', noApi: false, name: '' });
   const [lookup, setLookup] = useState<{ checking: boolean; result: string; error: string }>({ checking: false, result: '', error: '' });
+
+  // Slice 9 — enquiry mascot (DESIGN.md §2.3, §7 slice 9): the parent
+  // owns the state; Mascot only renders it. `delight` on submit/lookup
+  // success, `oops` on any enquiry or lookup error, `focus` (pupils aimed
+  // at the focused field's inline-start third) while a field has focus,
+  // `follow` otherwise. The mascot sits in the flow next to the heading —
+  // it never overlaps the form, never hides an error, and never carries
+  // information the text does not also carry.
+  const [enquiryErrors, setEnquiryErrors] = useState<EnquiryErrors>({});
+  const [enquiryFocus, setEnquiryFocus] = useState<{ x: number; y: number } | null>(null);
+  const enquiryHasError = Boolean(enquiry.error || enquiry.noApi || lookup.error || enquiryErrors.name || enquiryErrors.phone || enquiryErrors.message);
+  const enquiryMascotState: MascotState = enquiry.reference || lookup.result ? 'delight' : enquiryHasError ? 'oops' : enquiryFocus ? 'focus' : 'follow';
+
+  function handleEnquiryFocus(e: FocusEvent<HTMLElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const rtl = document.documentElement.dir !== 'ltr';
+    // The focused element's inline-start third (DESIGN.md §2.3 `focus`):
+    // the right third in RTL, the left third in LTR.
+    setEnquiryFocus({ x: rtl ? r.right - r.width / 6 : r.left + r.width / 6, y: r.top + r.height / 2 });
+  }
+  function handleEnquiryBlur() { setEnquiryFocus(null); }
+  function blurEnquiryField(field: 'name' | 'phone' | 'message', value: string) {
+    handleEnquiryBlur();
+    const err = enquiryFieldError(field, value);
+    setEnquiryErrors((cur) => {
+      const next: EnquiryErrors = { ...cur };
+      if (err) next[field] = err;
+      else delete next[field];
+      return next;
+    });
+  }
+  function clearEnquiryFieldError(field: 'name' | 'phone' | 'message') {
+    setEnquiryErrors((cur) => {
+      if (!cur[field]) return cur;
+      const next: EnquiryErrors = { ...cur };
+      delete next[field];
+      return next;
+    });
+  }
 
   // Slice 6 — Demo index (DESIGN.md §4.1.4, §7 slice 6; RESEARCH_DESIGN
   // principle 2.2: the work is the menu). One row open at a time; the open
@@ -612,6 +709,11 @@ export default function App() {
   }, []);
 
   const link = portal + '/?lang=' + lang;
+  // Slice 9 — the WhatsApp escape hatch with a pre-filled message (the
+  // visitor sends it themself; Lenu sends nothing). No reference number is
+  // ever put into a WhatsApp message — that needs Ahmed's explicit
+  // approval for that specific message, and it is not given here.
+  const whatsappEnquiry = whatsapp + '?text=' + encodeURIComponent(lang === 'ar' ? 'سلام، عايز أبعت طلب من الموقع.' : 'Hi, I would like to send an enquiry from the site.');
 
   async function openPostDetail(slug: string) {
     if (!apiUrl) return;
@@ -640,17 +742,35 @@ export default function App() {
 
   async function submitEnquiry(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!apiUrl) { setEnquiry({ sending: false, reference: '', error: '', noApi: true }); return; }
     const fd = new FormData(e.currentTarget);
-    setEnquiry({ sending: true, reference: '', error: '', noApi: false });
-    const body = { name: String(fd.get('name') || ''), business: String(fd.get('business') || ''), phone: String(fd.get('phone') || ''), sector: String(fd.get('sector') || 'other'), message: String(fd.get('message') || ''), budget: String(fd.get('budget') || '') || undefined, website: '' };
+    const name = String(fd.get('name') || '');
+    const phoneRaw = String(fd.get('phone') || '');
+    const sector = String(fd.get('sector') || '') as Sector | '';
+    const messageRaw = String(fd.get('message') || '');
+    // Validate on submit as well as on blur. On error the input is left
+    // exactly as typed — nothing is wiped, nothing is reset.
+    const errors = validateEnquiry({ name, phone: phoneRaw, message: messageRaw });
+    if (Object.keys(errors).length > 0) { setEnquiryErrors(errors); return; }
+    setEnquiryErrors({});
+    const nameTrimmed = name.trim();
+    if (!apiUrl) { setEnquiry({ sending: false, reference: '', error: '', noApi: true, name: nameTrimmed }); return; }
+    const phone = normalizeEgyptianPhone(phoneRaw) || phoneRaw.trim();
+    const sectorValue = (sector || 'other') as Sector;
+    // API contract, satisfied inside the marketing app (see the note above
+    // `enquirySectors` — the API is untouched): `business` is the chosen
+    // sector's Arabic label, so the workspace lead title reads e.g.
+    // "عيادة — أحمد", or "غير محدد" when no sector was picked; an empty
+    // message becomes a system note, never a fabricated visitor message;
+    // `budget` is omitted (optional in the API).
+    const body = { name: nameTrimmed, business: sectorValue === 'other' ? 'غير محدد' : sectorLabel.ar[sectorValue], phone, sector: sectorValue, message: messageRaw.trim() || 'طلب من الموقع — بدون تفاصيل إضافية.', website: '' };
+    setEnquiry({ sending: true, reference: '', error: '', noApi: false, name: nameTrimmed });
     try {
       const r = await fetch(apiUrl + '/v1/public/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!r.ok) throw Error('enquiry failed');
       const d = await r.json();
-      setEnquiry({ sending: false, reference: d.reference || '', error: '', noApi: false });
+      setEnquiry({ sending: false, reference: d.reference || '', error: '', noApi: false, name: nameTrimmed });
       e.currentTarget.reset();
-    } catch { setEnquiry({ sending: false, reference: '', error: 'failed', noApi: false }); }
+    } catch { setEnquiry({ sending: false, reference: '', error: 'failed', noApi: false, name: nameTrimmed }); }
   }
 
   async function submitLookup(e: FormEvent<HTMLFormElement>) {
@@ -658,7 +778,10 @@ export default function App() {
     if (!apiUrl) { setLookup({ checking: false, result: '', error: 'failed' }); return; }
     const fd = new FormData(e.currentTarget);
     const reference = String(fd.get('reference') || '').trim().toUpperCase();
-    const phone = String(fd.get('phone') || '').trim();
+    // Normalised the same way as the enquiry phone, so a visitor who
+    // submitted as +20… finds their enquiry by typing 01… (and vice
+    // versa); the API matches the stored phone exactly.
+    const phone = normalizeEgyptianPhone(String(fd.get('phone') || '')) || String(fd.get('phone') || '').trim();
     setLookup({ checking: true, result: '', error: '' });
     try {
       const r = await fetch(apiUrl + '/v1/public/leads/' + encodeURIComponent(reference) + '?phone=' + encodeURIComponent(phone));
@@ -1025,35 +1148,59 @@ export default function App() {
               </div>
             </div>
 
+            {/* Slice 9 — Enquiry system, rebuilt (DESIGN.md §5.6, §7 slice 9).
+                Four fields only: name, mobile (WhatsApp), sector (optional),
+                what they want (optional). Business name and budget are gone
+                as questions — the API contract for them is satisfied inside
+                submitEnquiry, not by asking the visitor. Validation on blur,
+                inline عامية errors, input never wiped on error. The WhatsApp
+                escape hatch sits on the form, on the success state, and on
+                every error state, at the same weight as the form itself.
+                The mascot is the feedback (focus/delight/oops) next to the
+                heading, in the flow — never overlapping the form. The
+                lookup below keeps the existing endpoints and the reference
+                the visitor was given. */}
             <div className="enquiry">
-              <h3>{c.enquiryTitle}</h3>
-              {enquiry.reference ? (
-                <p role="status">{c.enquirySuccess} <strong dir="ltr">{enquiry.reference}</strong>. {c.enquiryReply}</p>
+              <div className="enquiry-head">
+                <h3>{c.enquiryTitle}</h3>
+                <div className="enquiry-mascot"><Mascot state={enquiryMascotState} lookAt={enquiryMascotState === 'focus' ? enquiryFocus : null} /></div>
+              </div>
+              {enquiry.noApi ? (
+                <div className="enquiry-noapi" role="alert">
+                  <p>{c.enquiryNoApi}</p>
+                  <a className="primary" href={whatsappEnquiry}>{c.whatsappLabel} · <span dir="ltr">{whatsappNumber}</span></a>
+                </div>
+              ) : enquiry.reference ? (
+                <div className="enquiry-success" role="status">
+                  <p>{c.enquirySuccessName} {enquiry.name}. {c.enquirySuccessReply}</p>
+                  <p className="enquiry-success-ref">{c.enquirySuccessRef} <strong dir="ltr">{enquiry.reference}</strong></p>
+                  <p>{c.enquirySuccessKeep}</p>
+                  <p><a className="secondary" href={whatsapp}>{c.whatsappLabel} · <span dir="ltr">{whatsappNumber}</span></a></p>
+                </div>
               ) : (
-                <form className="enquiry-form" onSubmit={(e) => void submitEnquiry(e)}>
-                  <label>{c.enquiryName}<input name="name" minLength={2} maxLength={80} required /></label>
-                  <label>{c.enquiryBusiness}<input name="business" minLength={2} maxLength={120} required /></label>
-                  <label>{c.enquiryPhone}<input name="phone" type="tel" minLength={6} maxLength={20} required dir="ltr" /></label>
-                  <label>{c.enquirySector}<select name="sector">{sectors.map((s) => <option key={s} value={s}>{sectorLabel[lang][s]}</option>)}</select></label>
-                  <label className="full">{c.enquiryMessage}<textarea name="message" minLength={10} maxLength={1000} rows={4} required /></label>
-                  <label>{c.enquiryBudget}<select name="budget"><option value="">{lang === 'ar' ? '—' : '—'}</option>{budgets.map((b) => <option key={b} value={b}>{budgetLabel[lang][b]}</option>)}</select></label>
+                <form className="enquiry-form" noValidate onSubmit={(e) => void submitEnquiry(e)}>
+                  <label>{c.enquiryName}<input name="name" type="text" autoComplete="name" maxLength={80} required aria-invalid={enquiryErrors.name ? true : undefined} aria-describedby={enquiryErrors.name ? 'enquiry-name-error' : undefined} onFocus={handleEnquiryFocus} onBlur={(e) => blurEnquiryField('name', e.currentTarget.value)} onChange={() => clearEnquiryFieldError('name')} />{enquiryErrors.name ? <span className="field-error" id="enquiry-name-error">{c.enquiryNameError}</span> : null}</label>
+                  <label>{c.enquiryPhone}<input name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={20} required dir="ltr" aria-invalid={enquiryErrors.phone ? true : undefined} aria-describedby={enquiryErrors.phone ? 'enquiry-phone-error' : undefined} onFocus={handleEnquiryFocus} onBlur={(e) => blurEnquiryField('phone', e.currentTarget.value)} onChange={() => clearEnquiryFieldError('phone')} />{enquiryErrors.phone ? <span className="field-error" id="enquiry-phone-error">{c.enquiryPhoneError}</span> : null}</label>
+                  <label>{c.enquirySector}<select name="sector" defaultValue="" onFocus={handleEnquiryFocus} onBlur={handleEnquiryBlur}><option value="">—</option>{enquirySectors.map((s) => <option key={s} value={s}>{sectorLabel[lang][s]}</option>)}</select></label>
+                  <label className="full">{c.enquiryMessage}<textarea name="message" rows={4} maxLength={1000} aria-invalid={enquiryErrors.message ? true : undefined} aria-describedby={enquiryErrors.message ? 'enquiry-message-error' : undefined} onFocus={handleEnquiryFocus} onBlur={(e) => blurEnquiryField('message', e.currentTarget.value)} onChange={() => clearEnquiryFieldError('message')} />{enquiryErrors.message ? <span className="field-error" id="enquiry-message-error">{c.enquiryMessageError}</span> : null}</label>
                   <div className="full">
                     <button disabled={enquiry.sending} className="primary">{enquiry.sending ? c.enquirySending : c.enquirySend}</button>
                   </div>
-                  {enquiry.error ? <p role="alert">{c.enquiryFailed}</p> : null}
-                  {enquiry.noApi ? <p role="alert">{c.enquiryNoApi}</p> : null}
+                  <p className="enquiry-reply">{c.enquiryReply}</p>
+                  <p className="enquiry-whatsapp">{c.enquiryWhatsAppInstead} <a href={whatsappEnquiry}>{c.whatsappLabel} · <span dir="ltr">{whatsappNumber}</span></a></p>
+                  {enquiry.error ? <p role="alert">{c.enquiryFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
                 </form>
               )}
 
               <h3>{c.lookupTitle}</h3>
               <form className="lookup-form" onSubmit={(e) => void submitLookup(e)}>
                 <label>{c.lookupRef}<input name="reference" minLength={9} maxLength={9} required dir="ltr" placeholder="LN-ABC123" /></label>
-                <label>{c.lookupPhone}<input name="phone" type="tel" minLength={6} maxLength={20} required dir="ltr" /></label>
+                <label>{c.lookupPhone}<input name="phone" type="tel" inputMode="tel" minLength={6} maxLength={20} required dir="ltr" /></label>
                 <button disabled={lookup.checking} className="secondary">{lookup.checking ? c.lookupChecking : c.lookupButton}</button>
               </form>
               {lookup.result ? <p role="status">{lookup.result}</p> : null}
-              {lookup.error === 'notfound' ? <p role="alert">{c.lookupNotFound}</p> : null}
-              {lookup.error === 'failed' ? <p role="alert">{c.lookupFailed}</p> : null}
+              {lookup.error === 'notfound' ? <p role="alert">{c.lookupNotFound} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
+              {lookup.error === 'failed' ? <p role="alert">{c.lookupFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
             </div>
           </section>
         </main>
