@@ -1,0 +1,25 @@
+/* motion.css — keyframes and reduced-motion behaviour.
+ * Imported LAST in main.tsx (after tokens.css, base.css, components.css).
+ *
+ * The motion tokens live in tokens.css (--motion-*, --ease-*); the keyframes
+ * and the reduced-motion kill-switch live here so later slices can add
+ * reveal / View Transition / mascot keyframes without touching components.
+ *
+ * Reduced motion (RESEARCH_MOTION_ENGINEERING §1.7; DESIGN.md §3.5): the
+ * tiered approach — remove large motion, soften the rest to short opacity
+ * fades, keep colour/focus feedback — is built per slice from slice 5 on.
+ * This slice preserves the existing behaviour exactly: under
+ * prefers-reduced-motion: reduce, all animation/transition is removed and
+ * scroll-behaviour is instant. The opt-in pattern
+ * (@media (prefers-reduced-motion: no-preference)) for elaborate effects
+ * applies from the mascot slice onward.
+ */
+
+/* Existing mascot float (hero). Amplitudes stay small by design (bob ≤ 6px,
+ * RESEARCH_MOTION_ENGINEERING §2.2); the state machine in slice 5 replaces
+ * this single loop with greet/follow/sleepy states. */
+@keyframes float{50%{transform:translateY(-7px) rotate(1deg)}}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

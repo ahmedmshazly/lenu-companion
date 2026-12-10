@@ -1,0 +1,170 @@
+/* components.css — layout + shared components for the marketing site.
+ * Imported THIRD in main.tsx (after tokens.css and base.css).
+ *
+ * Slice 2 is foundation, NOT a visual redesign: every rule below is the old
+ * style.css rule, reformatted and with its colours moved to tokens — same
+ * selectors, same values, same order, same breakpoints (880px / 540px).
+ * Two deliberate exceptions are marked SLICE 2 NOTE below; everything else
+ * renders exactly as before. Later slices restyle section by section.
+ *
+ * Logical properties throughout (padding-inline, inset-inline-start,
+ * margin-inline via the flex gaps); no physical left/right in this file.
+ */
+
+/* --- Shell --- */
+.wrap{max-width:1280px;margin:auto;padding-inline:clamp(20px,5vw,76px)}
+
+/* --- Nav --- */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:91px;border-bottom:1px solid var(--color-line)}
+.nav img{display:block}
+.nav nav,.nav-actions,.actions{display:flex;gap:22px;align-items:center}
+.nav nav{font-size:14px;font-weight:600}
+.small-button,.ghost,.secondary{border:1px solid var(--color-line);border-radius:12px;padding:10px 16px;background:transparent;color:var(--color-text-ink);font-weight:650;cursor:pointer}
+.primary{display:inline-flex;gap:20px;align-items:center;background:var(--color-text-action);color:var(--color-text-on-action);border-radius:14px;padding:16px 23px;font-weight:700}
+.primary:hover{background:var(--color-text-action-hover)}
+.secondary{padding:15px 18px}
+
+/* --- Hero --- */
+.hero{min-height:550px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:44px;padding-block:58px}
+/* SLICE 2 NOTE: .hero-copy had no rule in the old CSS (plain grid child).
+ * min-width:0 is the standard grid-child guard against overflow; it changes
+ * nothing at current content sizes. Added so no class used in App.tsx is
+ * left unstyled. */
+.hero-copy{min-width:0}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.09em;color:var(--color-text-action)}
+[dir=rtl] .eyebrow{letter-spacing:0}
+.hero h1{font-size:var(--font-size-display);letter-spacing:-.055em;line-height:var(--line-height-display-lat);margin:21px 0}
+[dir=rtl] .hero h1{letter-spacing:0;line-height:var(--line-height-display-ar)}
+.lede{font-size:var(--font-size-lede);line-height:var(--line-height-body-tight);color:var(--color-text-muted);max-width:550px}
+.actions{flex-wrap:wrap;margin-top:28px;gap:12px}
+.quiet{font-size:14px;color:var(--color-text-muted);line-height:var(--line-height-caption)}
+.hero-art{min-height:440px;position:relative;border-radius:36px;background:radial-gradient(ellipse at 48% 30%,#fff4e9 0%,#f6bda8 60%,#e99c86 100%);overflow:hidden;display:grid;place-items:center}
+.orbit{border:1px solid #fff9f2a0;border-radius:50%;position:absolute;width:76%;aspect-ratio:1;transform:rotate(-20deg) scaleY(.7)}
+.orbit2{width:97%;transform:rotate(32deg) scaleY(.69)}
+.mascot{width:58%;position:absolute;top:9%;filter:drop-shadow(0 16px 16px #64281835);animation:float 6s ease-in-out 1}
+.float-tag{position:absolute;top:20px;inset-inline-start:18px;background:var(--color-surface-warm);padding:8px 12px;border-radius:20px;font-size:11px;color:var(--color-text-ink);z-index:1}
+.sample{position:absolute;bottom:22px;inset-inline:6%;padding:19px;background:#fff8f2ee;border:1px solid white;box-shadow:0 10px 36px #54251322;border-radius:19px}
+.sample small{font-weight:700}
+/* SLICE 2 NOTE: .metrics / .progress deleted — dead CSS. They belonged to
+ * the hero numbers removed earlier (DESIGN.md §6.1); no element in App.tsx
+ * uses them. */
+
+/* --- Sections --- */
+.section{padding-block:68px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px}
+.section h2,.contact h2{font-size:var(--font-size-h2);letter-spacing:-.035em;line-height:var(--line-height-h2-lat);margin:0 0 20px}
+[dir=rtl] h2{letter-spacing:0!important;line-height:var(--line-height-h2-ar)!important}
+.section p{line-height:var(--line-height-body-tight)}
+
+/* --- Services / process / pricing grids --- */
+.services,.steps,.pricing{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:25px}
+.services article,.pricing article{border:1px solid var(--color-line);border-radius:20px;background:var(--color-surface-card);padding:24px;display:flex;flex-direction:column;min-height:215px}
+.number{font-size:12px;color:var(--color-text-action);font-weight:800}
+.services h3{margin:20px 0 2px}
+.services p,.pricing p{color:var(--color-text-muted);font-size:14px}
+.arrow{margin-top:auto;color:var(--color-text-action);font-size:24px}
+.band{background:var(--color-text-ink);color:var(--color-text-on-ink)}
+.steps div{border-top:1px solid #777078;padding:16px 0}
+.steps span{color:var(--color-decor-step);font-weight:800;font-size:13px}
+.pricing{grid-template-columns:repeat(3,1fr)}
+.pricing strong{font-size:29px;letter-spacing:-.04em}
+/* SLICE 2 NOTE: Arabic letter-spacing is 0 everywhere (base.css). The old
+ * CSS never zeroed .pricing strong in RTL, so an Arabic price figure
+ * rendered at -.04em; this one-line override is the design-mandated
+ * normalisation (DESIGN.md §6.2), not a redesign. */
+[dir=rtl] .pricing strong{letter-spacing:0}
+.pricing a{color:var(--color-text-action);font-weight:700;margin-top:auto}
+
+/* --- FAQ --- */
+.faq{display:grid;grid-template-columns:1fr 1.4fr;gap:32px}
+details{border-bottom:1px solid var(--color-line);padding:19px 0}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--color-text-muted)}
+
+/* --- Contact block (old .contact rules kept; the live markup uses
+ * .contact-block below — the rules are preserved, not deleted, in this slice) --- */
+.contact{display:grid;grid-template-columns:170px 1fr;gap:40px;align-items:center;background:var(--color-surface-peach);border-radius:30px;padding:40px}
+.contact img{width:100%}
+
+/* --- Footer / legal / skip link --- */
+.footer{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;padding-block:36px;font-size:13px;color:var(--color-text-muted)}
+.legal{min-height:50vh;padding-block:60px;max-width:850px;line-height:var(--line-height-body)}
+/* SLICE 2 NOTE: .pre had no rule in the old CSS although App.tsx renders
+ * post bodies with it. DESIGN.md §4.4 keeps "the current .pre white-space
+ * rendering" for plain-text posts — this rule restores that intended
+ * rendering (line breaks preserved, long lines wrap). It is the only
+ * behavioural addition in this slice besides .plain below. */
+.pre{white-space:pre-wrap}
+.skip{position:absolute;top:-100px}
+.skip:focus{top:5px;z-index:9;background:var(--color-text-on-action);padding:8px}
+
+@media(max-width:880px){
+  .nav nav{display:none}
+  .hero{grid-template-columns:1fr;gap:26px;padding-block:40px}
+  .hero-art{min-height:400px}
+  .services,.steps{grid-template-columns:repeat(2,1fr)}
+  .faq{grid-template-columns:1fr}
+  .section{padding-block:46px}
+}
+@media(max-width:540px){
+  .nav{min-height:72px;gap:8px}
+  .nav img{width:100px}
+  .nav-actions{gap:6px}
+  .small-button,.ghost{padding:7px 9px;font-size:12px}
+  .hero-art{min-height:320px}
+  .services,.steps,.pricing{grid-template-columns:1fr}
+  .services article{min-height:165px}
+  .contact{grid-template-columns:1fr;padding:25px;gap:10px}
+  .contact img{width:100px}
+  .section-head{display:block}
+  .footer{align-items:flex-start;flex-direction:column}
+}
+
+.hero-art .mascot svg{width:100%;display:block}
+/* Foot clearance for the fixed Companion launcher (tokenised; was the
+ * undocumented magic number `.footer{padding-bottom:100px}`). */
+.footer{padding-bottom:var(--space-companion-clearance)}
+
+/* --- Brand film --- */
+.brand-film{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:32px;padding-block:40px}
+.brand-film video{width:100%;border-radius:22px;background:var(--color-text-ink)}
+.brand-film h2{font-size:clamp(28px,4vw,44px)}
+@media(max-width:760px){.brand-film{grid-template-columns:1fr}}
+
+/* --- Phase 2: demo gallery, proof of work, notes, founder, enquiry --- */
+.demo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:25px}
+.demo-card,.case-grid article,.post-list article{border:1px solid var(--color-line);border-radius:20px;background:var(--color-surface-card);padding:24px;display:flex;flex-direction:column}
+.demo-card h3,.case-grid h3,.post-list h3{margin:0 0 8px}
+.demo-card p,.case-grid p,.post-list p{color:var(--color-text-muted);font-size:14px}
+.demo-card small,.case-grid small{color:var(--color-text-muted);font-size:12px}
+.demo-card a,.case-grid a{color:var(--color-text-action);font-weight:700;margin-top:auto;padding-top:12px}
+.case-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:25px}
+.post-list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:25px}
+.post-list button{margin-top:auto;align-self:flex-start}
+/* SLICE 2 NOTE: .plain (the "read more" button in the notes list) had no
+ * rule in the old CSS, so it rendered with native browser button chrome.
+ * This is the site's text-link treatment (action, bold, no background or
+ * border) — the same treatment .demo-card a / .case-grid a already use. */
+.plain{background:none;border:0;padding:0;color:var(--color-text-action);font:inherit;font-weight:700;cursor:pointer;text-align:start}
+.contact-block{display:grid;grid-template-columns:170px 1fr;gap:40px;align-items:center;background:var(--color-surface-peach);border-radius:30px;padding:40px;margin-bottom:30px}
+.contact-block img{width:100%}
+.enquiry{border:1px solid var(--color-line);border-radius:30px;background:var(--color-surface-card);padding:40px;margin-bottom:60px}
+.enquiry h3{font-size:22px;margin:26px 0 14px}
+.enquiry h3:first-child{margin-top:0}
+.enquiry-form,.lookup-form,.comment-form{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.enquiry-form label,.lookup-form label,.comment-form label{display:grid;gap:7px;font-size:13px;font-weight:650}
+.enquiry-form input,.enquiry-form textarea,.enquiry-form select,.lookup-form input,.comment-form input,.comment-form textarea{width:100%;padding:11px;border:1px solid var(--color-input-border);background:var(--color-text-on-action);border-radius:9px;color:var(--color-text-ink);font:inherit}
+.enquiry-form .full,.comment-form .full{grid-column:1/-1}
+.comment{border-bottom:1px solid var(--color-line);padding:14px 0}
+.comment p{margin:6px 0 0}
+@media(max-width:880px){
+  .demo-grid{grid-template-columns:repeat(2,1fr)}
+  .case-grid,.post-list{grid-template-columns:1fr}
+  .contact-block{grid-template-columns:1fr;padding:25px;gap:10px}
+  .contact-block img{width:100px}
+}
+@media(max-width:540px){
+  .demo-grid{grid-template-columns:1fr}
+  .enquiry{padding:25px}
+  .enquiry-form,.lookup-form,.comment-form{grid-template-columns:1fr}
+}

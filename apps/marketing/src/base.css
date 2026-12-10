@@ -1,0 +1,48 @@
+/* base.css — reset, document, typography foundations, focus.
+ * Imported SECOND in main.tsx (after tokens.css, before components.css).
+ * No component selectors live here; no colours are introduced here — every
+ * value comes from tokens.css.
+ */
+
+/* Document: Arabic-first. The family stack, field colour and ink text are
+ * the tokens; font-synthesis:none is the "no synthetic bold/italic" rule
+ * (RESEARCH_MOTION_ENGINEERING §3.1) — only weights shipped in the
+ * self-hosted woff2 files (400–800 variable range) are ever used. */
+:root{
+  font-family:var(--font-family-base);
+  color:var(--color-text-ink);
+  background:var(--color-surface-warm);
+  font-synthesis:none;
+}
+
+*{box-sizing:border-box}
+
+body{margin:0}
+
+/* Arabic type foundations (RESEARCH_DESIGN principle 5;
+ * RESEARCH_MOTION_ENGINEERING §3):
+ * - letter-spacing: 0 on Arabic. Arabic letterforms join; any tracking
+ *   breaks the joins, so tracking is never a design device in Arabic.
+ *   Set on the document so it inherits everywhere; the four elements that
+ *   set their own letter-spacing (eyebrow, hero h1, h2, price figures) are
+ *   zeroed again under [dir="rtl"] in components.css.
+ * - Unitless line-heights only (see --line-height-* in tokens.css).
+ * - Never text-transform: uppercase as a design device for Arabic, never
+ *   text-align: justify for Arabic, never per-letter animation (later slices).
+ * - Latin runs inside Arabic (phone numbers, emails, prices, codes) stay
+ *   LTR via dir="ltr" / <bdi> in the markup (App.tsx already does this);
+ *   there is no CSS that flips them. */
+html[lang="ar"]{letter-spacing:0}
+
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+button,a,summary{touch-action:manipulation}
+
+/* Focus is always visible: action ring, never outline:none without a
+ * replacement (DESIGN.md §6.3). Offset kept at 5px in this slice (the
+ * rebuild target is 2px; changing it here would alter the rendered focus
+ * ring, so it moves with the section restyles). */
+a:focus-visible,button:focus-visible,summary:focus-visible{
+  outline:3px solid var(--color-text-action);
+  outline-offset:5px;
+}

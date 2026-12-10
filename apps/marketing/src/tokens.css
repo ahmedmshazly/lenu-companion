@@ -1,0 +1,117 @@
+/* tokens.css — Lenu design tokens: the single source of truth.
+ * Imported FIRST in main.tsx (tokens → base → components → motion).
+ *
+ * Split (DESIGN.md §2.2, §6.2):
+ * - TEXT tokens (--color-text-*) are the ONLY colours that may be used for text.
+ *   Every combination listed below passes WCAG 2.2 AA on the warm field.
+ * - DECOR tokens (--color-decor-*) are for fills, strokes and display type
+ *   >= 24px only. They must NEVER be used as a text colour.
+ * - SURFACE tokens (--color-surface-*) are backgrounds; --color-line is for
+ *   hairline rules. Nothing in this file is a magic number for components to
+ *   re-invent: later slices wire sections to these tokens one by one.
+ *
+ * THE CORAL RULE (measured, RESEARCH_MOTION_ENGINEERING §4.2):
+ * Coral #E75A3D on warm white #FFF8F2 is 3.37:1 — it FAILS WCAG AA for normal
+ * text (and white text on a coral fill is ~3.5:1, so coral is never a button
+ * fill either). Coral's only jobs are identity: the mascot, the antenna
+ * signal mark, one display word per page. All functional warm-tone text uses
+ * action #B43622 (5.72:1, AA) or ink #29282D (13.90:1, AAA).
+ * A CI check (tests/css-coral-guard.test.mjs, run by `npm test`) fails if any
+ * `color:` declaration in apps/marketing/src/*.css references coral in any
+ * form (hex #E75A3D, var(--color-decor-coral), var(--coral)). There is
+ * deliberately no --coral token: the only coral token is --color-decor-coral,
+ * and it is not in the text set, so coral text cannot happen by accident.
+ *
+ * Measured pairs (WCAG relative-luminance formula, computed 2026-12-10
+ * against the shipped palette — re-verify if any value below changes):
+ *   ink #29282D on warm #FFF8F2 ......... 13.90:1 AAA — body and headings
+ *   action #B43622 on warm .............. 5.72:1 AA — links, buttons, functional text
+ *   warm white on action ................ 5.72:1 AA — white text on primary buttons
+ *   muted #62575A on warm ............... 6.59:1 AA — secondary text only, never for actions
+ *   ink on peach #FBE2D7 ................ 11.81:1 AAA — text on the contact block
+ *   action on peach ..................... 4.86:1 AA — links on the contact block
+ *   coral #E75A3D on warm ............... 3.37:1 FAILS AA — decoration / large display only
+ *   warm white on coral ................. ~3.5:1 FAILS AA — never white text on coral
+ *   coral on ink ........................ 4.13:1 — large text only
+ */
+
+@font-face{font-family:"Noto Sans";font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/noto-sans.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Noto Sans Arabic";font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/noto-sans-arabic.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+
+:root{
+  /* --- Colour: TEXT (the only colours that may appear in a `color:` rule) --- */
+  --color-text-ink:#29282d;         /* 13.90:1 on warm — AAA; body, headings, the one dark band */
+  --color-text-action:#b43622;      /* 5.72:1 on warm — AA; links, buttons, functional warm-tone text */
+  --color-text-action-hover:#942918;/* primary-button hover (white on it: 8.11:1) */
+  --color-text-muted:#62575a;       /* 6.59:1 on warm — AA; captions and supporting copy only */
+  --color-text-on-action:#ffffff;   /* white on action — AA; primary-button text */
+  --color-text-on-ink:#fff8f2;      /* warm white on ink — text in the dark band */
+
+  /* --- Colour: DECOR (fills, strokes, display type >= 24px only — NEVER text) --- */
+  --color-decor-coral:#e75a3d;      /* identity only: mascot, antenna mark, one display word */
+  --color-decor-step:#f8ae96;       /* step numbers on the ink band (8.00:1 on ink); kept value */
+
+  /* --- Colour: SURFACE (backgrounds, never text) --- */
+  --color-surface-warm:#fff8f2;     /* the field — ~65% of every page */
+  --color-surface-card:#fffdf9;     /* cards, enquiry form, panels */
+  --color-surface-peach:#fbe2d7;    /* quiet separation: contact block, common starting point */
+  --color-line:#e5d8d2;             /* hairline rules */
+  --color-input-border:#cfc2bc;     /* form-control borders */
+
+  /* --- Type --- */
+  --font-family-base:"Noto Sans Arabic","Noto Sans",Arial,sans-serif;
+  --font-size-display:clamp(46px,6.2vw,86px);
+  --font-size-h2:clamp(29px,3.7vw,47px);
+  --font-size-lede:clamp(17px,1.7vw,21px);
+  /* Line-height is always unitless. Body prose lives in 1.7–2.0
+     (RESEARCH_MOTION_ENGINEERING §3.2); headings 1.2–1.4 in Arabic. */
+  --line-height-body:1.8;
+  --line-height-body-tight:1.7;
+  --line-height-caption:1.65;
+  --line-height-display-lat:1.04;
+  --line-height-display-ar:1.32;
+  --line-height-h2-lat:1.15;
+  --line-height-h2-ar:1.4;
+
+  /* --- Space: scale from brand/tokens.json, plus the 30px rhythm unit.
+     The rhythm unit derives from the Arabic body leading (17px / 1.8 ≈ 30px);
+     section padding and breathing zones are multiples of it (DESIGN.md §2.1).
+     Values are defined here for slices 3+; this slice does not re-wire the
+     existing section paddings (visual equivalence). */
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:24px;
+  --space-6:32px;
+  --space-7:48px;
+  --space-8:64px;
+  --space-9:96px;
+  --rhythm:30px;
+  /* Space reserved at the foot of the page for the fixed Companion launcher
+     (was the undocumented magic number `.footer{padding-bottom:100px}`). */
+  --space-companion-clearance:100px;
+
+  /* --- Radius: visor-curve family from brand/tokens.json (8/12/16/24/32).
+     Existing one-off radii (9/14/19/20/22/30/36px) are kept as literals in
+     components.css until their sections are restyled in later slices. */
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --radius-xl:24px;
+  --radius-mascot:32px;
+
+  /* --- Motion (RESEARCH_MOTION_ENGINEERING §1.2; DESIGN.md §3.1).
+     The brand tokens.json values (140/220/420ms, cubic-bezier(.2,.8,.2,1))
+     are kept and extended, not replaced. Ready for later slices; the only
+     animation this slice ships is the existing mascot float (motion.css). */
+  --motion-micro:150ms;             /* hover, press, focus-ring colour */
+  --motion-fast:250ms;              /* dropdowns, modals, small panels */
+  --motion-standard:400ms;          /* page/section transitions, view changes */
+  --motion-expressive:420ms;        /* mascot greet rise-in only */
+  --ease-enter:cubic-bezier(0,0,0.2,1);   /* all entrances — never bare `ease`, never `ease-in` */
+  --ease-exit:cubic-bezier(0.4,0,0.2,1);  /* all exits */
+  --ease-calm:cubic-bezier(.2,.8,.2,1);   /* mascot + decorative motion — the brand's own ease */
+  --motion-stagger:60ms;            /* between siblings in a genuine peer group (40–80ms) */
+  --motion-stagger-max:800ms;       /* cap for a whole stagger chain */
+}
