@@ -5,8 +5,9 @@
 // with coral tip, coral body, rounded ink visor with two eyes, visor highlight
 // curve, signal arcs. It is restructured here into grouped SVG parts with
 // correct transform-origins, and driven by state — NOT a looping GIF-style
-// animation. CompanionGuide keeps its own Character (its panel-avatar behaviour
-// is different; slice 15 wires the guide's mood onto this machine).
+// animation. Slice 15 wired the guide onto this machine too: the guide
+// passes greet/follow/focus/delight/still and Mascot renders them, and the
+// guide's old Character is deleted.
 //
 // States (all seven reachable — see tests/mascot.test.mjs):
 //   greet    page load / hero — one-shot rise-in (420ms), antenna perk, then idle

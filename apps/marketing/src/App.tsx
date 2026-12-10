@@ -1903,7 +1903,7 @@ export default function App() {
         </button>
         <small>© {new Date().getFullYear()} Lenu</small>
       </footer>
-      <CompanionGuide lang={lang} context={legal ? 'legal' : 'home'} portalUrl={link} observe />
+      <CompanionGuide lang={lang} context={legal ? 'legal' : 'home'} whatsappUrl={whatsapp} observe />
     </>
   );
 }
