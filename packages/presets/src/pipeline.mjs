@@ -2,7 +2,7 @@
  * Pipeline: a lead moves forward or dies, and nothing skips a stage silently.
  *
  * @typedef {{ at: string, from: string, to: string, note: string }} LeadEvent
- * @typedef {{ id: string, name: string, status: string, valueMinor: number,
+ * @typedef {{ id: string, name: string, nameEn: string, status: string, valueMinor: number,
  *   updatedAt: string, history: LeadEvent[] }} Lead
  */
 
@@ -76,11 +76,14 @@ export function seedLeads(sector, seed = 5) {
   let s = seed;
   const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   const names = ['محمود عبد الرحمن', 'سارة فتحي', 'خالد النجار', 'هدى صابر', 'عمرو الشريف', 'نهى كمال', 'طارق منصور', 'ياسمين رشدي'];
+  // The same people, so an English screen shows a name instead of a bidi tangle.
+  const namesEn = ['Mahmoud Abdel Rahman', 'Sara Fathy', 'Khaled El Naggar', 'Hoda Saber', 'Amr El Sherif', 'Noha Kamal', 'Tarek Mansour', 'Yasmine Roshdy'];
   const days = [0, 1, 2, 4, 6, 9, 3, 11];
   const deal = dealValue(sector);
   return names.map((name, i) => ({
     id: `LD-${String(i + 1).padStart(3, '0')}`,
     name,
+    nameEn: namesEn[i],
     status: STAGES[Math.floor(rnd() * 4)],
     valueMinor: Math.round((deal * (0.7 + rnd() * 0.7)) / 1000) * 1000,
     updatedAt: new Date(Date.now() - days[i] * 86400000).toISOString(),

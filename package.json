@@ -19,6 +19,9 @@
     "dev:documents": "npm -w @lenu/documents run dev",
     "dev:demos": "npm -w @lenu/demos run dev",
     "check:a11y": "node scripts/a11y.mjs",
-    "check:perf": "node scripts/perf.mjs"
+    "check:perf": "node scripts/perf.mjs",
+    "check:lang": "node scripts/lang.mjs",
+    "check:screenreader": "node scripts/screenreader.mjs",
+    "check:colourblind": "node scripts/colourblind.mjs"
   }
 }

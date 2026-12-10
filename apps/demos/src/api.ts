@@ -74,13 +74,14 @@ export const demoApi = {
     call<{ lead: any }>(`/pipeline/${slug}/leads/${id}/advance`, { method: 'POST', body: JSON.stringify({ to }) }),
 };
 
-/** The route answers with a rule name; the screen owes the person a sentence. */
-export function refusal(reason: string, leadHours: number): string {
+/** The route answers with a rule name; the screen owes the person a sentence.
+ *  Arabic is the source language, so this returns the key and the screen translates it. */
+export function refusal(reason: string): string {
   switch (reason) {
     case 'full':
       return 'الوقت ده اتملى. جرّب وقت تاني.';
     case 'lead-time':
-      return `الوقت ده قريب جداً — أقل من ${leadHours} ساعة قبل الموعد.`;
+      return 'الوقت ده قريب جداً — أقل من {n} ساعة قبل الموعد.';
     case 'closing':
       return 'الخدمة دي أطول من وقت إغلاق اليوم.';
     case 'quantity':

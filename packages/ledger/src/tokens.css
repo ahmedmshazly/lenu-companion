@@ -15,14 +15,15 @@
   --rule-strong: #17130e;
   --red: #ad2b1c;
   --red-deep: #8c1f14;
-  --green: #1e5a44;
+  /* deep teal-green: keeps 0.13+ RGB distance from the vermilion under
+     protanopia, where a pure green collapses into it (scripts/colourblind.mjs) */
+  --green: #0f5b66;
   --amber: #8a5a12;
 
   /* type */
   --font-display: 'Amiri', 'Noto Naskh Arabic', serif;
   --font-sans: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
-  --font-latin-display: 'Instrument Serif', Georgia, serif;
 
   --step--1: 0.78rem;
   --step-0: 0.97rem;
@@ -67,4 +68,36 @@
   --rule: #3a3029;
   --rule-soft: #2b241e;
   --rule-control: #6b5a4a;
+}
+
+/* The instrument: direction B's panel, scoped to one workspace screen.
+   Graphite ground, mint signal, amber warning, numerals in mono. It is a
+   surface inside the ledger, not a second product, so it keeps the same
+   spacing scale and the same type families. */
+.instrument {
+  --paper: #06080a;
+  --paper-2: #0a0e11;
+  --paper-3: #0e1418;
+  --sheet: #0b1013;
+  --ink: #e6efee;
+  --ink-soft: #b3c2c4;
+  --ink-dim: #8fa3a6;
+  --rule: #1a2328;
+  --rule-soft: #141c21;
+  --rule-control: #2b3a40;
+  --red: #ff6b5e;
+  --green: #79f2c0;
+  --amber: #ffb454;
+  --instrument-line: #26333a;
+  --instrument-glow: #79f2c01a;
+}
+
+/* The guide: direction C's clay and teal, worn by the companion panel only. */
+.guide {
+  --clay: #bf6240;
+  --clay-soft: #e8c4b3;
+  --teal: #1d6b62;
+  --guide-paper: #fffdf7;
+  --guide-sand: #f8f2e6;
+  --guide-line: #e3d6c3;
 }

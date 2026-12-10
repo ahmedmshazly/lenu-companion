@@ -4,6 +4,7 @@ import { SECTORS, sectorBySlug, groupedServices, dealValue } from '../packages/p
 import { addLine, setQuantity, cartTotals, placeOrder, moveOrder, canMoveOrder } from '../packages/presets/src/orders.mjs';
 import { seedStock, available, canReserve, reserve, release, expireHolds, sell, lowStock } from '../packages/presets/src/catalogue.mjs';
 import { advance, canAdvance, isStale, seedLeads } from '../packages/presets/src/pipeline.mjs';
+import { slotsFor, seedBookings } from '../packages/presets/src/booking.mjs';
 
 const restaurant = sectorBySlug('restaurant-ordering');
 const furniture = sectorBySlug('furniture-catalogue');
@@ -90,4 +91,18 @@ test('all fifteen presets are complete enough to render a screen', () => {
     assert.equal(groups.reduce((n, g) => n + g.services.length, 0), sector.services.length);
     assert.equal(new Set(groups.map((g) => g.name)).size, groups.length, `${sector.slug} splits one section in two`);
   }
+});
+
+test('an all-day sector seeds and reports free capacity like any other', () => {
+  const hotel = SECTORS.find((s) => s.slug === 'hotel-direct-booking');
+  assert.ok(hotel.slotMinutes >= 1440, 'the hotel preset books by the night');
+  const slots = slotsFor({ sector: hotel, date: '2026-12-20', bookings: [] });
+  assert.equal(slots.length, 1);
+  assert.equal(slots[0].start, 'all-day');
+  assert.equal(slots[0].free, hotel.capacity, 'an empty night has the whole capacity free');
+  const seeded = seedBookings(hotel, '2026-12-20', 5);
+  assert.ok(seeded.length <= 1, 'one night, one booking');
+  for (const b of seeded) assert.ok(Number.isInteger(b.depositMinor) && b.depositMinor > 0);
+  const after = slotsFor({ sector: hotel, date: '2026-12-20', bookings: seeded });
+  assert.equal(after[0].free, hotel.capacity - seeded.filter((b) => b.status !== 'cancelled').length);
 });

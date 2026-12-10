@@ -1,4 +1,4 @@
-import { formatPlain, CURRENCY_AR } from '../lib/money.mjs';
+import { formatPlain, CURRENCY_AR, CURRENCY } from '../lib/money.mjs';
 
 /**
  * Money is an amount and its unit, in that order. The amount is an LTR island
@@ -10,15 +10,18 @@ export default function Money({
   value,
   withCurrency = true,
   className = '',
+  unit,
 }: {
   value: number;
   withCurrency?: boolean;
   className?: string;
+  /** The unit that follows the amount; Arabic by default, EGP in English. */
+  unit?: string;
 }) {
   return (
     <span className={`money ${className}`.trim()}>
       <span className="money__n">{formatPlain(value)}</span>
-      {withCurrency && <span className="money__c">{CURRENCY_AR}</span>}
+      {withCurrency && <span className="money__c">{unit ?? CURRENCY_AR}</span>}
     </span>
   );
 }

@@ -84,7 +84,7 @@
   color: var(--red);
 }
 .dm__sector {
-  font-weight: 600;
+  font-weight: 700;
 }
 .dm__arrow {
   color: var(--red);
@@ -253,7 +253,7 @@
 .slot__time {
   font-family: var(--font-mono);
   font-size: 0.92rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.01em;
 }
 .slot__free {
@@ -297,7 +297,7 @@
 .menu__item h3 {
   font-family: var(--font-sans);
   font-size: 0.98rem;
-  font-weight: 600;
+  font-weight: 700;
   margin: 0;
 }
 .stepper {
@@ -410,7 +410,7 @@
 .stock__top h3 {
   font-family: var(--font-sans);
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
   margin: 0;
 }
 .stock__nums {
@@ -499,7 +499,7 @@
   background: var(--paper-2);
 }
 .leads__name {
-  font-weight: 600;
+  font-weight: 700;
 }
 .leads__stage {
   font-size: 0.72rem;
@@ -557,7 +557,7 @@
 .svc__groupname {
   font-family: var(--font-mono);
   font-size: 0.62rem;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.12em;
   color: var(--ink-dim);
   margin: 0 0 6px;
@@ -567,7 +567,7 @@
   align-items: baseline;
 }
 .svc__name {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.92rem;
 }
 .svc__meta {
@@ -658,7 +658,7 @@
   margin: 0 0 var(--s-3);
 }
 .cart__name {
-  font-weight: 500;
+  font-weight: 400;
 }
 .is-warn {
   color: var(--red);
@@ -727,5 +727,451 @@
   .leads__head > span:nth-child(5),
   .leads__head > span:nth-child(6) {
     display: none;
+  }
+}
+
+/* ── the bar: three surfaces, a sector switcher, and the language toggle ── */
+.dm__nav {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-inline-start: var(--s-5);
+}
+.dm__nav a {
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding-block: 2px;
+  border-bottom: 2px solid transparent;
+}
+.dm__nav a:hover {
+  color: var(--ink);
+}
+.dm__nav a.is-on {
+  color: var(--ink);
+  border-bottom-color: var(--red);
+}
+.dm__tools {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dm__lang {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  padding: 5px 10px;
+  border: 1px solid var(--rule-control);
+  background: var(--sheet);
+  color: var(--ink);
+  cursor: pointer;
+}
+.dm__lang:hover {
+  border-color: var(--ink);
+  color: var(--red);
+}
+.dm--wide .dm__main {
+  max-width: var(--page);
+  margin-inline: auto;
+  width: 100%;
+}
+
+/* ── the workspace: the spine of the product ── */
+.wk__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 34ch);
+  gap: var(--s-5);
+  align-items: end;
+  padding: var(--s-6) var(--gutter) var(--s-4);
+  border-bottom: 2px solid var(--ink);
+}
+.wk__title {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 2px 0 0;
+}
+.wk__lede {
+  color: var(--ink-soft);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  margin: 0;
+}
+.wk__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--s-6);
+  padding: var(--s-5) var(--gutter) var(--s-7);
+  align-items: start;
+}
+.wk__main {
+  display: grid;
+  gap: var(--s-6);
+  min-width: 0;
+}
+.wk__h {
+  font-size: var(--step-1);
+  font-weight: 700;
+  margin: 0 0 var(--s-3);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+.tile {
+  padding: var(--s-4) var(--s-4) var(--s-4) 0;
+  border-inline-end: 1px solid var(--rule);
+  margin-inline-end: var(--s-4);
+}
+.tile:last-child {
+  border-inline-end: 0;
+  margin-inline-end: 0;
+  padding-inline-end: 0;
+}
+.tile__label {
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.tile__num {
+  font-family: var(--font-mono);
+  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 6px 0 4px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.tile__meta {
+  color: var(--ink-dim);
+  margin: 0;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  height: 132px;
+  padding-top: var(--s-2);
+  border-bottom: 1px solid var(--ink);
+}
+.week__day {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  align-items: end;
+  justify-items: center;
+  height: 100%;
+  gap: 3px;
+}
+.week__bar {
+  display: block;
+  width: 100%;
+  max-width: 46px;
+  background: var(--ink);
+  align-self: end;
+}
+.week__day:first-child .week__bar {
+  background: var(--red);
+}
+.week__n {
+  color: var(--ink);
+}
+.week__wd {
+  color: var(--ink-dim);
+  padding-bottom: 6px;
+}
+
+.needs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.needs li {
+  border-bottom: 1px solid var(--rule);
+}
+.need {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto 20px;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 2px;
+  text-decoration: none;
+  color: inherit;
+}
+.need:hover {
+  color: var(--red);
+}
+.need__kind {
+  border: 1px solid var(--rule-control);
+  padding: 1px 6px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.need__kind--lead {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.need__kind--stock {
+  border-color: var(--red);
+  color: var(--red);
+}
+.need__text {
+  font-size: var(--step-0);
+}
+.need__sector {
+  color: var(--ink-dim);
+}
+.need__arrow {
+  color: var(--red);
+}
+
+.sectorcols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-5);
+}
+.sectorcol ul {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+}
+.sectorcol li {
+  border-bottom: 1px solid var(--rule-soft);
+}
+.sectorcol a {
+  display: block;
+  padding: 6px 0;
+  text-decoration: none;
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.sectorcol a:hover {
+  color: var(--red);
+}
+
+/* ── the companion: a written guide that sits inside the product ── */
+.guide {
+  border: 1px solid var(--ink);
+  background: var(--sheet);
+  padding: var(--s-4);
+  position: sticky;
+  top: var(--s-4);
+}
+.guide__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.guide__mark {
+  color: var(--red);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.guide__title {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.1;
+}
+.guide__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.guide__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--step--1);
+  font-weight: 700;
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.guide__tab .mono {
+  color: var(--ink-dim);
+}
+.guide__tab.is-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.guide__tab.is-on .mono {
+  color: var(--paper-3);
+}
+.guide__body {
+  padding-top: var(--s-3);
+}
+.guide__copy {
+  font-size: var(--step-0);
+  line-height: 1.7;
+  margin: 0 0 var(--s-3);
+}
+.guide__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--rule-soft);
+  padding-top: 10px;
+}
+.guide__go {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guide__next {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  background: none;
+  border: 0;
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 4px 0;
+}
+.guide__next:hover {
+  color: var(--red);
+}
+
+/* ── the index of sectors ── */
+.idx__cta {
+  margin: var(--s-4) var(--gutter) 0;
+}
+.idx {
+  list-style: none;
+  margin: var(--s-4) 0 0;
+  padding: 0 var(--gutter) var(--s-7);
+}
+.idx li {
+  border-bottom: 1px solid var(--rule);
+}
+.idx a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 22px;
+  gap: 14px;
+  align-items: baseline;
+  padding: 10px 2px;
+  text-decoration: none;
+}
+.idx a:hover {
+  color: var(--red);
+}
+
+@media (max-width: 980px) {
+  .wk__grid,
+  .wk__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tile {
+    border-inline-end: 0;
+    margin-inline-end: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .sectorcols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guide {
+    position: static;
+  }
+  .dm__bar {
+    flex-wrap: wrap;
+  }
+  .dm__nav {
+    order: 3;
+    margin-inline-start: 0;
+    width: 100%;
+  }
+}
+
+/* ── the guide as a page: the written stops, with the panel alongside ── */
+.guidepage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--s-6);
+  padding: var(--s-5) var(--gutter) var(--s-7);
+  align-items: start;
+}
+.guidepage__aside {
+  position: sticky;
+  top: var(--s-4);
+}
+.guidepage__aside .guide {
+  position: static;
+}
+.stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: stop;
+}
+.stop {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: var(--s-4);
+  padding: var(--s-4) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.stop:first-child {
+  border-top: 1px solid var(--ink);
+}
+.stop__n {
+  color: var(--red);
+  padding-top: 6px;
+}
+.stop__h {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  margin: 0 0 6px;
+}
+.stop__copy {
+  margin: 0 0 8px;
+  max-width: 54ch;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+.stop__go {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* the bar reads as one line: the wordmark, the surfaces, then the tools */
+.dm__sector-name {
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid var(--rule);
+}
+@media (max-width: 1180px) {
+  .dm__pattern {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  .guidepage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guidepage__aside {
+    position: static;
   }
 }

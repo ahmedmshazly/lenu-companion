@@ -48,8 +48,8 @@ export const SECTORS = [
       { id: 'sideboard', ar: 'بوفيه', en: 'Sideboard', minor: 760000, minutes: 0, group: 'السفرة', blurb: '٣ أبواب، ١٨٠ سم' },
       { id: 'wardrobe', ar: 'دولاب', en: 'Wardrobe', minor: 1120000, minutes: 0, group: 'غرف النوم', blurb: '٣ أبواب، مرآة، ٢٢٠ سم' },
       { id: 'bed', ar: 'سرير كينج', en: 'King bed', minor: 1650000, minutes: 0, group: 'غرف النوم', blurb: 'خشب زان، ١٨٠×٢٠٠' },
-      { id: 'chair', ar: 'كرسي مكتب', en: 'Office chair', minor: 320000, minutes: 0, group: 'المكتب', blurb: 'ظهر شبكي، مسند قطني' },
-      { id: 'shelf', ar: 'وحدة رفوف', en: 'Shelving unit', minor: 540000, minutes: 0, group: 'المكتب', blurb: '٥ رفوف، ١٨٠ سم' },
+      { id: 'chair', ar: 'كرسي مكتب', en: 'Office chair', minor: 320000, minutes: 0, group: 'المكتب المنزلي', blurb: 'ظهر شبكي، مسند قطني' },
+      { id: 'shelf', ar: 'وحدة رفوف', en: 'Shelving unit', minor: 540000, minutes: 0, group: 'المكتب المنزلي', blurb: '٥ رفوف، ١٨٠ سم' },
     ],
   },
   {

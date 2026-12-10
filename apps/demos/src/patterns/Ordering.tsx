@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { addLine, setQuantity, cartTotals, placeOrder, moveOrder } from '@lenu/presets/orders.mjs';
 import { groupedServices } from '@lenu/presets/sectors.mjs';
-import { Money } from '@lenu/ledger';
 import { apiEnabled, demoApi } from '../api';
+import { useLang, nm } from '../i18n';
+import Money from '../Money';
 
 const STEPS = ['received', 'preparing', 'ready', 'delivered'];
 const STEP_AR: Record<string, string> = {
@@ -14,6 +15,7 @@ const STEP_AR: Record<string, string> = {
 };
 
 export default function Ordering({ sector }: { sector: any }) {
+  const { t, lang } = useLang();
   const [cart, setCart] = useState<any[]>([]);
   const [order, setOrder] = useState<any | null>(null);
   const [fulfilment, setFulfilment] = useState<'pickup' | 'delivery'>('delivery');
@@ -28,27 +30,29 @@ export default function Ordering({ sector }: { sector: any }) {
       <div className="pat__main">
         {groups.map((g) => (
           <section className="pat__block" key={g.name}>
-            <h2 className="pat__h">{g.name}</h2>
+            <h2 className="pat__h">{t(g.name)}</h2>
             <div className="menu">
               {g.services.map((s: any) => {
                 const inCart = cart.find((l) => l.id === s.id);
                 return (
                   <article className={`menu__item ${inCart ? 'is-in' : ''}`} key={s.id}>
                     <div className="menu__text">
-                      <h3>{s.ar}</h3>
-                      <span className="mono micro dim">{s.minutes ? `جاهز في ${s.minutes} دقيقة` : 'حسب الطلب'}</span>
+                      <h3>{nm(s, lang)}</h3>
+                      <span className="mono micro dim">
+                      {s.minutes ? t('جاهز في {n} دقيقة', { n: s.minutes }) : t('حسب الطلب')}
+                    </span>
                     </div>
                     <Money value={s.minor} />
                     <div className="stepper">
                       <button
-                        aria-label={`أقل ${s.ar}`}
+                        aria-label={t('أقل {item}', { item: nm(s, lang) })}
                         onClick={() => setCart((c) => setQuantity(c, s.id, (inCart?.quantity ?? 0) - 1))}
                         disabled={!inCart}
                       >
                         −
                       </button>
                       <output aria-live="polite">{inCart?.quantity ?? 0}</output>
-                      <button aria-label={`أكثر ${s.ar}`} onClick={() => setCart((c) => addLine(c, s, 1))}>
+                      <button aria-label={t('أكثر {item}', { item: nm(s, lang) })} onClick={() => setCart((c) => addLine(c, s, 1))}>
                         +
                       </button>
                     </div>
@@ -60,7 +64,7 @@ export default function Ordering({ sector }: { sector: any }) {
         ))}
 
         <section className="pat__block pat__block--tight">
-          <h2 className="pat__h">مسار الطلب</h2>
+          <h2 className="pat__h">{t('مسار الطلب')}</h2>
           <ol className="steps steps--inline">
             {STEPS.map((s, i) => (
               <li key={s}>
@@ -69,25 +73,23 @@ export default function Ordering({ sector }: { sector: any }) {
               </li>
             ))}
           </ol>
-          <p className="pat__note">الطلب بيتحرك خطوة واحدة لقدام. مفيش رجوع لورا ولا تخطي خطوة، والإلغاء متاح قبل التسليم بس.</p>
+          <p className="pat__note">{t('الطلب بيتحرك خطوة واحدة لقدام. مفيش رجوع لورا ولا تخطي خطوة، والإلغاء متاح قبل التسليم بس.')}</p>
         </section>
       </div>
 
       <aside className="pat__side">
         <div className="pat__card">
           <div className="pat__row">
-            <h2 className="pat__h">الطلب</h2>
-            <span className="mono micro dim">{pieces} قطعة</span>
+            <h2 className="pat__h">{t('الطلب')}</h2>
+            <span className="mono micro dim">{t('{n} قطعة', { n: pieces })}</span>
           </div>
           {cart.length === 0 ? (
-            <p className="empty">
-              السلة فاضية. اضغط <span className="mono">+</span> على أي صنف، والسعر بيتحسب فوراً مع الضريبة.
-            </p>
+            <p className="empty">{t('السلة فاضية. اضغط')}<span className="mono">+</span>{t('على أي صنف، والسعر بيتحسب فوراً مع الضريبة.')}</p>
           ) : (
             <ul className="cart">
               {cart.map((l) => (
                 <li key={l.id}>
-                  <span className="cart__name">{l.ar}</span>
+                  <span className="cart__name">{nm(l, lang)}</span>
                   <span className="mono micro dim">× {l.quantity}</span>
                   <Money value={l.unitMinor * l.quantity} />
                 </li>
@@ -96,29 +98,25 @@ export default function Ordering({ sector }: { sector: any }) {
           )}
 
           <div className="seg seg--row">
-            <button className={`seg__btn ${fulfilment === 'delivery' ? 'is-on' : ''}`} onClick={() => setFulfilment('delivery')}>
-              توصيل
-            </button>
-            <button className={`seg__btn ${fulfilment === 'pickup' ? 'is-on' : ''}`} onClick={() => setFulfilment('pickup')}>
-              استلام
-            </button>
+            <button className={`seg__btn ${fulfilment === 'delivery' ? 'is-on' : ''}`} onClick={() => setFulfilment('delivery')}>{t('توصيل')}</button>
+            <button className={`seg__btn ${fulfilment === 'pickup' ? 'is-on' : ''}`} onClick={() => setFulfilment('pickup')}>{t('استلام')}</button>
           </div>
 
           <dl className="pat__sum">
             <div>
-              <dt>قبل الضريبة</dt>
+              <dt>{t('قبل الضريبة')}</dt>
               <dd>
                 <Money value={totals.subtotal} />
               </dd>
             </div>
             <div>
-              <dt>ضريبة ١٤٪</dt>
+              <dt>{t('ضريبة ١٤٪')}</dt>
               <dd>
                 <Money value={totals.vat} />
               </dd>
             </div>
             <div className="is-grand">
-              <dt>الإجمالي</dt>
+              <dt>{t('الإجمالي')}</dt>
               <dd>
                 <Money value={totals.total} />
               </dd>
@@ -136,12 +134,12 @@ export default function Ordering({ sector }: { sector: any }) {
                   fulfilment
                 );
                 if (!r.ok) {
-                  setNote(`الخادم رفض الطلب: ${r.error}`);
+                  setNote(t('الخادم رفض الطلب: {e}', { e: r.error }));
                   return;
                 }
                 setOrder(r.data.order);
                 setCart([]);
-                setNote('الطلب اتسجل على الخادم.');
+                setNote(t('الطلب اتسجل على الخادم.'));
                 return;
               }
               const o = placeOrder({ cart, sector, fulfilment });
@@ -149,9 +147,9 @@ export default function Ordering({ sector }: { sector: any }) {
               setCart([]);
             }}
           >
-            {cart.length === 0 ? 'أضف صنف الأول' : 'تأكيد الطلب'}
+            {cart.length === 0 ? t('أضف صنف الأول') : t('تأكيد الطلب')}
           </button>
-          <p className="pat__note">الدفع عند الاستلام في النموذج ده. مفيش فلوس حقيقية بتتحرك.</p>
+          <p className="pat__note">{t('الدفع عند الاستلام في النموذج ده. مفيش فلوس حقيقية بتتحرك.')}</p>
           {note && (
             <p className="pat__live mono micro" role="status" aria-live="polite">
               {note}
@@ -166,12 +164,16 @@ export default function Ordering({ sector }: { sector: any }) {
               <span className="stamp">{STEP_AR[order.status]}</span>
             </div>
             <p className="mono micro dim">
-              {order.lines.length} بنود · {order.fulfilment === 'delivery' ? 'توصيل' : 'استلام'} · جاهز في {order.etaMinutes} دقيقة
+              {t('{n} بنود · {f} · جاهز في {m} دقيقة', {
+                    n: order.lines.length,
+                    f: t(order.fulfilment === 'delivery' ? 'توصيل' : 'استلام'),
+                    m: order.etaMinutes,
+                  })}
             </p>
             <ul className="cart">
               {order.lines.map((l: any) => (
                 <li key={l.id}>
-                  <span className="cart__name">{l.ar}</span>
+                  <span className="cart__name">{nm(l, lang)}</span>
                   <span className="mono micro dim">× {l.quantity}</span>
                   <Money value={l.totalMinor} />
                 </li>
@@ -179,7 +181,7 @@ export default function Ordering({ sector }: { sector: any }) {
             </ul>
             <dl className="pat__sum">
               <div className="is-grand">
-                <dt>الإجمالي المدفوع</dt>
+                <dt>{t('الإجمالي المدفوع')}</dt>
                 <dd>
                   <Money value={order.totals.total} />
                 </dd>
@@ -197,7 +199,7 @@ export default function Ordering({ sector }: { sector: any }) {
                     }
                     const r = await demoApi.moveOrder(sector.slug, order.id, s);
                     if (!r.ok) {
-                      setNote(`الخادم رفض الانتقال: ${r.error}`);
+                      setNote(t('الخادم رفض الانتقال: {e}', { e: r.error }));
                       return;
                     }
                     setOrder(r.data.order);
@@ -207,7 +209,7 @@ export default function Ordering({ sector }: { sector: any }) {
                 </button>
               ))}
               {order.status === 'delivered' ? (
-                <span className="mono micro dim">الطلب خلص.</span>
+                <span className="mono micro dim">{t('الطلب خلص.')}</span>
               ) : (
                 <button
                   className="flow__step flow__step--quiet"
@@ -218,14 +220,12 @@ export default function Ordering({ sector }: { sector: any }) {
                     }
                     const r = await demoApi.moveOrder(sector.slug, order.id, 'cancelled');
                     if (!r.ok) {
-                      setNote(`الخادم رفض الإلغاء: ${r.error}`);
+                      setNote(t('الخادم رفض الإلغاء: {e}', { e: r.error }));
                       return;
                     }
                     setOrder(r.data.order);
                   }}
-                >
-                  إلغاء
-                </button>
+                >{t('إلغاء')}</button>
               )}
             </div>
           </div>

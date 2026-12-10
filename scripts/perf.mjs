@@ -4,11 +4,12 @@
 import { chromium } from 'playwright-core';
 
 const base = process.env.BASE || 'http://localhost:4182';
-// Measured on the built output, not the dev server: 485K total, of which 412K
-// is Arabic webfonts. The budget holds that with headroom and fails on a
-// regression, not on today's numbers.
-const budget = { total: 600 * 1024, js: 130 * 1024, css: 45 * 1024, fonts: 460 * 1024, images: 60 * 1024, largest: 130 * 1024 };
-const pages = ['/', '/demos/clinic-booking', '/demos/restaurant-ordering', '/demos/furniture-catalogue', '/demos/real-estate-lead-crm'];
+// Measured on the built output, not the dev server: 358K total, of which 282K is
+// Arabic webfonts after the trim to two weights of the three families the
+// direction uses. The budget holds that with headroom and fails on a regression,
+// not on today's numbers.
+const budget = { total: 430 * 1024, js: 100 * 1024, css: 16 * 1024, fonts: 320 * 1024, images: 60 * 1024, largest: 120 * 1024 };
+const pages = ['/', '/workspace', '/guide', '/demos/clinic-booking', '/demos/restaurant-ordering', '/demos/furniture-catalogue', '/demos/real-estate-lead-crm'];
 
 const browser = await chromium.launch({
   executablePath: '/usr/bin/google-chrome',

@@ -106,7 +106,10 @@ export function sell(stock, id, quantity = 1) {
  * @param {number} [threshold]
  * @returns {StockItem[]}
  */
-export function lowStock(stock, threshold = 2) {
+/** The reorder line: at or below this many available units an item is flagged. */
+export const LOW_STOCK_LINE = 4;
+
+export function lowStock(stock, threshold = LOW_STOCK_LINE) {
   return stock.filter((i) => available(i) <= threshold);
 }
 

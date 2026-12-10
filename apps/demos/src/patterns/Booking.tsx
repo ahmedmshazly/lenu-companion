@@ -12,8 +12,10 @@ import {
   DAY_END,
 } from '@lenu/presets/booking.mjs';
 import { groupedServices } from '@lenu/presets/sectors.mjs';
-import { isoDate, addDays, formatDate, weekday, Money } from '@lenu/ledger';
+import { isoDate, addDays, formatDate, weekday } from '@lenu/ledger';
 import { apiEnabled, apiBase, demoApi, refusal, type DayCount, type Slot } from '../api';
+import { useLang, nm } from '../i18n';
+import Money from '../Money';
 
 type Sector = {
   slug: string;
@@ -24,7 +26,7 @@ type Sector = {
   services: { id: string; ar: string; minor: number; minutes: number; group?: string }[];
 };
 
-const people = (n: number) => (n === 1 ? 'فرد واحد' : n === 2 ? 'فردين' : `${n} أفراد`);
+const people = (n: number) => (n === 1 ? 'فرد واحد' : n === 2 ? 'فردين' : 'أفراد {n}');
 
 const STATUS_AR: Record<string, string> = {
   requested: 'طلب حجز',
@@ -35,6 +37,7 @@ const STATUS_AR: Record<string, string> = {
 };
 
 export default function Booking({ sector }: { sector: Sector }) {
+  const { t, lang } = useLang();
   const today = isoDate();
   const days = useMemo(() => Array.from({ length: 10 }, (_, i) => addDays(today, i + 1)), [today]);
   const [date, setDate] = useState(days[0]);
@@ -110,17 +113,17 @@ export default function Booking({ sector }: { sector: Sector }) {
     if (useRoutes) {
       const r = await demoApi.book(sector.slug, { date, start, party, serviceId });
       if (!r.ok) {
-        setMessage(refusal(r.error, sector.leadHours));
+        setMessage(t(refusal(r.error), { n: sector.leadHours }));
         return;
       }
       setMine(r.data.booking);
-      setMessage('اتحجز على الخادم. الحجز محتاج تأكيد من الاستقبال.');
+      setMessage(t('اتحجز على الخادم. الحجز محتاج تأكيد من الاستقبال.'));
       await refresh();
       return;
     }
     const check = canBook({ sector, date, start, now, bookings, party });
     if (!check.ok) {
-      setMessage(refusal(check.reason ?? '', sector.leadHours));
+      setMessage(t(refusal(check.reason ?? ''), { n: sector.leadHours }));
       return;
     }
     const created = {
@@ -134,7 +137,7 @@ export default function Booking({ sector }: { sector: Sector }) {
     };
     setBookings((prev) => [...prev, created]);
     setMine(created);
-    setMessage('اتحجز. الحجز محتاج تأكيد من الاستقبال.');
+    setMessage(t('اتحجز. الحجز محتاج تأكيد من الاستقبال.'));
   }
 
   async function move(to: string) {
@@ -142,7 +145,7 @@ export default function Booking({ sector }: { sector: Sector }) {
     if (useRoutes) {
       const r = await demoApi.transition(sector.slug, mine.id, to);
       if (!r.ok) {
-        setMessage(refusal(r.error, sector.leadHours));
+        setMessage(t(refusal(r.error), { n: sector.leadHours }));
         return;
       }
       setMine(r.data.booking);
@@ -166,23 +169,21 @@ export default function Booking({ sector }: { sector: Sector }) {
     <div className="pat">
       <div className="pat__main">
         <section className="pat__block">
-          <h2 className="pat__h">
-            اختر اليوم
-            <span className="pat__hint">
+          <h2 className="pat__h">{t('اختر اليوم')}<span className="pat__hint">
               {sector.slotMinutes < 1440
-                ? `${Math.floor(((DAY_END - DAY_START) * 60) / sector.slotMinutes)} ميعاد في اليوم`
-                : 'ميعاد واحد في اليوم'}
+                ? t('{n} ميعاد في اليوم', { n: Math.floor(((DAY_END - DAY_START) * 60) / sector.slotMinutes) })
+                : t('ميعاد واحد في اليوم')}
             </span>
           </h2>
-          <div className="daystrip" role="group" aria-label="اختيار اليوم">
+          <div className="daystrip" role="group" aria-label={t('اختيار اليوم')}>
             {days.map((d) => {
               const count = freeOn(d);
-              const dayNumber = formatDate(d, 'ar').split(' ')[0];
+              const dayNumber = formatDate(d, lang).split(' ')[0];
               return (
                 <button key={d} className={`day ${d === date ? 'is-on' : ''}`} onClick={() => pickDate(d)} aria-pressed={d === date}>
-                  <span className="day__wd">{weekday(d, 'ar')}</span>
+                  <span className="day__wd">{weekday(d, lang)}</span>
                   <span className="day__num">{dayNumber}</span>
-                  <span className={`day__free ${count === 0 ? 'is-full' : ''}`}>{count === 0 ? 'ممتلئ' : `${count} متاح`}</span>
+                  <span className={`day__free ${count === 0 ? 'is-full' : ''}`}>{count === 0 ? t('ممتلئ') : t('{n} متاح', { n: count })}</span>
                 </button>
               );
             })}
@@ -190,10 +191,10 @@ export default function Booking({ sector }: { sector: Sector }) {
         </section>
 
         <section className="pat__block">
-          <h2 className="pat__h">اختر الخدمة</h2>
+          <h2 className="pat__h">{t('اختر الخدمة')}</h2>
           {groups.map((g) => (
             <div className="svc__group" key={g.name}>
-              <h3 className="svc__groupname">{g.name}</h3>
+              <h3 className="svc__groupname">{t(g.name)}</h3>
               <div className="svc">
                 {g.services.map((s) => (
                   <button
@@ -202,9 +203,9 @@ export default function Booking({ sector }: { sector: Sector }) {
                     onClick={() => setServiceId(s.id)}
                     aria-pressed={s.id === serviceId}
                   >
-                    <span className="svc__name">{s.ar}</span>
+                    <span className="svc__name">{nm(s, lang)}</span>
                     <Money value={s.minor} />
-                    <span className="svc__meta">{s.minutes ? `${s.minutes} دقيقة` : 'حسب الطلب'}</span>
+                    <span className="svc__meta">{s.minutes ? t('{n} دقيقة', { n: s.minutes }) : t('حسب الطلب')}</span>
                   </button>
                 ))}
               </div>
@@ -214,15 +215,15 @@ export default function Booking({ sector }: { sector: Sector }) {
 
         <section className="pat__block">
           <h2 className="pat__h">
-            {allDay ? 'اليوم' : 'اختر الوقت'}
-            <span className="pat__hint">الوقت المتاح محسوب من السعة والمهلة، مش قائمة ثابتة</span>
+            {allDay ? t('اليوم') : t('اختر الوقت')}
+            <span className="pat__hint">{t('الوقت المتاح محسوب من السعة والمهلة، مش قائمة ثابتة')}</span>
           </h2>
           {message && (
             <p className="notice" role="status" aria-live="polite">
               {message}
             </p>
           )}
-          <div className="slots" role="group" aria-label="المواعيد المتاحة">
+          <div className="slots" role="group" aria-label={t('المواعيد المتاحة')}>
             {slots.map((s) => {
               const free = s.free ?? 0;
               return (
@@ -232,9 +233,13 @@ export default function Booking({ sector }: { sector: Sector }) {
                   disabled={!s.ok}
                   onClick={() => book(s.start)}
                 >
-                  <span className="slot__time">{s.start === 'all-day' ? 'اليوم كله' : s.start}</span>
+                  <span className="slot__time">{s.start === 'all-day' ? t('اليوم كله') : s.start}</span>
                   <span className="slot__free">
-                    {free === 0 ? 'ممتلئ' : s.reason === 'lead-time' ? 'قريب' : `${free} من ${s.capacity}`}
+                    {free === 0
+                      ? t('ممتلئ')
+                      : s.reason === 'lead-time'
+                        ? t('قريب')
+                        : t('{free} من {cap}', { free, cap: s.capacity })}
                   </span>
                 </button>
               );
@@ -243,32 +248,29 @@ export default function Booking({ sector }: { sector: Sector }) {
         </section>
 
         <section className="pat__block pat__block--tight">
-          <h2 className="pat__h">اللي بعد الحجز</h2>
+          <h2 className="pat__h">{t('اللي بعد الحجز')}</h2>
           <ol className="steps">
             <li>
-              <span className="steps__n">١</span>
-              الاستقبال بيأكد الحجز خلال ساعة عمل، وبيتبعت للعميل تأكيد بالوقت.
+              <span className="steps__n">{t('١')}</span>{t('الاستقبال بيأكد الحجز خلال ساعة عمل، وبيتبعت للعميل تأكيد بالوقت.')}</li>
+            <li>
+              <span className="steps__n">{t('٢')}</span>
+              {t('فاتورة مبدئية بمقدم {p}% من الإجمالي، والفاتورة الضريبية بتتصدر بعد الحضور.', {
+                p: Math.round((price.deposit / Math.max(1, price.total)) * 100),
+              })}
             </li>
             <li>
-              <span className="steps__n">٢</span>
-              فاتورة مبدئية بمقدم {Math.round((price.deposit / Math.max(1, price.total)) * 100)}% من الإجمالي، والفاتورة الضريبية بتتصدر بعد
-              الحضور.
-            </li>
-            <li>
-              <span className="steps__n">٣</span>
-              الإلغاء قبل ٢٤ ساعة بيرجّع المقدم، وبعدها بيتخصم.
-            </li>
+              <span className="steps__n">{t('٣')}</span>{t('الإلغاء قبل ٢٤ ساعة بيرجّع المقدم، وبعدها بيتخصم.')}</li>
           </ol>
         </section>
       </div>
 
       <aside className="pat__side">
         <div className="pat__card">
-          <h2 className="pat__h">الحجز</h2>
+          <h2 className="pat__h">{t('الحجز')}</h2>
           <div className="field">
-            <label htmlFor="party">عدد الأفراد</label>
-            <div className="stepper" role="group" aria-label="عدد الأفراد">
-              <button onClick={() => setParty((p) => Math.max(1, p - 1))} disabled={party <= 1} aria-label="أقل">
+            <label htmlFor="party">{t('عدد الأفراد')}</label>
+            <div className="stepper" role="group" aria-label={t('عدد الأفراد')}>
+              <button onClick={() => setParty((p) => Math.max(1, p - 1))} disabled={party <= 1} aria-label={t('أقل')}>
                 −
               </button>
               <output id="party" aria-live="polite">
@@ -277,52 +279,52 @@ export default function Booking({ sector }: { sector: Sector }) {
               <button
                 onClick={() => setParty((p) => Math.min(sector.capacity, p + 1))}
                 disabled={party >= sector.capacity}
-                aria-label="أكثر"
+                aria-label={t('أكثر')}
               >
                 +
               </button>
             </div>
-            <span className="field__hint">السعة القصوى في الوقت الواحد: {sector.capacity}</span>
+            <span className="field__hint">{t('السعة القصوى في الوقت الواحد: {n}', { n: sector.capacity })}</span>
           </div>
 
           <dl className="pat__sum">
             <div>
-              <dt>قبل الضريبة</dt>
+              <dt>{t('قبل الضريبة')}</dt>
               <dd>
                 <Money value={price.subtotal} />
               </dd>
             </div>
             <div>
-              <dt>ضريبة ١٤٪</dt>
+              <dt>{t('ضريبة ١٤٪')}</dt>
               <dd>
                 <Money value={price.vat} />
               </dd>
             </div>
             <div className="is-grand">
-              <dt>الإجمالي</dt>
+              <dt>{t('الإجمالي')}</dt>
               <dd>
                 <Money value={price.total} />
               </dd>
             </div>
             <div>
-              <dt>مقدم الحجز ٥٠٪</dt>
+              <dt>{t('مقدم الحجز ٥٠٪')}</dt>
               <dd>
                 <Money value={price.deposit} />
               </dd>
             </div>
             <div>
-              <dt>الباقي عند الحضور</dt>
+              <dt>{t('الباقي عند الحضور')}</dt>
               <dd>
                 <Money value={price.dueOnDelivery} />
               </dd>
             </div>
           </dl>
-          <p className="pat__note">
-            المقدم بيتحسب من الإجمالي بعد الضريبة، والباقي بيُحصّل في الفرع. الحساب كله بالقرش ومفيش كسور عشرية.
-          </p>
+          <p className="pat__note">{t('المقدم بيتحسب من الإجمالي بعد الضريبة، والباقي بيُحصّل في الفرع. الحساب كله بالقرش ومفيش كسور عشرية.')}</p>
           {apiEnabled && (
             <p className={`pat__live mono micro ${live ? 'is-live' : ''}`}>
-              {live ? `المواعيد والحجوزات من الخادم: ${apiBase}` : 'الخادم مش متاح — الشاشة شغالة على المحرك المحلي'}
+              {live
+                ? t('المواعيد والحجوزات من الخادم: {base}', { base: apiBase })
+                : t('الخادم مش متاح — الشاشة شغالة على المحرك المحلي')}
             </p>
           )}
         </div>
@@ -331,24 +333,24 @@ export default function Booking({ sector }: { sector: Sector }) {
           <div className="pat__card pat__card--done">
             <div className="pat__row">
               <h2 className="pat__h">{mine.id}</h2>
-              <span className="stamp">{STATUS_AR[mine.status]}</span>
+              <span className="stamp">{t(STATUS_AR[mine.status])}</span>
             </div>
             <p className="mono micro dim">
-              {formatDate(mine.date, 'ar')} · {mine.start} · {people(mine.party)}
+              {formatDate(mine.date, lang)} · {mine.start} · {t(people(mine.party), { n: mine.party })}
             </p>
             <div className="flow">
               {['confirmed', 'attended', 'cancelled', 'no-show']
                 .filter((s) => canTransition(mine.status, s))
                 .map((s) => (
                   <button key={s} className="flow__step" onClick={() => move(s)}>
-                    {STATUS_AR[s]}
+                    {t(STATUS_AR[s])}
                   </button>
                 ))}
               {['confirmed', 'attended', 'cancelled', 'no-show'].filter((s) => canTransition(mine.status, s)).length === 0 && (
-                <span className="mono micro dim">الحجز وصل لحالة نهائية.</span>
+                <span className="mono micro dim">{t('الحجز وصل لحالة نهائية.')}</span>
               )}
             </div>
-            <p className="mono micro dim">كل زرار بينقل الحجز خطوة مسموحة واحدة بس، والقواعد نفسها اللي في المحرك.</p>
+            <p className="mono micro dim">{t('كل زرار بينقل الحجز خطوة مسموحة واحدة بس، والقواعد نفسها اللي في المحرك.')}</p>
           </div>
         )}
       </aside>

@@ -5,6 +5,8 @@ import { chromium } from 'playwright-core';
 const base = process.env.BASE || 'http://localhost:5182';
 const pages = [
   '/',
+  '/workspace',
+  '/guide',
   '/demos/clinic-booking',
   '/demos/restaurant-ordering',
   '/demos/furniture-catalogue',

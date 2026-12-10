@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { STAGES, advance, canAdvance, isStale, daysInStage, seedLeads, STAGE_DAYS } from '@lenu/presets/pipeline.mjs';
-import { Money } from '@lenu/ledger';
 import { apiEnabled, demoApi } from '../api';
+import { useLang } from '../i18n';
+import Money from '../Money';
 
 const STAGE_AR: Record<string, string> = {
   new: 'جديد',
@@ -13,6 +14,7 @@ const STAGE_AR: Record<string, string> = {
 };
 
 export default function Pipeline({ sector }: { sector: any }) {
+  const { t, lang } = useLang();
   const [leads, setLeads] = useState(() => seedLeads(sector));
   const [open, setOpen] = useState<string | null>(null);
   const [note, setNote] = useState('');
@@ -36,7 +38,7 @@ export default function Pipeline({ sector }: { sector: any }) {
     if (useRoutes) {
       const r = await demoApi.advance(sector.slug, id, to);
       if (!r.ok) {
-        setNote(`الخادم رفض الانتقال: ${r.error}`);
+        setNote(t('الخادم رفض الانتقال: {e}', { e: r.error }));
         return;
       }
       setLeads((ls) => ls.map((l) => (l.id === id ? r.data.lead : l)));
@@ -55,9 +57,7 @@ export default function Pipeline({ sector }: { sector: any }) {
     <div className="pat">
       <div className="pat__main">
         <section className="pat__block">
-          <h2 className="pat__h">
-            العملاء
-            <span className="pat__hint">كل عميل بيتحرك مرحلة واحدة كل مرة، والمرحلة اللي قعد فيها أكتر من مدتها بتتعلّم</span>
+          <h2 className="pat__h">{t('العملاء')}<span className="pat__hint">{t('كل عميل بيتحرك مرحلة واحدة كل مرة، والمرحلة اللي قعد فيها أكتر من مدتها بتتعلّم')}</span>
           </h2>
           <ul className="leads">
             {leads.map((l) => {
@@ -68,10 +68,10 @@ export default function Pipeline({ sector }: { sector: any }) {
                   <div className="leads__row">
                     <button className="leads__head" onClick={() => setOpen(open === l.id ? null : l.id)} aria-expanded={open === l.id}>
                       <span className="mono micro dim leads__id">{l.id}</span>
-                      <span className="leads__name">{l.name}</span>
-                      <span className={`leads__stage leads__stage--${l.status}`}>{STAGE_AR[l.status]}</span>
+                      <span className="leads__name">{lang === 'en' ? (l.nameEn ?? l.name) : l.name}</span>
+                      <span className={`leads__stage leads__stage--${l.status}`}>{t(STAGE_AR[l.status])}</span>
                       <span className="mono micro dim">
-                        {daysInStage(l)} يوم{limit ? ` من ${limit}` : ''}
+                        {t('{n} يوم', { n: daysInStage(l) })}{limit ? t(' من {n}', { n: limit }) : ''}
                       </span>
                       <span className="leads__value">
                         <Money value={l.valueMinor} />
@@ -82,15 +82,19 @@ export default function Pipeline({ sector }: { sector: any }) {
                     </button>
                     {next.length > 0 && (
                       <button className="btn btn--quiet btn--sm leads__next" onClick={() => move(l.id, next[0])}>
-                        {STAGE_AR[next[0]]}
+                        {t(STAGE_AR[next[0]])}
                       </button>
                     )}
                   </div>
                   {open === l.id && (
                     <div className="leads__body">
                       <p className="mono micro dim">
-                        المرحلة: {STAGE_AR[l.status]} · آخر تحديث {daysInStage(l)} يوم · {l.history.length} حركة مسجلة ·{' '}
-                        {isStale(l) ? 'متأخر عن مدة المرحلة' : 'داخل مدة المرحلة'}
+                        {t('المرحلة: {s} · آخر تحديث {n} يوم · {h} حركة مسجلة', {
+                          s: t(STAGE_AR[l.status]),
+                          n: daysInStage(l),
+                          h: l.history.length,
+                        })}{' '}
+                        {isStale(l) ? t('متأخر عن مدة المرحلة') : t('داخل مدة المرحلة')}
                       </p>
                       <div className="flow">
                         {STAGES.filter((s) => canAdvance(l.status, s)).map((s) => (
@@ -99,11 +103,11 @@ export default function Pipeline({ sector }: { sector: any }) {
                             className={`flow__step ${s === 'lost' ? 'flow__step--quiet' : ''}`}
                             onClick={() => move(l.id, s)}
                           >
-                            {s === 'lost' ? 'إغلاق' : `انقل إلى ${STAGE_AR[s]}`}
+                            {s === 'lost' ? t('إغلاق') : t('انقل إلى {s}', { s: t(STAGE_AR[s]) })}
                           </button>
                         ))}
                         {STAGES.filter((s) => canAdvance(l.status, s)).length === 0 && (
-                          <span className="mono micro dim">مرحلة نهائية — مفيش انتقالات مسموحة.</span>
+                          <span className="mono micro dim">{t('مرحلة نهائية — مفيش انتقالات مسموحة.')}</span>
                         )}
                       </div>
                     </div>
@@ -115,34 +119,28 @@ export default function Pipeline({ sector }: { sector: any }) {
         </section>
 
         <section className="pat__block pat__block--tight">
-          <h2 className="pat__h">قواعد الانتقال</h2>
+          <h2 className="pat__h">{t('قواعد الانتقال')}</h2>
           <ol className="steps">
             <li>
-              <span className="steps__n">١</span>
-              العميل بيتحرك مرحلة واحدة لقدام في المرة. مش ممكن يتخطى مرحلة أو يرجع لورا.
-            </li>
+              <span className="steps__n">{t('١')}</span>{t('العميل بيتحرك مرحلة واحدة لقدام في المرة. مش ممكن يتخطى مرحلة أو يرجع لورا.')}</li>
             <li>
-              <span className="steps__n">٢</span>
-              الإغلاق متاح من أي مرحلة، والعميل المقفول بس هو اللي يقدر يرجع للتواصل تاني.
-            </li>
+              <span className="steps__n">{t('٢')}</span>{t('الإغلاق متاح من أي مرحلة، والعميل المقفول بس هو اللي يقدر يرجع للتواصل تاني.')}</li>
             <li>
-              <span className="steps__n">٣</span>
-              المدة المسموحة لكل مرحلة مكتوبة: جديد يوم، تواصل ٣، معاينة ٥، حجز ٧. اللي يعديها بيتعلّم كمتأخر.
-            </li>
+              <span className="steps__n">{t('٣')}</span>{t('المدة المسموحة لكل مرحلة مكتوبة: جديد يوم، تواصل ٣، معاينة ٥، حجز ٧. اللي يعديها بيتعلّم كمتأخر.')}</li>
           </ol>
         </section>
       </div>
 
       <aside className="pat__side">
         <div className="pat__card">
-          <h2 className="pat__h">قمع المراحل</h2>
+          <h2 className="pat__h">{t('قمع المراحل')}</h2>
           <ul className="funnel">
             {STAGES.map((s) => {
               const n = leads.filter((l) => l.status === s).length;
               const share = leads.length ? Math.round((n / leads.length) * 100) : 0;
               return (
                 <li key={s}>
-                  <span className="funnel__name">{STAGE_AR[s]}</span>
+                  <span className="funnel__name">{t(STAGE_AR[s])}</span>
                   <span className="funnel__bar">
                     <span className={`funnel__fill funnel__fill--${s}`} style={{ inlineSize: `${share}%` }} />
                   </span>
@@ -154,18 +152,18 @@ export default function Pipeline({ sector }: { sector: any }) {
         </div>
 
         <div className="pat__card">
-          <h2 className="pat__h">الملخص</h2>
+          <h2 className="pat__h">{t('الملخص')}</h2>
           <dl className="pat__sum">
             <div>
-              <dt>عملاء مفتوحين</dt>
+              <dt>{t('عملاء مفتوحين')}</dt>
               <dd>{leads.filter((l) => l.status !== 'won' && l.status !== 'lost').length}</dd>
             </div>
             <div>
-              <dt>متأخرين عن المرحلة</dt>
+              <dt>{t('متأخرين عن المرحلة')}</dt>
               <dd className={stale ? 'is-warn' : ''}>{stale}</dd>
             </div>
             <div className="is-grand">
-              <dt>قيمة الفرص المفتوحة</dt>
+              <dt>{t('قيمة الفرص المفتوحة')}</dt>
               <dd>
                 <Money value={pipelineValue} />
               </dd>
@@ -173,7 +171,7 @@ export default function Pipeline({ sector }: { sector: any }) {
           </dl>
           {apiEnabled && (
             <p className={`pat__live mono micro ${useRoutes ? 'is-live' : ''}`}>
-              {useRoutes ? 'العملاء من الخادم' : 'الخادم مش متاح — الشاشة شغالة على المحرك المحلي'}
+              {useRoutes ? t('العملاء من الخادم') : t('الخادم مش متاح — الشاشة شغالة على المحرك المحلي')}
             </p>
           )}
           {note && (
@@ -181,9 +179,7 @@ export default function Pipeline({ sector }: { sector: any }) {
               {note}
             </p>
           )}
-          <p className="pat__note">
-            عميل قعد في مرحلة أكثر من المدة المسموحة بيتعلّم كمتأخر — قاعدة مكتوبة، مش إحساس. المرحلة النهائية مبتتأخرش.
-          </p>
+          <p className="pat__note">{t('عميل قعد في مرحلة أكثر من المدة المسموحة بيتعلّم كمتأخر — قاعدة مكتوبة، مش إحساس. المرحلة النهائية مبتتأخرش.')}</p>
         </div>
       </aside>
     </div>

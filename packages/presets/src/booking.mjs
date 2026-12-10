@@ -35,7 +35,10 @@ export function clockToMinutes(clock) {
  */
 export function slotsFor({ sector, date, bookings = [] }) {
   const step = sector.slotMinutes;
-  if (!step || step >= 1440) return [{ start: 'all-day', taken: bookings.filter((b) => b.date === date).length, capacity: sector.capacity }];
+  if (!step || step >= 1440) {
+    const taken = bookings.filter((b) => b.date === date && b.status !== 'cancelled').length;
+    return [{ start: 'all-day', taken, capacity: sector.capacity, free: Math.max(0, sector.capacity - taken) }];
+  }
   const out = [];
   for (let m = DAY_START * 60; m + step <= DAY_END * 60; m += step) {
     const start = minutesToClock(m);
@@ -138,6 +141,6 @@ export function seedBookings(sector, date, seed = 7) {
       party: 1 + Math.floor(rnd() * Math.min(3, sector.capacity)),
       status: rnd() < 0.75 ? 'confirmed' : 'requested',
       depositMinor: priceBooking({ sector, serviceId: sector.services[0].id }).deposit,
-      at: addMinutes(date, clockToMinutes(slot.start) - DAY_START * 60).toISOString(),
+      at: addMinutes(date, (slot.start === 'all-day' ? DAY_START * 60 : clockToMinutes(slot.start)) - DAY_START * 60).toISOString(),
     }));
 }
