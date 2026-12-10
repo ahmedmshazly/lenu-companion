@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Lenu marketing site: one real route — the homepage. Privacy/terms and
+     note detail are in-app view switches, not URLs, so they are not listed.
+     The 15 /demos/<slug>/ concept pages are intentionally NOT listed: they
+     are sample-data concept demos reached from the demo index, not pages to
+     surface in search results. (Convention confirmed in slice 13.) -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://lenu.me/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
 </urlset>

@@ -1,0 +1,218 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Slice 13 — discoverability + performance (DESIGN.md §7 slice 13, §2.5,
+// §4.1.13, §4.2; RESEARCH_MOTION_ENGINEERING §3.4, §5.2).
+// OG/social art, font weight discipline, CSP /demos/** rule order,
+// sitemap/robots, 5-item nav mirroring page order, brand film inside
+// contact. Static source checks. Run by `npm test`.
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SRC = join(ROOT, 'apps/marketing/src');
+const PUBLIC = join(ROOT, 'apps/marketing/public');
+const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const indexHtml = readFileSync(join(ROOT, 'apps/marketing/index.html'), 'utf8');
+const firebase = JSON.parse(readFileSync(join(ROOT, 'firebase.json'), 'utf8'));
+const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
+const css = cssFiles
+  .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
+  .join('\n');
+const cssByFile = Object.fromEntries(
+  cssFiles.map((f) => [f, readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')]),
+);
+
+// --- 1. CSP: the /demos/** rule is LAST in the marketing headers array ---
+// (Rule-ordering bug fixed at 289a52e — do not regress it. Firebase applies
+// the first matching rule, so the lax demos rule must come after the strict
+// **/*.html and ** rules.)
+
+test('CSP /demos/** rule is last in the marketing headers array', () => {
+  const marketing = firebase.hosting.find((h) => h.target === 'marketing');
+  assert.ok(marketing, 'marketing hosting target not found in firebase.json');
+  const sources = marketing.headers.map((r) => r.source);
+  assert.deepEqual(sources, ['**/*.html', '**', '/demos/**'], `marketing header sources out of order: ${sources.join(', ')}`);
+  const last = marketing.headers[marketing.headers.length - 1];
+  assert.equal(last.source, '/demos/**', 'the last marketing header rule is not /demos/**');
+  const lastCsp = last.headers.find((h) => h.key === 'Content-Security-Policy').value;
+  assert.ok(lastCsp.includes("script-src 'self' 'unsafe-inline'"), 'demos CSP rule is not the lax demos rule');
+  // The strict rules before it carry the inline-script hash; the demos rule
+  // must not.
+  for (const rule of marketing.headers.slice(0, -1)) {
+    const csp = rule.headers.find((h) => h.key === 'Content-Security-Policy').value;
+    assert.ok(csp.includes('sha256-R9Lf707vgVklgxLrZ8zLDNTiXn8nM5EA1p8AF9eIXEk='), `strict rule ${rule.source} lost the inline-script hash`);
+  }
+  assert.ok(!lastCsp.includes('sha256-'), 'demos CSP rule must not carry the inline-script hash');
+});
+
+// --- 2. OG/social art: original mascot art, correct meta ---
+
+test('OG + Twitter meta point at the original mascot art (1200x630 PNG)', () => {
+  const og = 'https://lenu.me/brand/og-mascot.png';
+  assert.ok(indexHtml.includes(`<meta property="og:image" content="${og}">`), 'og:image must be the mascot art');
+  assert.ok(indexHtml.includes('<meta property="og:image:width" content="1200">'), 'og:image:width must be 1200');
+  assert.ok(indexHtml.includes('<meta property="og:image:height" content="630">'), 'og:image:height must be 630');
+  assert.ok(indexHtml.includes('<meta property="og:image:type" content="image/png">'), 'og:image:type must be image/png');
+  assert.ok(indexHtml.includes('<meta property="og:image:alt"'), 'og:image:alt must be present');
+  assert.ok(indexHtml.includes(`<meta name="twitter:image" content="${og}">`), 'twitter:image must be the mascot art');
+  assert.ok(indexHtml.includes('<meta name="twitter:image:alt"'), 'twitter:image:alt must be present');
+  assert.ok(indexHtml.includes('<meta name="twitter:card" content="summary_large_image">'), 'twitter:card must be summary_large_image');
+  assert.ok(indexHtml.includes('<meta property="og:title"'), 'og:title must be present');
+  assert.ok(indexHtml.includes('<meta property="og:description"'), 'og:description must be present');
+  assert.ok(indexHtml.includes('<meta property="og:locale" content="ar_EG">'), 'og:locale must be ar_EG (Arabic-first)');
+  assert.ok(indexHtml.includes('<meta property="og:locale:alternate" content="en_US">'), 'og:locale:alternate must be en_US');
+  assert.ok(indexHtml.includes('<meta property="og:url" content="https://lenu.me/">'), 'og:url must be https://lenu.me/');
+  assert.ok(!indexHtml.includes('film-poster'), 'the film poster must not be referenced as social art anywhere in index.html');
+});
+
+test('OG art files exist: PNG is really 1200x630, SVG source reuses the mascot', () => {
+  const pngPath = join(PUBLIC, 'brand/og-mascot.png');
+  assert.ok(existsSync(pngPath), 'public/brand/og-mascot.png missing');
+  const png = readFileSync(pngPath);
+  assert.ok(png.length > 10000 && png.length < 150000, `og-mascot.png size ${png.length} is outside 10–150 KB`);
+  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'og-mascot.png is not a PNG');
+  assert.equal(png.toString('ascii', 12, 16), 'IHDR', 'og-mascot.png has no IHDR chunk');
+  assert.equal(png.readUInt32BE(16), 1200, 'og-mascot.png width is not 1200');
+  assert.equal(png.readUInt32BE(20), 630, 'og-mascot.png height is not 630');
+  const svg = readFileSync(join(PUBLIC, 'brand/og-mascot.svg'), 'utf8');
+  assert.ok(svg.includes('viewBox="0 0 1200 630"'), 'og-mascot.svg must be a 1200x630 canvas');
+  // Mascot paths verbatim from brand/hero-mascot.svg (antenna fold + visor).
+  assert.ok(svg.includes('M48 62V30Q48 20 58 20H91L75 38H67V62Z'), 'og-mascot.svg must reuse the mascot antenna path');
+  assert.ok(svg.includes('M87 129Q100 141 113 129'), 'og-mascot.svg must reuse the mascot smile path');
+  assert.ok(svg.includes('التقنية'), 'og-mascot.svg must carry the tagline');
+  assert.ok(svg.includes('lenu.me'), 'og-mascot.svg must carry lenu.me');
+});
+
+// --- 3. Font weight discipline: only real weights, no synthesis ---
+
+test('font discipline: two variable woff2 faces, every used weight real, no faux bold/italic', () => {
+  const tokens = cssByFile['tokens.css'];
+  const faces = [...tokens.matchAll(/@font-face\{([^}]*)\}/g)].map((m) => m[1]);
+  assert.equal(faces.length, 2, `expected exactly 2 @font-face rules, found ${faces.length}`);
+  for (const face of faces) {
+    assert.ok(face.includes('format("woff2")'), '@font-face must be woff2');
+    assert.ok(face.includes('font-weight:400 800'), '@font-face must declare the full variable range 400 800');
+    assert.ok(face.includes('font-style:normal'), '@font-face must be normal style only');
+    assert.ok(face.includes('font-display:swap'), '@font-face must use font-display:swap');
+  }
+  assert.ok(tokens.includes('src:url(/fonts/noto-sans.woff2)'), 'Latin face must load /fonts/noto-sans.woff2');
+  assert.ok(tokens.includes('src:url(/fonts/noto-sans-arabic.woff2)'), 'Arabic face must load /fonts/noto-sans-arabic.woff2');
+  for (const f of ['noto-sans.woff2', 'noto-sans-arabic.woff2']) {
+    assert.ok(existsSync(join(PUBLIC, 'fonts', f)), `public/fonts/${f} missing`);
+  }
+  // Every font-weight used anywhere in the CSS must sit inside the declared
+  // variable range, so the browser never synthesises a weight.
+  const used = new Set();
+  for (const [file, text] of Object.entries(cssByFile)) {
+    for (const line of text.split('\n')) {
+      if (line.includes('@font-face')) continue;
+      for (const m of line.matchAll(/font-weight:\s*(\d+)/g)) used.add(Number(m[1]));
+    }
+  }
+  assert.ok(used.size > 0, 'no font-weight declarations found in the CSS');
+  for (const w of used) {
+    assert.ok(w >= 400 && w <= 800, `used font-weight ${w} is outside the 400–800 variable range`);
+  }
+  assert.ok(cssByFile['base.css'].includes('font-synthesis:none'), 'base.css must set font-synthesis:none');
+  assert.ok(!/font-style\s*:\s*italic/.test(css), 'no italic anywhere in the CSS (no faux italic)');
+  assert.ok(!/font-style\s*:\s*italic/.test(app), 'no italic anywhere in App.tsx');
+  assert.ok(!/font-style\s*:\s*oblique/.test(css), 'no oblique anywhere in the CSS');
+});
+
+// --- 4. Font preloads: at most 2, both woff2, both crossorigin ---
+
+test('font preloads: exactly the two woff2 files, no more', () => {
+  const preloads = [...indexHtml.matchAll(/<link rel="preload"[^>]*>/g)].map((m) => m[0]);
+  assert.equal(preloads.length, 2, `expected exactly 2 preloads, found ${preloads.length}`);
+  for (const p of preloads) {
+    assert.ok(p.includes('as="font"'), `preload is not as="font": ${p}`);
+    assert.ok(p.includes('type="font/woff2"'), `preload is not woff2: ${p}`);
+    assert.ok(p.includes('crossorigin'), `preload lacks crossorigin: ${p}`);
+  }
+  assert.ok(preloads.some((p) => p.includes('/fonts/noto-sans-arabic.woff2')), 'Arabic font must be preloaded');
+  assert.ok(preloads.some((p) => p.includes('/fonts/noto-sans.woff2')), 'Latin font must be preloaded');
+});
+
+// --- 5. Sitemap / robots ---
+
+test('sitemap lists only real routes; robots points at it', () => {
+  const sitemap = readFileSync(join(PUBLIC, 'sitemap.xml'), 'utf8');
+  assert.ok(sitemap.includes('<urlset'), 'sitemap.xml has no urlset');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(locs, ['https://lenu.me/'], `sitemap must list exactly the homepage, found: ${locs.join(', ')}`);
+  for (const loc of locs) {
+    assert.ok(loc.startsWith('https://lenu.me/'), `sitemap loc has the wrong host: ${loc}`);
+    assert.ok(!loc.includes('#'), `sitemap must list pages, not anchors: ${loc}`);
+  }
+  assert.ok(!locs.some((l) => l.includes('/demos/')), 'sitemap must not list demo URLs (intentional exclusion)');
+  assert.ok(sitemap.includes('intentionally NOT listed'), 'sitemap must document why demos are excluded');
+  const robots = readFileSync(join(PUBLIC, 'robots.txt'), 'utf8');
+  assert.ok(robots.includes('User-agent: *'), 'robots.txt must have a User-agent rule');
+  assert.ok(robots.includes('Allow: /'), 'robots.txt must allow crawling');
+  assert.ok(robots.includes('Sitemap: https://lenu.me/sitemap.xml'), 'robots.txt must point at the sitemap');
+  assert.ok(existsSync(join(ROOT, 'apps/marketing/index.html')), 'homepage entry (index.html) must exist');
+});
+
+// --- 6. Nav: 5 items (DESIGN §4.2), mirroring page order ---
+
+const EXPECTED_NAV = ['demos', 'services', 'work', 'pricing', 'faq'];
+
+function navArrays() {
+  const found = [...app.matchAll(/^\s*nav: \[([^\]]*)\],$/gm)].map((m) =>
+    [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]),
+  );
+  assert.equal(found.length, 2, `expected nav in both languages, found ${found.length}`);
+  return found;
+}
+
+test('nav is the 5-item DESIGN §4.2 nav, in page order, in both languages', () => {
+  const m = app.match(/const sectionIds = \[([^\]]*)\]/);
+  assert.ok(m, 'sectionIds array not found');
+  const ids = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+  assert.deepEqual(ids, EXPECTED_NAV, `sectionIds must be ${EXPECTED_NAV.join(', ')}`);
+  const [enNav, arNav] = navArrays();
+  assert.deepEqual(enNav, ['Demos', 'Services', 'Work', 'Pricing', 'FAQ'], 'English nav must be the 5 DESIGN §4.2 items');
+  assert.deepEqual(arNav, ['النماذج', 'خدماتنا', 'أعمالنا', 'الأسعار', 'الأسئلة'], 'Arabic nav must be the 5 DESIGN §4.2 items');
+  for (const dropped of ['process', 'notes', 'founder']) {
+    assert.ok(!ids.includes(dropped), `${dropped} must not be a nav item (DESIGN §4.2)`);
+  }
+  // The nav order mirrors the page order: each section appears later than
+  // the previous one in the home view.
+  const homeMain = app.indexOf('<main id="main">');
+  assert.ok(homeMain > 0, 'home <main> not found');
+  const home = app.slice(homeMain);
+  const positions = EXPECTED_NAV.map((id) => {
+    const p = home.indexOf(`<section id="${id}"`);
+    assert.ok(p > 0, `section #${id} not found in the home view`);
+    return p;
+  });
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b), 'nav order does not mirror page order');
+});
+
+// --- 7. Brand film: inside contact as a quiet element, content unchanged ---
+
+test('brand film is inside contact, after enquiry + lookup, no longer a standalone section', () => {
+  assert.ok(!app.includes('<section className="wrap brand-film">'), 'brand film must not be a standalone section');
+  const homeMain = app.indexOf('<main id="main">');
+  const home = app.slice(homeMain);
+  const contactStart = home.indexOf('<section id="contact"');
+  assert.ok(contactStart > 0, 'contact section not found');
+  const contactEnd = home.indexOf('</section>', contactStart);
+  assert.ok(contactEnd > contactStart, 'contact section has no closing tag');
+  const film = home.indexOf('className="brand-film"');
+  assert.ok(film > contactStart, 'brand film is not inside the contact section');
+  assert.ok(film < contactEnd, 'brand film is not inside the contact section (after its close)');
+  const lookup = home.indexOf('className="lookup-form"');
+  assert.ok(lookup > 0 && film > lookup, 'brand film must sit after the enquiry + lookup, at the bottom of contact');
+  const founder = home.indexOf('<section id="founder"');
+  assert.ok(founder > 0 && founder < contactStart, 'founder section must still precede contact');
+  assert.ok(!(film > founder && film < contactStart), 'brand film must not sit between founder and contact');
+  // Content unchanged: same poster, video, copy.
+  assert.ok(app.includes('poster="/brand/film-poster.png"'), 'brand-film poster changed');
+  assert.ok(app.includes('src="/brand/hello-human.mp4"'), 'brand-film video source changed');
+  assert.ok(app.includes('فيلم هوية لينو'), 'brand-film Arabic label changed');
+  assert.ok(app.includes('وجه قريب لتقنية جادّة.'), 'brand-film Arabic heading changed');
+  assert.ok(app.includes('The friendly face of serious engineering.'), 'brand-film English heading changed');
+});

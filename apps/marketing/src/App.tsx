@@ -253,7 +253,7 @@ function CaseArtefact({ kind }: { kind: CaseNote['artefact'] }) {
 
 const copy = {
   en: {
-    nav: ['Services', 'Process', 'Demos', 'Work', 'Pricing', 'Notes', 'Questions', 'Founder'],
+    nav: ['Demos', 'Services', 'Work', 'Pricing', 'FAQ'],
     eyebrow: 'INDEPENDENT TECHNOLOGY STUDIO · SOHAG, EGYPT',
     title: 'Technology on your side.',
     sub: 'Are your customers\' enquiries disappearing into Facebook messages, WhatsApp and phone calls? We build you a system that puts every enquiry in its place — and you see it working before you pay a pound.',
@@ -455,7 +455,7 @@ const copy = {
     ],
   },
   ar: {
-    nav: ['خدماتنا', 'طريقة العمل', 'النماذج', 'أعمالنا', 'الأسعار', 'ملاحظات', 'الأسئلة', 'المؤسس'],
+    nav: ['النماذج', 'خدماتنا', 'أعمالنا', 'الأسعار', 'الأسئلة'],
     eyebrow: 'استوديو تقني مستقل · سوهاج، مصر',
     title: 'التقنية في صفّك.',
     sub: 'طلبات عملائك بتضيع بين رسايل فيسبوك وواتساب والمكالمات؟ بنبني لك نظام يخلي كل طلب في مكانه — وتشوفه شغّال قبل ما تدفع جنيه.',
@@ -662,7 +662,11 @@ type Copy = (typeof copy)['en'];
 type Post = { id: string; slug: string; title: string; body: string; lang: string; publishedAt: string | null };
 type Comment = { id: string; authorName: string; authorBusiness: string; body: string; createdAt: string };
 
-const sectionIds = ['services', 'process', 'demos', 'work', 'pricing', 'notes', 'faq', 'founder'];
+// Slice 13 — 5-item nav (DESIGN.md §4.2): demos, services, work, pricing,
+// FAQ, in page order. Process, Notes and Founder are reached by scrolling
+// and by in-page links from the sections that reference them — they are no
+// longer nav items.
+const sectionIds = ['demos', 'services', 'work', 'pricing', 'faq'];
 
 // Slice 10 — proof of work, case notes in the Accumentum format
 // (DESIGN.md §7 slice 10, §4.1.6, §5.3; RESEARCH_DESIGN principle 2.1;
@@ -1651,15 +1655,6 @@ export default function App() {
             </div>
           </section>
 
-          <section className="wrap brand-film">
-            <div>
-              <span className="eyebrow">{lang === 'ar' ? 'تعرّف على لينو' : 'MEET YOUR COMPANION'}</span>
-              <h2>{lang === 'ar' ? 'وجه قريب لتقنية جادّة.' : 'The friendly face of serious engineering.'}</h2>
-              <p className="quiet">{lang === 'ar' ? 'شاهد هوية لينو المتحركة. الصوت عند تشغيل الفيديو فقط.' : 'Meet Lenu in motion. Sound plays only when you choose playback.'}</p>
-            </div>
-            <video controls playsInline preload="none" poster="/brand/film-poster.png" aria-label={lang === 'ar' ? 'فيلم هوية لينو' : 'Lenu brand film'} src="/brand/hello-human.mp4" />
-          </section>
-
           <section id="contact" className="wrap">
             <div className="contact-block">
               <img src="/brand/hero-mascot.svg" alt="" />
@@ -1727,6 +1722,19 @@ export default function App() {
               {lookup.result ? <p role="status">{lookup.result}</p> : null}
               {lookup.error === 'notfound' ? <p role="alert">{c.lookupNotFound} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
               {lookup.error === 'failed' ? <p role="alert">{c.lookupFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
+            </div>
+
+            {/* Slice 13 — brand film lives inside contact as a quiet element
+                (DESIGN.md §4.1.13): never a full section, and no longer a
+                standalone section between founder and contact. Content
+                unchanged — same eyebrow, heading, copy, video and poster. */}
+            <div className="brand-film">
+              <div>
+                <span className="eyebrow">{lang === 'ar' ? 'تعرّف على لينو' : 'MEET YOUR COMPANION'}</span>
+                <h2>{lang === 'ar' ? 'وجه قريب لتقنية جادّة.' : 'The friendly face of serious engineering.'}</h2>
+                <p className="quiet">{lang === 'ar' ? 'شاهد هوية لينو المتحركة. الصوت عند تشغيل الفيديو فقط.' : 'Meet Lenu in motion. Sound plays only when you choose playback.'}</p>
+              </div>
+              <video controls playsInline preload="none" poster="/brand/film-poster.png" aria-label={lang === 'ar' ? 'فيلم هوية لينو' : 'Lenu brand film'} src="/brand/hello-human.mp4" />
             </div>
           </section>
         </main>

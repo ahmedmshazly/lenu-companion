@@ -44,10 +44,16 @@ test('the dark band and the generic step list are gone (source + CSS + tokens)',
   assert.ok(!css.includes('--color-text-on-ink'), 'dark-band text token remains in the marketing CSS');
 });
 
-test('#process anchor and nav position are kept', () => {
+test('#process anchor is kept; process is not a nav item', () => {
   assert.ok(app.includes('id="process"'), 'the #process anchor must remain');
-  assert.ok(app.includes("'process'"), 'process must remain in the section ids / nav');
   assert.ok(app.includes('className="wrap section process"'), 'the process section must keep its section wrapper');
+  // Slice 13 — DESIGN.md §4.2: the nav is 5 items (demos, services, work,
+  // pricing, FAQ). Process is reached by scrolling and by in-page links, so
+  // it must not be in sectionIds. (Slice 12.5's version of this test
+  // asserted the opposite; the 5-item nav supersedes it.)
+  const m = app.match(/const sectionIds = \[([^\]]*)\]/);
+  assert.ok(m, 'sectionIds array not found');
+  assert.ok(!m[1].includes("'process'"), 'process must not be a nav item');
 });
 
 test('three artefacts exist, each with a decision caption', () => {
