@@ -262,6 +262,7 @@ const copy = {
     heroTertiary: 'Or send an enquiry from the site',
     heroProof: 'A sales and inventory system in daily use since 2022 · a live site since July 2026 — see them below.',
     breathingZone: 'Before you pay a pound, see a working system built for a business like yours.',
+    breathingZone2: 'The code and the data are yours from day one.',
     painEyebrow: 'THE LOSS, NAMED',
     painTitle: 'The enquiry reaches you… and then it disappears.',
     painItems: ['One customer messages on Facebook, another calls on the phone, a third writes on WhatsApp — and the enquiry disappears between the three.', 'Stock and accounts live in a paper register — and if the register gets mixed up or lost, there is nothing to fall back on.', 'Results come by phone, appointments are confirmed by phone, and everything hangs on a call that might never be returned.'],
@@ -463,6 +464,7 @@ const copy = {
     heroTertiary: 'أو ابعت طلب من الموقع',
     heroProof: 'نظام مبيعات ومخزون شغال يوميًا من 2022 · وموقع حي من يوليو 2026 — شوفهم تحت.',
     breathingZone: 'قبل ما تدفع جنيه، شوف نظام شغّال معمول لنشاط زي نشاطك.',
+    breathingZone2: 'الكود والبيانات بتاعك من أول يوم.',
     painEyebrow: 'الخسارة، بالاسم',
     painTitle: 'الطلب بيوصلك… وبعدين بيضيع.',
     painItems: ['عميل بيبعت على فيسبوك، وعميل بيكلّم على التليفون، وعميل تالت على واتساب — والطلب بيضيع بين التلاتة.', 'المخزون والحسابات في دفتر ورق — ولو الدفتر اتلخبط أو ضاع، مفيش حاجة ترجع لها.', 'النتيجة بتتقال بالتليفون، والمواعيد بتتأكد بالتليفون، وكل حاجة معلّقة على مكالمة ممكن ما تتردّش.'],
@@ -1252,115 +1254,6 @@ export default function App() {
             </div>
           </section>
 
-          {/* Slice 7 — Services as sector thinking (DESIGN.md §4.1.5, §7
-              slice 7; RESEARCH_DESIGN synthesis principles 2 and 7). The
-              4-equal-card grid is deleted as a pattern: one dominant
-              service (Operations, 7/12 at the reading edge) + a supporting
-              cluster of three on 4/12, separated by hairline rules — no
-              card borders, no backgrounds, no shadows. Each service is
-              named for the job it does, with a sector example and "what
-              you get", an original SVG illustration drawn in code from
-              the job (components/illustrations/), and real links: its
-              matching demo and the case note that proves it. No service
-              is a dead end — the decorative arrow that linked nowhere is
-              gone. The dominant service also links to the demo gallery
-              (#demos). */}
-          <section id="services" className="wrap section" aria-labelledby="services-title">
-            <p className="services-eyebrow"><AntennaMark />{c.servicesEyebrow}</p>
-            <h2 id="services-title">{c.servicesTitle}</h2>
-            <p className="services-intro">{c.servicesIntro}</p>
-            <div className="services-layout">
-              <article className="service-dominant" data-service={dominantService.id}>
-                <div className="service-dominant-art"><ServiceArt id={dominantService.id} /></div>
-                <p className="service-kicker">{c.servicesDominantKicker}</p>
-                <h3>{lang === 'ar' ? dominantService.ar.name : dominantService.en.name}</h3>
-                <p className="service-job">{lang === 'ar' ? dominantService.ar.job : dominantService.en.job}</p>
-                <p className="service-get"><span>{c.servicesGetLabel}</span> {lang === 'ar' ? dominantService.ar.get : dominantService.en.get}</p>
-                <p className="service-example"><span>{c.servicesExampleLabel}</span> {lang === 'ar' ? dominantService.ar.example : dominantService.en.example}</p>
-                <p className="service-links">
-                  <a href={'/demos/' + dominantService.demo + '/'}>{c.servicesDemo}<span aria-hidden> ↗</span></a>
-                  <a href="#demos">{c.servicesAllDemos}<span aria-hidden> ↗</span></a>
-                  <a href={'#' + dominantService.caseNote}>{c.servicesCase}<span aria-hidden> ↗</span></a>
-                </p>
-              </article>
-              <div className="services-cluster">
-                {clusterServices.map((s) => {
-                  const t = lang === 'ar' ? s.ar : s.en;
-                  return (
-                    <article key={s.id} className="service-cluster-item" data-service={s.id}>
-                      <div className="service-cluster-art"><ServiceArt id={s.id} /></div>
-                      <div className="service-cluster-text">
-                        <h3>{t.name}</h3>
-                        <p className="service-job">{t.job}</p>
-                        <p className="service-get"><span>{c.servicesGetLabel}</span> {t.get}</p>
-                        <p className="service-example"><span>{c.servicesExampleLabel}</span> {t.example}</p>
-                        <p className="service-links">
-                          <a href={'/demos/' + s.demo + '/'}>{c.servicesDemo}<span aria-hidden> ↗</span></a>
-                          <a href={'#' + s.caseNote}>{c.servicesCase}<span aria-hidden> ↗</span></a>
-                        </p>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </div>
-            <p className="services-close"><a href={whatsapp}>{c.servicesClose}</a></p>
-          </section>
-
-          {/* Slice 8 — Process as artefacts (DESIGN.md §4.1.8, §7 slice 8;
-              §5.3; RESEARCH_DESIGN principle 2.2; RESEARCH_CONTENT_COMMERCIAL
-              §§1–2). The dark ink band and the generic 4-step diagram are
-              DELETED: process is shown as three real artefacts, each captioned
-              with the decision it represents — the intake checklist from the
-              first call, a before/after of the clinic booking page structure
-              (described as structure, from the real demo — not a rebuilt
-              demo), and the handover note the client receives at delivery.
-              Editorial composition (DESIGN.md §2.1): hairline rules, an
-              asymmetric 12-column layout, breathing zones — no card grid,
-              no dark band. The demo-first promise stays central: the demo
-              comes before the decision. The section keeps id="process" and
-              its nav position. */}
-          <section id="process" className="wrap section process" aria-labelledby="process-title">
-            <p className="process-eyebrow"><AntennaMark />{c.processEyebrow}</p>
-            <h2 id="process-title">{c.processTitle}</h2>
-            <p className="process-intro">{c.processIntro}</p>
-            <div className="process-layout">
-              <article className="process-artefact process-intake">
-                <p className="process-kicker">{c.processIntakeKicker}</p>
-                <h3>{c.processIntakeTitle}</h3>
-                <ul className="process-checklist">
-                  {c.processIntakeItems.map((item) => <li key={item}>{item}</li>)}
-                </ul>
-                <p className="process-caption"><span>{c.processCaptionLabel}</span> {c.processIntakeCaption}</p>
-              </article>
-              <article className="process-artefact process-before-after">
-                <p className="process-kicker">{c.processBeforeAfterKicker}</p>
-                <h3>{c.processBeforeAfterTitle}</h3>
-                <div className="process-before-after-grid">
-                  <div className="process-before">
-                    <p className="process-state-label">{c.processBeforeLabel}</p>
-                    <p>{c.processBefore}</p>
-                  </div>
-                  <div className="process-after">
-                    <p className="process-state-label">{c.processAfterLabel}</p>
-                    <p>{c.processAfter}</p>
-                  </div>
-                </div>
-                <p className="process-note">{c.processBeforeAfterNote}</p>
-                <p className="process-caption"><span>{c.processCaptionLabel}</span> {c.processBeforeAfterCaption}</p>
-              </article>
-              <article className="process-artefact process-handover">
-                <p className="process-kicker">{c.processHandoverKicker}</p>
-                <h3>{c.processHandoverTitle}</h3>
-                <ul className="process-checklist">
-                  {c.processHandoverItems.map((item) => <li key={item}>{item}</li>)}
-                </ul>
-                <p className="process-caption"><span>{c.processCaptionLabel}</span> {c.processHandoverCaption}</p>
-              </article>
-            </div>
-            <p className="process-close"><a href="#demos">{c.processClose}</a></p>
-          </section>
-
           {/* Slice 6 — Demo index as proof (DESIGN.md §4.1.4, §7 slice 6;
               RESEARCH_DESIGN principle 2.2: the work is the menu). The
               3-column card grid is deleted as a pattern: the 15 demos are
@@ -1414,6 +1307,61 @@ export default function App() {
                 );
               })}
             </div>
+          </section>
+
+          {/* Slice 7 — Services as sector thinking (DESIGN.md §4.1.5, §7
+              slice 7; RESEARCH_DESIGN synthesis principles 2 and 7). The
+              4-equal-card grid is deleted as a pattern: one dominant
+              service (Operations, 7/12 at the reading edge) + a supporting
+              cluster of three on 4/12, separated by hairline rules — no
+              card borders, no backgrounds, no shadows. Each service is
+              named for the job it does, with a sector example and "what
+              you get", an original SVG illustration drawn in code from
+              the job (components/illustrations/), and real links: its
+              matching demo and the case note that proves it. No service
+              is a dead end — the decorative arrow that linked nowhere is
+              gone. The dominant service also links to the demo gallery
+              (#demos). */}
+          <section id="services" className="wrap section" aria-labelledby="services-title">
+            <p className="services-eyebrow"><AntennaMark />{c.servicesEyebrow}</p>
+            <h2 id="services-title">{c.servicesTitle}</h2>
+            <p className="services-intro">{c.servicesIntro}</p>
+            <div className="services-layout">
+              <article className="service-dominant" data-service={dominantService.id}>
+                <div className="service-dominant-art"><ServiceArt id={dominantService.id} /></div>
+                <p className="service-kicker">{c.servicesDominantKicker}</p>
+                <h3>{lang === 'ar' ? dominantService.ar.name : dominantService.en.name}</h3>
+                <p className="service-job">{lang === 'ar' ? dominantService.ar.job : dominantService.en.job}</p>
+                <p className="service-get"><span>{c.servicesGetLabel}</span> {lang === 'ar' ? dominantService.ar.get : dominantService.en.get}</p>
+                <p className="service-example"><span>{c.servicesExampleLabel}</span> {lang === 'ar' ? dominantService.ar.example : dominantService.en.example}</p>
+                <p className="service-links">
+                  <a href={'/demos/' + dominantService.demo + '/'}>{c.servicesDemo}<span aria-hidden> ↗</span></a>
+                  <a href="#demos">{c.servicesAllDemos}<span aria-hidden> ↗</span></a>
+                  <a href={'#' + dominantService.caseNote}>{c.servicesCase}<span aria-hidden> ↗</span></a>
+                </p>
+              </article>
+              <div className="services-cluster">
+                {clusterServices.map((s) => {
+                  const t = lang === 'ar' ? s.ar : s.en;
+                  return (
+                    <article key={s.id} className="service-cluster-item" data-service={s.id}>
+                      <div className="service-cluster-art"><ServiceArt id={s.id} /></div>
+                      <div className="service-cluster-text">
+                        <h3>{t.name}</h3>
+                        <p className="service-job">{t.job}</p>
+                        <p className="service-get"><span>{c.servicesGetLabel}</span> {t.get}</p>
+                        <p className="service-example"><span>{c.servicesExampleLabel}</span> {t.example}</p>
+                        <p className="service-links">
+                          <a href={'/demos/' + s.demo + '/'}>{c.servicesDemo}<span aria-hidden> ↗</span></a>
+                          <a href={'#' + s.caseNote}>{c.servicesCase}<span aria-hidden> ↗</span></a>
+                        </p>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+            <p className="services-close"><a href={whatsapp}>{c.servicesClose}</a></p>
           </section>
 
           {/* Slice 10 — Proof of work, case notes in the Accumentum format
@@ -1472,6 +1420,70 @@ export default function App() {
                 );
               })}
             </div>
+          </section>
+
+          {/* Slice 12.5 — Breathing zone, ownership (DESIGN.md §4.1.7):
+              the second breathing zone, between work and process: one
+              line, large, alone — the ownership promise. Same
+              breathing-zone markup as slice 4's zone above the pain
+              section; no button, no paragraph, nothing else competes. */}
+          <div className="breathing-zone wrap">
+            <AntennaMark className="breathing-mark" />
+            <p className="breathing-line">{c.breathingZone2}</p>
+          </div>
+
+          {/* Slice 8 — Process as artefacts (DESIGN.md §4.1.8, §7 slice 8;
+              §5.3; RESEARCH_DESIGN principle 2.2; RESEARCH_CONTENT_COMMERCIAL
+              §§1–2). The dark ink band and the generic 4-step diagram are
+              DELETED: process is shown as three real artefacts, each captioned
+              with the decision it represents — the intake checklist from the
+              first call, a before/after of the clinic booking page structure
+              (described as structure, from the real demo — not a rebuilt
+              demo), and the handover note the client receives at delivery.
+              Editorial composition (DESIGN.md §2.1): hairline rules, an
+              asymmetric 12-column layout, breathing zones — no card grid,
+              no dark band. The demo-first promise stays central: the demo
+              comes before the decision. The section keeps id="process" and
+              its nav position. */}
+          <section id="process" className="wrap section process" aria-labelledby="process-title">
+            <p className="process-eyebrow"><AntennaMark />{c.processEyebrow}</p>
+            <h2 id="process-title">{c.processTitle}</h2>
+            <p className="process-intro">{c.processIntro}</p>
+            <div className="process-layout">
+              <article className="process-artefact process-intake">
+                <p className="process-kicker">{c.processIntakeKicker}</p>
+                <h3>{c.processIntakeTitle}</h3>
+                <ul className="process-checklist">
+                  {c.processIntakeItems.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+                <p className="process-caption"><span>{c.processCaptionLabel}</span> {c.processIntakeCaption}</p>
+              </article>
+              <article className="process-artefact process-before-after">
+                <p className="process-kicker">{c.processBeforeAfterKicker}</p>
+                <h3>{c.processBeforeAfterTitle}</h3>
+                <div className="process-before-after-grid">
+                  <div className="process-before">
+                    <p className="process-state-label">{c.processBeforeLabel}</p>
+                    <p>{c.processBefore}</p>
+                  </div>
+                  <div className="process-after">
+                    <p className="process-state-label">{c.processAfterLabel}</p>
+                    <p>{c.processAfter}</p>
+                  </div>
+                </div>
+                <p className="process-note">{c.processBeforeAfterNote}</p>
+                <p className="process-caption"><span>{c.processCaptionLabel}</span> {c.processBeforeAfterCaption}</p>
+              </article>
+              <article className="process-artefact process-handover">
+                <p className="process-kicker">{c.processHandoverKicker}</p>
+                <h3>{c.processHandoverTitle}</h3>
+                <ul className="process-checklist">
+                  {c.processHandoverItems.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+                <p className="process-caption"><span>{c.processCaptionLabel}</span> {c.processHandoverCaption}</p>
+              </article>
+            </div>
+            <p className="process-close"><a href="#demos">{c.processClose}</a></p>
           </section>
 
           {/* Slice 11 — Pricing, made legible (DESIGN.md §7 slice 11, §4.1.9,

@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Slice 12.5 — IA reorder (DESIGN.md §4.1): the homepage sections in the
+// home view must appear in the design's order — hero, breathing zone, the
+// loss named, demos (before services), services, work, second breathing
+// zone (ownership), process (after work), pricing, notes, FAQ, founder,
+// contact — and every nav anchor must resolve to a section that exists.
+// Static source checks. Run by `npm test`.
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SRC = join(ROOT, 'apps/marketing/src');
+const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+
+// The home view starts at the bare <main id="main"> (the legal and post
+// views use <main className="wrap legal" id="main"> above it).
+const homeMain = app.indexOf('<main id="main">');
+assert.ok(homeMain > 0, 'home <main> not found');
+const home = app.slice(homeMain);
+
+const EXPECTED_ORDER = [
+  'home', 'pain', 'demos', 'services', 'work', 'process',
+  'pricing', 'notes', 'faq', 'founder', 'contact',
+];
+
+test('homepage sections are in the DESIGN §4.1 order', () => {
+  const positions = EXPECTED_ORDER.map((id) => {
+    const p = home.indexOf(`<section id="${id}"`);
+    assert.ok(p > 0, `section #${id} not found in the home view`);
+    return p;
+  });
+  assert.deepEqual(
+    positions,
+    [...positions].sort((a, b) => a - b),
+    `sections out of order: ${EXPECTED_ORDER.join(' → ')}`,
+  );
+});
+
+test('the second breathing zone sits between work and process', () => {
+  const workEnd = home.indexOf('</section>', home.indexOf('<section id="work"'));
+  const zone = home.indexOf('className="breathing-zone wrap"', workEnd);
+  const process = home.indexOf('<section id="process"');
+  assert.ok(workEnd > 0 && zone > 0 && process > 0, 'work, second breathing zone or process not found');
+  assert.ok(workEnd < zone, 'second breathing zone is not after the work section');
+  assert.ok(zone < process, 'second breathing zone is not before the process section');
+  assert.ok(home.includes('<p className="breathing-line">{c.breathingZone2}</p>'), 'second breathing zone does not render the ownership line');
+  assert.ok(home.slice(zone, process).includes('<AntennaMark className="breathing-mark" />'), 'second breathing zone has no antenna divider mark');
+});
+
+test('every nav anchor resolves to a section that exists', () => {
+  // The nav is built from the sectionIds array paired with c.nav labels;
+  // each entry must have a matching <section id="..."> in the home view.
+  const m = app.match(/const sectionIds = \[([^\]]*)\]/);
+  assert.ok(m, 'sectionIds array not found');
+  const ids = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+  assert.ok(ids.length > 0, 'sectionIds is empty');
+  for (const id of ids) {
+    assert.ok(home.includes(`<section id="${id}"`), `nav anchor #${id} has no matching section`);
+  }
+  // Every in-page #anchor link inside the home <main> must also resolve:
+  // either a section id, a heading id, or a details id. (The footer's
+  // #privacy / #terms links are view switches handled by the legal state,
+  // not DOM ids, so they are out of scope for this check.)
+  const homeMainText = app.slice(homeMain, app.indexOf('</main>', homeMain));
+  const anchors = [...homeMainText.matchAll(/href="#([^"'\s]+)"/g)].map((x) => x[1]);
+  const known = new Set([...homeMainText.matchAll(/ id="([^"]+)"/g)].map((x) => x[1]));
+  // The one id set by a conditional expression (faq-kigali) is collected
+  // literally — a general id={...} regex over-matches across lines.
+  if (homeMainText.includes("id={i === 2 ? 'faq-kigali' : undefined}")) known.add('faq-kigali');
+  known.add('main');
+  for (const a of new Set(anchors)) {
+    assert.ok(known.has(a), `anchor #${a} has no matching id in the home view`);
+  }
+});
+
+// --- Numeral / origin audit over the new ownership line (same rules as
+// the hero audit: no invented numbers, no city-origin claim about Ahmed) ---
+function copyValues(key) {
+  const re = new RegExp(`^\\s*${key}:\\s*'((?:[^'\\\\]|\\\\.)*)',`, 'gm');
+  const out = [...app.matchAll(re)].map((m) => m[1].replace(/\\'/g, "'"));
+  assert.ok(out.length === 2, `copy key '${key}' should appear once per language, found ${out.length}`);
+  return out;
+}
+
+test('the ownership breathing-zone line has no numbers and no origin claim', () => {
+  for (const v of copyValues('breathingZone2')) {
+    assert.doesNotMatch(v, /[0-9٠-٩]/, `breathingZone2 contains a number: ${v}`);
+    assert.ok(!v.includes('من سوهاج') && !v.includes('من أسيوط'), `breathingZone2 makes an origin claim: ${v}`);
+    assert.ok(!/from Sohag/i.test(v) && !/from Asyut/i.test(v), `breathingZone2 makes an origin claim: ${v}`);
+  }
+});
