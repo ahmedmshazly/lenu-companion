@@ -1,5 +1,5 @@
 import CompanionGuide from './CompanionGuide';
-import Mascot from './components/Mascot';
+import Mascot, { type MascotState } from './components/Mascot';
 import AntennaMark from './components/illustrations/AntennaMark';
 import { useLanguage } from './useLanguage';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -51,13 +51,12 @@ const copy = {
     nav: ['Services', 'Process', 'Demos', 'Work', 'Pricing', 'Notes', 'Questions', 'Founder'],
     eyebrow: 'INDEPENDENT TECHNOLOGY STUDIO · SOHAG, EGYPT',
     title: 'Technology on your side.',
-    sub: 'Practical software for the way your business actually works — so enquiries stop disappearing into DMs and phone calls.',
-    cta: 'Discuss your project',
-    second: 'Explore our services',
-    note: 'Clear scope. Thoughtful design. Human support.',
-    demoFirst: 'Demo first',
-    demoFirstText: 'We show you a working demonstration built around your business before asking for a decision.',
-    demoFirstLink: 'See the demos',
+    sub: 'Are your customers\' enquiries disappearing into Facebook messages, WhatsApp and phone calls? We build you a system that puts every enquiry in its place — and you see it working before you pay a pound.',
+    cta: 'Message us on WhatsApp',
+    second: 'See a demo',
+    heroTertiary: 'Or send an enquiry from the site',
+    heroProof: 'A sales and inventory system in daily use since 2022 · a live site since July 2026 — see them below.',
+    breathingZone: 'Before you pay a pound, see a working system built for a business like yours.',
     painEyebrow: 'THE LOSS, NAMED',
     painTitle: 'The enquiry reaches you… and then it disappears.',
     painItems: ['One customer messages on Facebook, another calls on the phone, a third writes on WhatsApp — and the enquiry disappears between the three.', 'Stock and accounts live in a paper register — and if the register gets mixed up or lost, there is nothing to fall back on.', 'Results come by phone, appointments are confirmed by phone, and everything hangs on a call that might never be returned.'],
@@ -169,13 +168,12 @@ const copy = {
     nav: ['خدماتنا', 'طريقة العمل', 'النماذج', 'أعمالنا', 'الأسعار', 'ملاحظات', 'الأسئلة', 'المؤسس'],
     eyebrow: 'استوديو تقني مستقل · سوهاج، مصر',
     title: 'التقنية في صفّك.',
-    sub: 'برمجيات عملية تناسب طبيعة شغلك — حتى لا تضيع طلبات عملائك بين رسائل فيسبوك وواتساب والمكالمات.',
-    cta: 'ناقش مشروعك',
-    second: 'اكتشف خدماتنا',
-    note: 'نطاق واضح. تصميم مدروس. دعم إنساني.',
-    demoFirst: 'جرّب قبل أن تقرر',
-    demoFirstText: 'نعرض لك نموذجاً يعمل، مبنياً على طبيعة شغلك، قبل أن نطلب منك أي قرار.',
-    demoFirstLink: 'شاهد النماذج',
+    sub: 'طلبات عملائك بتضيع بين رسايل فيسبوك وواتساب والمكالمات؟ بنبني لك نظام يخلي كل طلب في مكانه — وتشوفه شغّال قبل ما تدفع جنيه.',
+    cta: 'كلّمنا واتساب',
+    second: 'شوف الديمو',
+    heroTertiary: 'أو ابعت طلب من الموقع',
+    heroProof: 'نظام مبيعات ومخزون شغال يوميًا من 2022 · وموقع حي من يوليو 2026 — شوفهم تحت.',
+    breathingZone: 'قبل ما تدفع جنيه، شوف نظام شغّال معمول لنشاط زي نشاطك.',
     painEyebrow: 'الخسارة، بالاسم',
     painTitle: 'الطلب بيوصلك… وبعدين بيضيع.',
     painItems: ['عميل بيبعت على فيسبوك، وعميل بيكلّم على التليفون، وعميل تالت على واتساب — والطلب بيضيع بين التلاتة.', 'المخزون والحسابات في دفتر ورق — ولو الدفتر اتلخبط أو ضاع، مفيش حاجة ترجع لها.', 'النتيجة بتتقال بالتليفون، والمواعيد بتتأكد بالتليفون، وكل حاجة معلّقة على مكالمة ممكن ما تتردّش.'],
@@ -313,6 +311,38 @@ export default function App() {
   const [enquiry, setEnquiry] = useState<{ sending: boolean; reference: string; error: string; noApi: boolean }>({ sending: false, reference: '', error: '', noApi: false });
   const [lookup, setLookup] = useState<{ checking: boolean; result: string; error: string }>({ checking: false, result: '', error: '' });
 
+  // Slice 4 — hero mascot choreography (DESIGN.md §2.3, §7 slice 4).
+  // The parent owns every transition and the idle timer; Mascot only
+  // renders the state it is given. greet is the entrance (420ms rise-in);
+  // follow takes over once the entrance lands; after ~28s without input
+  // the mascot gets sleepy, and any input wakes it back to follow and
+  // restarts the timer. Under reduced motion Mascot forces `still`
+  // internally, so these transitions change nothing there — the hero
+  // never depends on animation to be readable.
+  const [heroMascot, setHeroMascot] = useState<MascotState>('greet');
+  useEffect(() => {
+    const enter = window.setTimeout(() => setHeroMascot('follow'), 500);
+    return () => window.clearTimeout(enter);
+  }, []);
+  useEffect(() => {
+    let idle = 0;
+    const arm = () => {
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => setHeroMascot('sleepy'), 28000);
+    };
+    const wake = () => {
+      setHeroMascot((s) => (s === 'sleepy' ? 'follow' : s));
+      arm();
+    };
+    arm();
+    const events = ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'];
+    for (const e of events) window.addEventListener(e, wake, { passive: true });
+    return () => {
+      window.clearTimeout(idle);
+      for (const e of events) window.removeEventListener(e, wake);
+    };
+  }, []);
+
   useEffect(() => {
     const f = () => setLegal(location.hash === '#privacy' ? 'privacy' : location.hash === '#terms' ? 'terms' : '');
     window.addEventListener('hashchange', f);
@@ -425,40 +455,52 @@ export default function App() {
         </main>
       ) : (
         <main id="main">
+          {/* Slice 4 — Hero reconstruction (DESIGN.md §2.1, §4.1.1, §5.2,
+              §7 slice 4). One idea per first screen: the giant Arabic
+              tagline, enormous, starting at the reading edge; the mascot
+              as the single visual counterweight, offset — not centred,
+              not boxed. The gradient panel, orbit rings and sample card
+              are deleted (§1.2.1): coral-as-a-field violated the brand
+              guide's 65/25/10 proportion, and a coloured blob behind a
+              mascot could belong to any startup. One primary CTA
+              (WhatsApp) + one secondary (see the demos) + one quiet
+              tertiary (enquiry from the site) + one proof cue — a single
+              quiet line naming checkable real work, not a card, not a
+              statistic. Eyebrow and header are untouched in this slice. */}
           <section id="home" className="hero wrap">
             <div className="hero-copy">
               <span className="eyebrow">{c.eyebrow}</span>
               <h1>{c.title}</h1>
               <p className="lede">{c.sub}</p>
               <div className="actions">
-                <a className="primary" href="#contact">{c.cta}<span aria-hidden>↗</span></a>
-                <a className="secondary" href="#services">{c.second}</a>
+                <a className="primary" href={whatsapp}>{c.cta}<span aria-hidden>↗</span></a>
+                <a className="secondary" href="#demos">{c.second}</a>
               </div>
-              <p className="quiet">{c.note}</p>
+              <p className="hero-tertiary"><a href="#contact">{c.heroTertiary}</a></p>
+              <p className="hero-proof">{c.heroProof}</p>
             </div>
-            <div className="hero-art">
-              <div className="orbit orbit1" />
-              <div className="orbit orbit2" />
-              {/* Slice 5 — the hero mascot is now the state machine (Mascot.tsx,
-                  greet state). Same wrapper, same size, same spot; slice 4
-                  re-choreographs the hero composition around it. */}
-              <div className="mascot"><Mascot state="greet" /></div>
-              <div className="sample">
-                <small>{c.demoFirst}</small>
-                <p>{c.demoFirstText}</p>
-                <a href="#demos">{c.demoFirstLink} ↗</a>
-              </div>
+            <div className="hero-mascot">
+              <Mascot state={heroMascot} />
             </div>
           </section>
 
+          {/* Slice 4 — Breathing zone (DESIGN.md §4.1.2, §5.3): near-empty
+              warm white, one line — the demo-first promise, alone, in
+              large type. The antenna mark above it is the divider into
+              the next section (§2.4). No button, no paragraph, nothing
+              else competes. */}
+          <div className="breathing-zone wrap">
+            <AntennaMark className="breathing-mark" />
+            <p className="breathing-line">{c.breathingZone}</p>
+          </div>
+
           {/* Slice 3 — The loss, named (DESIGN.md §4.1.3, §5.3). New section,
-              after the hero and before the demos. The breathing zone that
-              the IA puts between hero and this section is slice 4's job;
-              slice 4 inserts it above this section. Three recognitions in
-              the owner's words, each ending in the same quiet turn, then
-              the hard line and the demo-first turn with a real anchor to
-              #demos. No numbers anywhere in this section — the loss is
-              named in words, never counted. */}
+              after the hero and before the demos; the breathing zone the
+              IA puts between hero and this section is slice 4's, directly
+              above. Three recognitions in the owner's words, each ending
+              in the same quiet turn, then the hard line and the demo-first
+              turn with a real anchor to #demos. No numbers anywhere in
+              this section — the loss is named in words, never counted. */}
           <section id="pain" className="wrap pain" aria-labelledby="pain-title">
             <div className="pain-grid">
               <div className="pain-main">

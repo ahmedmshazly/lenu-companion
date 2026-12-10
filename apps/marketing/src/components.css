@@ -24,8 +24,17 @@
 .primary:hover{background:var(--color-text-action-hover)}
 .secondary{padding:15px 18px}
 
-/* --- Hero --- */
-.hero{min-height:550px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:44px;padding-block:58px}
+/* --- Hero (slice 4) ---
+ * One idea per first screen (DESIGN.md §2.1, §7 slice 4): the giant Arabic
+ * tagline, enormous, starting at the reading edge; the mascot as the single
+ * visual counterweight, offset — not centred, not boxed. The gradient
+ * panel, orbit rings and sample card are deleted (§1.2.1): coral-as-a-field
+ * violated the brand guide's 65/25/10 proportion, and a coloured blob
+ * behind a mascot could belong to any startup. The hero is type + mascot
+ * on warm white, separated by a hairline rule above the proof cue.
+ * Asymmetric by rule (§2.1): 7/12 headline + 4/12 mascot, offset one
+ * column. Section padding is a multiple of the 30px rhythm unit. */
+.hero{min-height:550px;display:grid;grid-template-columns:7fr 4fr;align-items:start;gap:calc(var(--rhythm)*2);padding-block:calc(var(--rhythm)*3) calc(var(--rhythm)*2)}
 /* SLICE 2 NOTE: .hero-copy had no rule in the old CSS (plain grid child).
  * min-width:0 is the standard grid-child guard against overflow; it changes
  * nothing at current content sizes. Added so no class used in App.tsx is
@@ -38,13 +47,17 @@
 .lede{font-size:var(--font-size-lede);line-height:var(--line-height-body-tight);color:var(--color-text-muted);max-width:550px}
 .actions{flex-wrap:wrap;margin-top:28px;gap:12px}
 .quiet{font-size:14px;color:var(--color-text-muted);line-height:var(--line-height-caption)}
-.hero-art{min-height:440px;position:relative;border-radius:36px;background:radial-gradient(ellipse at 48% 30%,#fff4e9 0%,#f6bda8 60%,#e99c86 100%);overflow:hidden;display:grid;place-items:center}
-.orbit{border:1px solid #fff9f2a0;border-radius:50%;position:absolute;width:76%;aspect-ratio:1;transform:rotate(-20deg) scaleY(.7)}
-.orbit2{width:97%;transform:rotate(32deg) scaleY(.69)}
-.mascot{width:58%;position:absolute;top:9%;filter:drop-shadow(0 16px 16px #64281835);animation:float 6s ease-in-out 1}
-.float-tag{position:absolute;top:20px;inset-inline-start:18px;background:var(--color-surface-warm);padding:8px 12px;border-radius:20px;font-size:11px;color:var(--color-text-ink);z-index:1}
-.sample{position:absolute;bottom:22px;inset-inline:6%;padding:19px;background:#fff8f2ee;border:1px solid white;box-shadow:0 10px 36px #54251322;border-radius:19px}
-.sample small{font-weight:700}
+/* One quiet tertiary, on its own line below the two buttons — a text link,
+ * not a third button. The proof cue is one quiet line under the CTAs,
+ * separated by a hairline rule: checkable real work (dates of the two
+ * named engagements), not a card, not a statistic. */
+.hero-tertiary{margin:var(--space-5) 0 0}
+.hero-tertiary a{color:var(--color-text-action);font-weight:700}
+.hero-proof{margin:var(--space-6) 0 0;padding-top:var(--space-5);border-top:1px solid var(--color-line);font-size:14px;color:var(--color-text-muted);line-height:var(--line-height-caption);max-width:560px}
+/* The mascot as counterweight: offset down its column (never centred,
+ * never boxed), on the warm field itself — its own ground shadow is drawn
+ * in the SVG, so no drop-shadow filter here. */
+.hero-mascot{width:100%;max-width:340px;min-width:0;margin-top:calc(var(--rhythm)*2);justify-self:end}
 /* SLICE 2 NOTE: .metrics / .progress deleted — dead CSS. They belonged to
  * the hero numbers removed earlier (DESIGN.md §6.1); no element in App.tsx
  * uses them. */
@@ -100,8 +113,11 @@ details p{color:var(--color-text-muted)}
 
 @media(max-width:880px){
   .nav nav{display:none}
-  .hero{grid-template-columns:1fr;gap:26px;padding-block:40px}
-  .hero-art{min-height:400px}
+  .hero{grid-template-columns:1fr;gap:var(--space-6);padding-block:calc(var(--rhythm)*2) var(--space-6)}
+  /* One column on phone: the mascot sits under the copy, at the reading
+     edge, smaller — it is the counterweight, not a second hero. */
+  .hero-mascot{max-width:260px;margin-top:0;justify-self:start}
+  .breathing-zone{padding-block:calc(var(--rhythm)*2)}
   .services,.steps{grid-template-columns:repeat(2,1fr)}
   .faq{grid-template-columns:1fr}
   .section{padding-block:46px}
@@ -111,7 +127,6 @@ details p{color:var(--color-text-muted)}
   .nav img{width:100px}
   .nav-actions{gap:6px}
   .small-button,.ghost{padding:7px 9px;font-size:12px}
-  .hero-art{min-height:320px}
   .services,.steps,.pricing{grid-template-columns:1fr}
   .services article{min-height:165px}
   .contact{grid-template-columns:1fr;padding:25px;gap:10px}
@@ -120,7 +135,15 @@ details p{color:var(--color-text-muted)}
   .footer{align-items:flex-start;flex-direction:column}
 }
 
-.hero-art .mascot svg{width:100%;display:block}
+/* --- Breathing zone (slice 4) ---
+ * Near-empty warm white, one line (DESIGN.md §2.1, §4.1.2): the demo-first
+ * promise alone, in large type, centred in a narrow column. The antenna
+ * mark above it is the divider into the next section (§2.4). Padding is a
+ * multiple of the 30px rhythm unit. */
+.breathing-zone{padding-block:calc(var(--rhythm)*3);text-align:center}
+.breathing-mark{margin:0 auto var(--space-5)}
+.breathing-line{font-size:clamp(24px,3vw,34px);font-weight:700;line-height:1.5;margin:0 auto;max-width:720px}
+[dir=rtl] .breathing-line{line-height:1.6}
 /* Foot clearance for the fixed Companion launcher (tokenised; was the
  * undocumented magic number `.footer{padding-bottom:100px}`). */
 .footer{padding-bottom:var(--space-companion-clearance)}

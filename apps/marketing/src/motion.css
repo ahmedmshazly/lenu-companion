@@ -29,7 +29,6 @@
  *   pupils/head/antenna back to neutral.
  */
 
-@keyframes float{50%{transform:translateY(-7px) rotate(1deg)}}
 
 /* --- Mascot: static geometry (not motion — always on) --- */
 .mascot-svg{display:block;width:100%;height:auto}

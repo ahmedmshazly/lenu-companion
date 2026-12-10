@@ -103,8 +103,9 @@
 
   /* --- Motion (RESEARCH_MOTION_ENGINEERING §1.2; DESIGN.md §3.1).
      The brand tokens.json values (140/220/420ms, cubic-bezier(.2,.8,.2,1))
-     are kept and extended, not replaced. Ready for later slices; the only
-     animation this slice ships is the existing mascot float (motion.css). */
+     are kept and extended, not replaced. Ready for later slices; the
+     mascot float was removed in slice 4 with the hero gradient panel —
+     mascot motion lives in the state machine (motion.css). */
   --motion-micro:150ms;             /* hover, press, focus-ring colour */
   --motion-fast:250ms;              /* dropdowns, modals, small panels */
   --motion-standard:400ms;          /* page/section transitions, view changes */

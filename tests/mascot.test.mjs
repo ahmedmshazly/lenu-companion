@@ -104,9 +104,22 @@ test('the pain section uses the real AntennaMark, not the coral-rule placeholder
   assert.ok(antennaMark.includes('M48 62V30Q48 20 58 20H91L75 38H67V62Z'), 'AntennaMark antenna path differs from the mascot');
 });
 
-test('the hero uses the mascot state machine (greet)', () => {
-  assert.ok(app.includes('<Mascot state="greet" />'), 'hero does not render <Mascot state="greet" />');
-  assert.ok(app.includes("import Mascot from './components/Mascot'"), 'App.tsx does not import Mascot');
+test('the hero choreographs the mascot: greet → follow → sleepy (parent-owned)', () => {
+  // Slice 4: the parent owns every transition and the idle timer; Mascot
+  // only renders the state it is given. The old static
+  // <Mascot state="greet" /> is gone — a static greet can never reach
+  // follow or sleepy.
+  assert.ok(app.includes("import Mascot, { type MascotState } from './components/Mascot'"), 'App.tsx does not import Mascot + MascotState');
+  assert.ok(app.includes("useState<MascotState>('greet')"), 'hero does not start the mascot in greet');
+  assert.ok(app.includes('<Mascot state={heroMascot} />'), 'hero does not pass the parent-owned state to Mascot');
+  assert.ok(!app.includes('<Mascot state="greet" />'), 'hero still renders a static greet mascot');
+  // Entrance: follow takes over once the 420ms rise-in lands.
+  assert.ok(app.includes("setHeroMascot('follow')"), 'hero never switches the mascot to follow after the entrance');
+  // Idle: ~25–30s without input → sleepy (DESIGN.md §2.3); any input
+  // wakes it back to follow and re-arms the timer.
+  assert.ok(app.includes("setHeroMascot('sleepy')"), 'hero never switches the mascot to sleepy after idle');
+  assert.ok(app.includes('28000'), 'hero idle timer is not ~25–30s (28000ms)');
+  assert.ok(app.includes("s === 'sleepy' ? 'follow' : s"), 'hero does not wake the mascot back to follow on input');
 });
 
 test('no coral text colour is introduced by the mascot CSS', () => {
