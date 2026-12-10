@@ -5,6 +5,8 @@ const portal = import.meta.env.VITE_PORTAL_URL || 'https://app.lenu.me';
 const apiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const whatsapp = 'https://wa.me/201154684553';
 const whatsappNumber = '+20 115 468 4553';
+const email = 'ahmed@lenu.me';
+const emailHref = 'mailto:ahmed@lenu.me';
 
 // Sectors, shared with the API (apps/api/domain.mjs `sectors`).
 const sectors = ['clinic', 'lab', 'furniture', 'education', 'real-estate', 'automotive', 'hotel', 'retail', 'gym', 'travel', 'pharmacy', 'restaurant', 'wedding', 'car-rental', 'printing', 'other'] as const;
@@ -146,6 +148,7 @@ const copy = {
     contactLabel: 'Request a consultation',
     foot: 'Technology on your side.',
     whatsappLabel: 'WhatsApp',
+    emailLabel: 'Email',
     privacyTitle: 'Privacy',
     privacyText: 'We collect only what you give us to provide the service: your name, contact details and project information. We do not sell your data and we do not share it with third parties except to run the service (Firebase). Do not send sensitive medical or payment-card information through the site. You can ask for a copy of your data, or for it to be deleted, at any time through your client workspace or on WhatsApp.',
     termsTitle: 'Terms',
@@ -255,6 +258,7 @@ const copy = {
     contactLabel: 'اطلب استشارة',
     foot: 'التقنية في صفّك.',
     whatsappLabel: 'واتساب',
+    emailLabel: 'البريد الإلكتروني',
     privacyTitle: 'الخصوصية',
     privacyText: 'نجمع فقط ما تقدمه لنا لتقديم الخدمة: اسمك وبيانات التواصل وتفاصيل مشروعك. لا نبيع بياناتك ولا نشاركها مع طرف ثالث إلا لتشغيل الخدمة (Firebase). لا ترسل بيانات طبية أو مالية حساسة عبر الموقع. يمكنك طلب نسخة من بياناتك أو حذفها في أي وقت عبر مساحة العملاء أو واتساب.',
     termsTitle: 'الشروط',
@@ -529,6 +533,7 @@ export default function App() {
                 <p>{c.contactText}</p>
                 <div className="actions">
                   <a className="secondary" href={whatsapp}>{c.whatsappLabel} · <span dir="ltr">{whatsappNumber}</span></a>
+                  <a className="secondary" href={emailHref}>{c.emailLabel} · <span dir="ltr">{email}</span></a>
                   <a className="secondary" href={link}>{c.sign} ↗</a>
                 </div>
               </div>
@@ -572,7 +577,7 @@ export default function App() {
         <img src="/brand/logo.svg" alt="Lenu" width="110" />
         <span>{c.foot}</span>
         <div>
-          <a href="#privacy">{c.privacy}</a> · <a href="#terms">{c.terms}</a> · <a href="https://ahmdmshazly.me">{lang === 'ar' ? 'المؤسس' : 'Founder'}</a> · <a href={whatsapp}>WhatsApp</a>
+          <a href="#privacy">{c.privacy}</a> · <a href="#terms">{c.terms}</a> · <a href="https://ahmdmshazly.me">{lang === 'ar' ? 'المؤسس' : 'Founder'}</a> · <a href={whatsapp}>WhatsApp</a> · <a href={emailHref} dir="ltr">{email}</a>
         </div>
         <small>© {new Date().getFullYear()} Lenu</small>
       </footer>
