@@ -69,6 +69,15 @@ test('a slot with capacity one cannot be booked twice', async () => {
   assert.equal(after.body.slots.find((s) => s.start === open.start).free, 0);
 });
 
+test('the calendar answers a whole date strip in one request', async () => {
+  const cal = await call('GET', `/booking/clinic-booking/calendar?from=${tomorrow}&days=5`);
+  assert.equal(cal.status, 200);
+  assert.equal(cal.body.days.length, 5);
+  assert.equal(cal.body.days[0].date, tomorrow);
+  assert.ok(cal.body.days.every((d) => Number.isInteger(d.free) && Number.isInteger(d.openSlots)));
+  assert.equal((await call('GET', '/booking/clinic-booking/calendar?from=nope')).status, 400);
+});
+
 test('a party larger than the capacity is refused, and a bad date is a 400', async () => {
   const big = await call('POST', '/booking/clinic-booking/bookings', {
     date: dayAfter,

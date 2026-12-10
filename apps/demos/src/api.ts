@@ -1,0 +1,71 @@
+/**
+ * The client for the demo routes in apps/api/patterns.mjs.
+ *
+ * The screens run the same rules locally, so they work with no server at all.
+ * When VITE_API points at the API, they read and write through the routes
+ * instead, which is the only way to be sure the two agree in practice and not
+ * just in principle. Unset it and nothing here is called.
+ */
+const raw = (import.meta.env.VITE_API as string | undefined) ?? '';
+export const apiBase = raw.replace(/\/$/, '');
+export const apiEnabled = apiBase.length > 0;
+
+export type Slot = {
+  start: string;
+  taken: number;
+  capacity: number;
+  free?: number;
+  ok: boolean;
+  reason: string | null;
+};
+
+export type DayCount = { date: string; free: number; openSlots: number; slots: number };
+
+type Result<T> = { ok: true; data: T } | { ok: false; error: string };
+
+async function call<T>(path: string, init?: RequestInit): Promise<Result<T>> {
+  try {
+    const res = await fetch(`${apiBase}/v1/demo${path}`, {
+      ...init,
+      headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: String((body as { error?: string }).error ?? res.status) };
+    return { ok: true, data: body as T };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'network' };
+  }
+}
+
+export const demoApi = {
+  calendar: (slug: string, from: string, days = 10) =>
+    call<{ days: DayCount[] }>(`/booking/${slug}/calendar?from=${from}&days=${days}`),
+  availability: (slug: string, date: string, party: number, serviceId: string) =>
+    call<{ slots: Slot[] }>(`/booking/${slug}/availability?date=${date}&party=${party}&service=${serviceId}`),
+  book: (slug: string, body: { date: string; start: string; party: number; serviceId: string }) =>
+    call<{ booking: Record<string, unknown>; price: Record<string, number> }>(`/booking/${slug}/bookings`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  transition: (slug: string, id: string, to: string) =>
+    call<{ booking: Record<string, unknown> }>(`/booking/${slug}/bookings/${id}/transition`, {
+      method: 'POST',
+      body: JSON.stringify({ to }),
+    }),
+};
+
+/** The route answers with a rule name; the screen owes the person a sentence. */
+export function refusal(reason: string, leadHours: number): string {
+  switch (reason) {
+    case 'full':
+      return 'الوقت ده اتملى. جرّب وقت تاني.';
+    case 'lead-time':
+      return `الوقت ده قريب جداً — أقل من ${leadHours} ساعة قبل الموعد.`;
+    case 'closing':
+      return 'الخدمة دي أطول من وقت إغلاق اليوم.';
+    case 'quantity':
+      return 'عدد الأفراد لازم يكون رقم صحيح أكبر من صفر.';
+    default:
+      return 'الوقت مش متاح.';
+  }
+}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   slotsFor,
   canBook,
@@ -13,6 +13,7 @@ import {
 } from '@lenu/presets/booking.mjs';
 import { groupedServices } from '@lenu/presets/sectors.mjs';
 import { isoDate, addDays, formatDate, weekday, Money } from '@lenu/ledger';
+import { apiEnabled, apiBase, demoApi, refusal, type DayCount, type Slot } from '../api';
 
 type Sector = {
   slug: string;
@@ -42,12 +43,62 @@ export default function Booking({ sector }: { sector: Sector }) {
   const [bookings, setBookings] = useState(() => seedBookings(sector, days[0]));
   const [mine, setMine] = useState<any | null>(null);
   const [message, setMessage] = useState('');
+  const [calendar, setCalendar] = useState<DayCount[] | null>(null);
+  const [remoteSlots, setRemoteSlots] = useState<Slot[] | null>(null);
+  const [live, setLive] = useState(apiEnabled);
 
-  const slots = slotsFor({ sector, date, bookings });
   const price = priceBooking({ sector, serviceId, party });
   const groups = groupedServices(sector);
   const now = new Date();
   const allDay = sector.slotMinutes >= 1440;
+  const useRoutes = apiEnabled && live;
+
+  /* The local engine answers immediately; the routes answer when they can.
+     Both produce the same shape, so nothing downstream knows the difference. */
+  const slots: Slot[] = useMemo(() => {
+    if (useRoutes && remoteSlots) return remoteSlots;
+    return slotsFor({ sector, date, bookings }).map((s) => {
+      const check = canBook({ sector, date, start: s.start, now, bookings, party });
+      return { ...s, ok: check.ok, reason: check.reason ?? null };
+    });
+  }, [useRoutes, remoteSlots, sector, date, bookings, party, now]);
+
+  async function refresh() {
+    if (!useRoutes) return;
+    const [a, c] = await Promise.all([
+      demoApi.availability(sector.slug, date, party, serviceId),
+      demoApi.calendar(sector.slug, days[0], days.length),
+    ]);
+    if (a.ok) setRemoteSlots(a.data.slots);
+    else setLive(false);
+    if (c.ok) setCalendar(c.data.days);
+  }
+
+  useEffect(() => {
+    if (!apiEnabled) return;
+    let alive = true;
+    demoApi.calendar(sector.slug, days[0], days.length).then((r) => {
+      if (!alive) return;
+      if (r.ok) setCalendar(r.data.days);
+      else setLive(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [sector.slug, days]);
+
+  useEffect(() => {
+    if (!apiEnabled) return;
+    let alive = true;
+    demoApi.availability(sector.slug, date, party, serviceId).then((r) => {
+      if (!alive) return;
+      if (r.ok) setRemoteSlots(r.data.slots);
+      else setLive(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [sector.slug, date, party, serviceId]);
 
   function pickDate(d: string) {
     setDate(d);
@@ -55,18 +106,21 @@ export default function Booking({ sector }: { sector: Sector }) {
     setMessage('');
   }
 
-  function book(start: string) {
+  async function book(start: string) {
+    if (useRoutes) {
+      const r = await demoApi.book(sector.slug, { date, start, party, serviceId });
+      if (!r.ok) {
+        setMessage(refusal(r.error, sector.leadHours));
+        return;
+      }
+      setMine(r.data.booking);
+      setMessage('اتحجز على الخادم. الحجز محتاج تأكيد من الاستقبال.');
+      await refresh();
+      return;
+    }
     const check = canBook({ sector, date, start, now, bookings, party });
     if (!check.ok) {
-      setMessage(
-        check.reason === 'full'
-          ? 'الوقت ده اتملى. جرّب وقت تاني.'
-          : check.reason === 'lead-time'
-            ? `الوقت ده قريب جداً — أقل من ${sector.leadHours} ساعة قبل الموعد.`
-            : check.reason === 'closing'
-              ? 'الخدمة دي أطول من وقت إغلاق اليوم.'
-              : 'الوقت مش متاح.'
-      );
+      setMessage(refusal(check.reason ?? '', sector.leadHours));
       return;
     }
     const created = {
@@ -83,12 +137,29 @@ export default function Booking({ sector }: { sector: Sector }) {
     setMessage('اتحجز. الحجز محتاج تأكيد من الاستقبال.');
   }
 
-  function move(to: string) {
+  async function move(to: string) {
     if (!mine) return;
+    if (useRoutes) {
+      const r = await demoApi.transition(sector.slug, mine.id, to);
+      if (!r.ok) {
+        setMessage(refusal(r.error, sector.leadHours));
+        return;
+      }
+      setMine(r.data.booking);
+      setMessage(String((r.data.booking as { note?: string }).note ?? ''));
+      await refresh();
+      return;
+    }
     const next = transition(mine, to, { now });
     setMine(next);
     setBookings((prev) => prev.map((b) => (b.id === next.id ? { ...b, status: next.status } : b)));
     setMessage(next.note ?? '');
+  }
+
+  function freeOn(d: string) {
+    const fromRoute = calendar?.find((c) => c.date === d);
+    if (useRoutes && fromRoute) return fromRoute.free;
+    return slotsFor({ sector, date: d, bookings }).reduce((n, s) => n + (s.free ?? 0), 0);
   }
 
   return (
@@ -98,12 +169,14 @@ export default function Booking({ sector }: { sector: Sector }) {
           <h2 className="pat__h">
             اختر اليوم
             <span className="pat__hint">
-              {sector.slotMinutes < 1440 ? `${Math.floor(((DAY_END - DAY_START) * 60) / sector.slotMinutes)} ميعاد في اليوم` : 'ميعاد واحد في اليوم'}
+              {sector.slotMinutes < 1440
+                ? `${Math.floor(((DAY_END - DAY_START) * 60) / sector.slotMinutes)} ميعاد في اليوم`
+                : 'ميعاد واحد في اليوم'}
             </span>
           </h2>
           <div className="daystrip" role="group" aria-label="اختيار اليوم">
             {days.map((d) => {
-              const count = slotsFor({ sector, date: d, bookings }).reduce((n, s) => n + (s.free ?? 0), 0);
+              const count = freeOn(d);
               const dayNumber = formatDate(d, 'ar').split(' ')[0];
               return (
                 <button key={d} className={`day ${d === date ? 'is-on' : ''}`} onClick={() => pickDate(d)} aria-pressed={d === date}>
@@ -151,18 +224,17 @@ export default function Booking({ sector }: { sector: Sector }) {
           )}
           <div className="slots" role="group" aria-label="المواعيد المتاحة">
             {slots.map((s) => {
-              const check = canBook({ sector, date, start: s.start, now, bookings, party });
               const free = s.free ?? 0;
               return (
                 <button
                   key={s.start}
-                  className={`slot ${check.ok ? '' : 'is-off'} ${free === 0 ? 'is-full' : ''}`}
-                  disabled={!check.ok}
+                  className={`slot ${s.ok ? '' : 'is-off'} ${free === 0 ? 'is-full' : ''}`}
+                  disabled={!s.ok}
                   onClick={() => book(s.start)}
                 >
                   <span className="slot__time">{s.start === 'all-day' ? 'اليوم كله' : s.start}</span>
                   <span className="slot__free">
-                    {free === 0 ? 'ممتلئ' : check.reason === 'lead-time' ? 'قريب' : `${free} من ${s.capacity}`}
+                    {free === 0 ? 'ممتلئ' : s.reason === 'lead-time' ? 'قريب' : `${free} من ${s.capacity}`}
                   </span>
                 </button>
               );
@@ -179,7 +251,8 @@ export default function Booking({ sector }: { sector: Sector }) {
             </li>
             <li>
               <span className="steps__n">٢</span>
-              فاتورة مبدئية بمقدم {Math.round(price.deposit / Math.max(1, price.total) * 100)}% من الإجمالي، والفاتورة الضريبية بتتصدر بعد الحضور.
+              فاتورة مبدئية بمقدم {Math.round((price.deposit / Math.max(1, price.total)) * 100)}% من الإجمالي، والفاتورة الضريبية بتتصدر بعد
+              الحضور.
             </li>
             <li>
               <span className="steps__n">٣</span>
@@ -247,6 +320,11 @@ export default function Booking({ sector }: { sector: Sector }) {
           <p className="pat__note">
             المقدم بيتحسب من الإجمالي بعد الضريبة، والباقي بيُحصّل في الفرع. الحساب كله بالقرش ومفيش كسور عشرية.
           </p>
+          {apiEnabled && (
+            <p className={`pat__live mono micro ${live ? 'is-live' : ''}`}>
+              {live ? `المواعيد والحجوزات من الخادم: ${apiBase}` : 'الخادم مش متاح — الشاشة شغالة على المحرك المحلي'}
+            </p>
+          )}
         </div>
 
         {mine && (

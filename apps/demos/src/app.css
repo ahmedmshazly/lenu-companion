@@ -523,6 +523,18 @@
 }
 
 
+/* a quiet line that says where the data came from */
+.pat__live {
+  margin: var(--s-3) 0 0;
+  color: var(--ink-dim);
+  border-block-start: 1px solid var(--rule-soft);
+  padding-block-start: var(--s-2);
+  overflow-wrap: anywhere;
+}
+.pat__live.is-live {
+  color: var(--green);
+}
+
 /* a card action reads as a button, not as a link */
 .stock__actions .btn--quiet,
 .cart .btn--quiet {

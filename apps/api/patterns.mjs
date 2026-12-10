@@ -143,6 +143,27 @@ router.get('/booking/:slug/availability', (req, res) => {
   });
 });
 
+/** Per-day free counts, so a date strip does not need ten requests. */
+router.get('/booking/:slug/calendar', (req, res) => {
+  const b = bucket(req.params.slug);
+  if (b.sector.pattern !== 'booking') throw fail(409, `${b.sector.slug} is a ${b.sector.pattern} preset, not booking`);
+  const from = isoDate.parse(req.query.from);
+  const days = z.coerce.number().int().min(1).max(31).default(10).parse(req.query.days ?? 10);
+  const now = new Date();
+  const out = [];
+  for (let i = 0; i < days; i++) {
+    const date = new Date(`${from}T12:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + i);
+    const iso = date.toISOString().slice(0, 10);
+    const bookings = bookingsOn(b, iso);
+    const slots = slotsFor({ sector: b.sector, date: iso, bookings });
+    const free = slots.reduce((n, s) => n + (s.free ?? 0), 0);
+    const open = slots.filter((s) => canBook({ sector: b.sector, date: iso, start: s.start, now, bookings, party: 1 }).ok).length;
+    out.push({ date: iso, free, openSlots: open, slots: slots.length });
+  }
+  res.json({ simulated: true, slug: b.sector.slug, days: out });
+});
+
 const bookingBody = z
   .object({ date: isoDate, start: z.string().min(1), party: z.number().int().min(1).default(1), serviceId: z.string().min(1) })
   .strict();

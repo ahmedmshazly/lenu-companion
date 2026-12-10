@@ -18,6 +18,7 @@ double-booked in one place and not the other.
 | --- | --- | --- |
 | GET | `/sectors` | the fifteen presets, with pattern and line count |
 | GET | `/sectors/:slug` | one preset with its sections and deal value |
+| GET | `/booking/:slug/calendar?from=YYYY-MM-DD&days=10` | per-day `free` and `openSlots`, so a date strip is one request |
 | GET | `/booking/:slug/availability?date=YYYY-MM-DD&party=1&service=id` | slots with `taken`, `capacity`, `free`, `ok`, `reason`, plus the price for the party |
 | POST | `/booking/:slug/bookings` | `{date,start,party,serviceId}` → 201 booking, or 409 `full` / `lead-time` / `closing` |
 | POST | `/booking/:slug/bookings/:id/transition` | `{to}` → 200 booking, or 409 when the step is not allowed |
@@ -48,8 +49,31 @@ credentials, and asserts:
 - a lead cannot jump to `won`, and every seeded lead carries a real deal value;
 - a pattern route refuses a preset of another pattern, and an unknown id is 404.
 
-## Not done yet
+## Pointing a screen at the routes
 
-The screens still run the engine locally so the demos work with no server.
-Pointing them at these routes is the next step; the contract above is what
-they will call.
+The booking screen is wired and is the reference for the other three. It reads
+and writes through the routes when `VITE_API` is set, and through the local
+engine when it is not, so the static demo keeps working with no server.
+
+```sh
+# terminal 1: the API, with the demo origin allowed
+cd apps/api && ALLOWED_ORIGINS=http://localhost:5182 PORT=8791 node local.mjs
+
+# terminal 2: the screens, pointed at it
+VITE_API=http://localhost:8791 npm run dev:demos
+```
+
+The CORS allow-list is not optional: `apps/api/index.mjs` rejects an origin it
+was not told about, so an unlisted demo origin fails before it reaches a route.
+The screen says which side it is on: a green line under the booking summary
+names the server, and the same line turns grey and says it fell back to the
+local engine if a call fails.
+
+Verified against the running API: the date strip's counts come from
+`/calendar`, a booked 09:00 slot comes back from the route with the server's
+own id (`BK-20261211-101`), the slot then reads `ممتلئ` on the next
+availability read, and the transition buttons move it through the route.
+
+Ordering, catalogue and pipeline still run the engine locally. They follow the
+same shape: local first paint, route when `VITE_API` is set, identical payloads
+from both.
