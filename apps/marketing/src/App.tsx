@@ -122,6 +122,18 @@ function demoWhatsApp(d: (typeof demos)[number], lang: 'ar' | 'en'): string {
   return whatsapp + '?text=' + encodeURIComponent(text);
 }
 
+// Slice 11 — pricing, made legible (DESIGN.md §7 slice 11, §5.5;
+// RESEARCH_CONTENT_COMMERCIAL §4). The engagement CTA is a conversation,
+// not a checkout: a prefilled WhatsApp draft naming the engagement the
+// visitor is asking about. The visitor sends it themself; nothing is
+// booked or bought from the page.
+function engagementWhatsApp(e: {name: string}, lang: 'ar' | 'en'): string {
+  const text = lang === 'ar'
+    ? `سلام، عايز أتكلم عن باقة ${e.name}.`
+    : `Hi, I would like to talk about ${e.name}.`;
+  return whatsapp + '?text=' + encodeURIComponent(text);
+}
+
 // Slice 7 — services as sector thinking (DESIGN.md §7 slice 7, §4.1.5,
 // §5.3; RESEARCH_DESIGN synthesis principles 2 and 7;
 // RESEARCH_CONTENT_COMMERCIAL §§1–2). The 4-equal-card grid is deleted
@@ -314,11 +326,31 @@ const copy = {
     noPublicLink: 'No public link',
     viewLive: 'View live',
     viewCode: 'View code',
+    pricingEyebrow: 'PRICING',
     pricingTitle: 'A clear starting point.',
-    pricingNote: 'Illustrative planning estimates in EGP, not binding offers. Final scope, taxes and external costs are confirmed in writing.',
-    vatNote: 'Prices exclude 14% VAT unless stated.',
-    prices: [['Presence', '6,000–12,000', '500–1,200 / month', 'A focused business website'], ['Operations', '15,000–40,000', '1,200–4,000 / month', 'A tailored workflow or dashboard'], ['Partnership', 'By scope', 'By scope', 'Integrations, custom systems and ongoing support']],
-    monthlyLabel: 'Care & updates',
+    pricingNote: 'These prices are indicative — they help you know the ballpark, not a final quote.',
+    pricingFinal: 'The final price is set once we understand exactly what you need, and written in a quote before you pay anything.',
+    vatNote: 'Prices exclude 14% VAT, added to the invoice.',
+    pricingReviewed: 'Prices last reviewed: December 2026.',
+    pricingLeversLabel: 'What moves the price?',
+    pricingExclusionsLabel: 'Not included',
+    pricingCareLabel: 'Optional monthly care:',
+    pricingCareNote: 'Care is optional on every engagement. Without it, the system keeps working.',
+    pricingVatShort: 'Excludes 14% VAT.',
+    pricingCta: 'Book a call on WhatsApp',
+    pricingCtaAlt: 'Or send an enquiry from the site',
+    pricingFaqTitle: 'Questions about the prices',
+    pricingFaq: [
+      ['What moves the price?', 'The number of pages, the number of users, links with other tools, how much data we move, and training your staff. The final price is set once we understand what you need, and written in a quote before you pay anything.'],
+      ['What is not included in the price?', 'Domain and hosting renewal, fees of any third-party service, paid photos, and content writing beyond what we agree. Any external cost is named separately in the written quote.'],
+      ['How does payment work?', 'Usually 50% to start and 50% on delivery, agreed in writing before we start. Nothing is paid before the written quote.'],
+      ['What happens if the scope changes?', 'The quote is written for the scope we agreed. If the scope changes, we agree the change in writing before continuing — and the new price is written in a quote before any further payment.'],
+    ],
+    engagements: [
+      {name: 'Presence', outcome: 'A page that introduces you to people and brings you customers.', description: 'A simple site for your business: who you are, what you do, and how people reach you and order from you — straight from their phone.', price: '6,000–12,000', priceUnit: 'EGP · one-off', levers: ['How many pages and sections', 'Whether you supply the content and photos or we prepare them', 'A booking form or simple contact'], exclusions: ['Domain and hosting renewal each year', 'Content writing beyond what we agree', 'Paid photos'], care: '500–1,200 EGP/month'},
+      {name: 'Operations', outcome: 'A system that organises stock and accounts instead of paper registers.', description: 'A system for your daily work: stock, accounts, bookings or customer follow-up — built around how you actually work, not a ready-made template.', price: '15,000–40,000', priceUnit: 'EGP · one-off', levers: ['How many users and what each can do', 'Links with WhatsApp or other tools', 'How much data we move from your registers', 'How complicated the workflow itself is'], exclusions: ['Domain and hosting', 'Fees of any third-party service', 'Hardware'], care: '1,200–4,000 EGP/month'},
+      {name: 'Partnership', outcome: 'Ongoing work together: development and improvements through the year.', description: 'We start with a session to understand your business, then a written quote before any commitment.', price: 'By scope', priceUnit: '', levers: ['The scope of the ongoing work we agree', 'How many systems and services we develop'], exclusions: ['Any external cost is named separately in the quote'], care: 'By scope'},
+    ],
     faqTitle: 'Good questions deserve clear answers.',
     faq: [
       ['Do I need technical knowledge?', 'No. We explain the options in practical terms and provide handover guidance.'],
@@ -388,7 +420,6 @@ const copy = {
     privacy: 'Privacy',
     terms: 'Terms',
     home: 'Home',
-    contactLabel: 'Request a consultation',
     foot: 'Technology on your side.',
     whatsappLabel: 'WhatsApp',
     emailLabel: 'Email',
@@ -472,11 +503,31 @@ const copy = {
     noPublicLink: 'لا يوجد رابط عام',
     viewLive: 'شاهد الموقع',
     viewCode: 'شاهد الكود',
+    pricingEyebrow: 'الأسعار',
     pricingTitle: 'بداية بتكلفة واضحة.',
-    pricingNote: 'تقديرات استرشادية بالجنيه المصري وليست عروضاً ملزمة. يتم تحديد النطاق والضرائب والتكاليف الخارجية كتابةً.',
-    vatNote: 'الأسعار لا تشمل ضريبة القيمة المضافة (14%) ما لم يُذكر خلاف ذلك.',
-    prices: [['الحضور الرقمي', '6,000–12,000', '500–1,200 / شهرياً', 'موقع إلكتروني لنشاطك'], ['إدارة العمليات', '15,000–40,000', '1,200–4,000 / شهرياً', 'نظام عمل أو لوحة متابعة مخصصة'], ['شراكة تقنية', 'حسب النطاق', 'حسب النطاق', 'أنظمة متخصصة وربط ودعم مستمر']],
-    monthlyLabel: 'رعاية وتحديثات',
+    pricingNote: 'الأسعار دي استرشادية — تساعدك تعرف الفئة، ومش عرض سعر نهائي.',
+    pricingFinal: 'السعر النهائي بيتحدد بعد ما نشوف المطلوب بالظبط، وبيتكتب في عرض سعر قبل ما تدفع أي حاجة.',
+    vatNote: 'الأسعار غير شاملة ضريبة القيمة المضافة 14%، وبتتضاف على الفاتورة.',
+    pricingReviewed: 'آخر مراجعة للأسعار: ديسمبر 2026.',
+    pricingLeversLabel: 'إيه اللي بيحرّك السعر؟',
+    pricingExclusionsLabel: 'مش شامل',
+    pricingCareLabel: 'رعاية شهرية اختيارية:',
+    pricingCareNote: 'الرعاية اختيارية في كل باقة. من غيرها النظام يفضل شغال.',
+    pricingVatShort: 'غير شامل ضريبة القيمة المضافة 14%.',
+    pricingCta: 'احجز مكالمة على واتساب',
+    pricingCtaAlt: 'أو ابعت طلب من الموقع',
+    pricingFaqTitle: 'أسئلة عن الأسعار',
+    pricingFaq: [
+      ['إيه اللي بيحرّك السعر؟', 'عدد الصفحات، وعدد المستخدمين، والربط مع أدوات تانية، وحجم البيانات اللي هننقلها، وتدريب فريقك. السعر النهائي بيتحدد بعد ما نفهم المطلوب، وبيتكتب في عرض سعر قبل ما تدفع أي حاجة.'],
+      ['إيه اللي مش شامل في السعر؟', 'تجديد الدومين والاستضافة، ورسوم أي خدمة خارجية، والصور المدفوعة، وكتابة محتوى فوق المتفق عليه. أي تكلفة خارجية بتتحدد لوحدها في عرض السعر المكتوب.'],
+      ['الدفع إزاي؟', 'عادة 50% للبدء و50% عند التسليم، ونتفق على ده كتابة قبل ما نبدأ. ومفيش دفع قبل عرض السعر المكتوب.'],
+      ['لو المطلوب اتغيّر بعد ما اتفقنا؟', 'عرض السعر مكتوب على المطلوب اللي اتفقنا عليه. لو المطلوب اتغيّر، بنتفق على التعديل كتابة قبل ما نكمل — والسعر الجديد بيتكتب في عرض سعر قبل أي دفع إضافي.'],
+    ],
+    engagements: [
+      {name: 'الحضور الرقمي', outcome: 'صفحة تعرّف الناس بيك وتجيب لك عملاء.', description: 'موقع بسيط لنشاطك: مين إنت، بتعمل إيه، وإزاي يوصلوا لك ويطلبوا منك — من الموبايل على طول.', price: '6,000–12,000', priceUnit: 'جنيه · مرة واحدة', levers: ['عدد الصفحات والأقسام', 'المحتوى والصور من عندك ولا هنجهزها', 'نموذج حجز ولا تواصل بسيط'], exclusions: ['تجديد الدومين والاستضافة كل سنة', 'كتابة محتوى فوق المتفق عليه', 'صور مدفوعة'], care: '500–1,200 جنيه/شهر'},
+      {name: 'إدارة العمليات', outcome: 'نظام يظبّط المخزون والحسابات بدل الدفاتر.', description: 'نظام لشغلك اليومي: مخزون، حسابات، حجوزات، أو متابعة عملاء — مبني على طريقة شغلك إنت، مش على قالب جاهز.', price: '15,000–40,000', priceUnit: 'جنيه · مرة واحدة', levers: ['عدد المستخدمين وصلاحياتهم', 'الربط مع واتساب أو غيره', 'حجم البيانات اللي هننقلها من دفاترك', 'تعقيد خطوات الشغل نفسه'], exclusions: ['الدومين والاستضافة', 'رسوم أي خدمة خارجية', 'أجهزة'], care: '1,200–4,000 جنيه/شهر'},
+      {name: 'شراكة تقنية', outcome: 'شغل مستمر مع بعض: تطوير وتحسينات على مدار السنة.', description: 'بنبدأ بجلسة نفهم فيها شغلك، وبعدين عرض سعر مكتوب قبل أي التزام.', price: 'حسب النطاق', priceUnit: '', levers: ['نطاق الشغل المستمر اللي بنتفق عليه', 'عدد الأنظمة والخدمات اللي هنطوّرها'], exclusions: ['أي تكلفة خارجية بتتحدد لوحدها في عرض السعر'], care: 'حسب النطاق'},
+    ],
     faqTitle: 'أسئلة مهمة وإجابات واضحة.',
     faq: [
       ['هل أحتاج إلى خبرة تقنية؟', 'لا. نشرح الخيارات بشكل عملي ونساعدك في استلام النظام.'],
@@ -546,7 +597,6 @@ const copy = {
     privacy: 'الخصوصية',
     terms: 'الشروط',
     home: 'الرئيسية',
-    contactLabel: 'اطلب استشارة',
     foot: 'التقنية في صفّك.',
     whatsappLabel: 'واتساب',
     emailLabel: 'البريد الإلكتروني',
@@ -1308,20 +1358,67 @@ export default function App() {
             </div>
           </section>
 
-          <section id="pricing" className="wrap section">
-            <h2>{c.pricingTitle}</h2>
-            <p className="quiet">{c.pricingNote}</p>
-            <p className="quiet">{c.vatNote}</p>
-            <div className="pricing">
-              {c.prices.map(([name, price, monthly, d]) => (
-                <article key={name}>
-                  <h3>{name}</h3>
-                  <strong dir="auto">{price}</strong>
-                  <p>{d}</p>
-                  <p><small>{c.monthlyLabel}: </small><span dir="auto">{monthly}</span></p>
-                  <a href="#contact">{c.contactLabel} ↗</a>
+          {/* Slice 11 — Pricing, made legible (DESIGN.md §7 slice 11, §4.1.9,
+              §5.5; RESEARCH_DESIGN principle 8; RESEARCH_CONTENT_COMMERCIAL
+              §4). The SaaS-style 3-tier card grid is DELETED as a pattern:
+              three engagements named by outcome, each outcome first, then
+              description, then price, then what moves it, then what is not
+              included, then the CTA. The honesty furniture sits next to the
+              prices, not in a footnote: the illustrative label is the first
+              line, VAT is named next to every price figure, and the prices
+              carry a "last reviewed" date — never a "valid until" date (no
+              validity date exists to publish). Care is its own optional line
+              per engagement, separated by a hairline. No "Most popular"
+              badge (which engagement is most common is unconfirmed,
+              DESIGN.md §5.7.9), no monthly toggle, no feature checklist,
+              no specificity switch (the two Presence starting prices are
+              unconfirmed, §5.7.10). No inclusions list: exact tier
+              inclusions are unconfirmed (§5.7.1) and are not guessed. No
+              per-tier timeline: unconfirmed (§5.7.4). The CTA is a
+              conversation — WhatsApp with a prefilled draft naming the
+              engagement, or the enquiry form — never a checkout. The section
+              keeps id="pricing" and its nav position. */}
+          <section id="pricing" className="wrap section pricing-section" aria-labelledby="pricing-title">
+            <p className="pricing-eyebrow"><AntennaMark />{c.pricingEyebrow}</p>
+            <h2 id="pricing-title">{c.pricingTitle}</h2>
+            <div className="pricing-honesty">
+              <p><strong>{c.pricingNote}</strong></p>
+              <p>{c.pricingFinal}</p>
+              <p>{c.vatNote}</p>
+              <p>{c.pricingReviewed}</p>
+            </div>
+            <div className="pricing-list">
+              {c.engagements.map((e) => (
+                <article key={e.name} className="pricing-engagement">
+                  <div className="pricing-main">
+                    <h3>{e.name}</h3>
+                    <p className="pricing-outcome">{e.outcome}</p>
+                    <p>{e.description}</p>
+                    <dl className="pricing-details">
+                      <div className="pricing-detail">
+                        <dt>{c.pricingLeversLabel}</dt>
+                        <dd><ul>{e.levers.map((l) => <li key={l}>{l}</li>)}</ul></dd>
+                      </div>
+                      <div className="pricing-detail">
+                        <dt>{c.pricingExclusionsLabel}</dt>
+                        <dd><ul>{e.exclusions.map((x) => <li key={x}>{x}</li>)}</ul></dd>
+                      </div>
+                    </dl>
+                  </div>
+                  <div className="pricing-side">
+                    <p className="pricing-price"><strong dir="ltr">{e.price}</strong>{e.priceUnit ? <span> {e.priceUnit}</span> : null}</p>
+                    <p className="pricing-vat">{c.pricingVatShort}</p>
+                    <p className="pricing-care">{c.pricingCareLabel} <span dir="auto">{e.care}</span></p>
+                    <p className="pricing-cta"><a className="primary" href={engagementWhatsApp(e, lang)}>{c.pricingCta} ↗</a></p>
+                    <p className="pricing-cta-alt"><a href="#contact">{c.pricingCtaAlt} ↗</a></p>
+                  </div>
                 </article>
               ))}
+            </div>
+            <p className="pricing-care-note">{c.pricingCareNote}</p>
+            <div className="pricing-faq">
+              <h3>{c.pricingFaqTitle}</h3>
+              {c.pricingFaq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
             </div>
           </section>
 
