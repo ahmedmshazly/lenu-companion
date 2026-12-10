@@ -33,5 +33,17 @@ For a genuine backend, follow `docs/Deployment.md`, copy `apps/api/.env.example`
 ## Honest scope
 Implemented: authenticated access and email verification, role assignment via owner CLI, six record collections, client visibility and tenant checks, status transition guard, transaction audit records, local demo, quote response, print view, basic rate-limited authenticated requests, bilingual marketing and portal UI. Documents are editable browser templates, not certified invoices or signed contracts. Payment processing, real tax integration, live email, complete CRM pagination, richer line-item accounting, contract e-signing, backup/restore automation, production threat modeling, browser/device and Firebase integration tests remain launch gates. See QA. Do not market as production-ready until gates are cleared.
 
+## Ledger rebuild (branch `ledger/rebuild`)
+
+A second implementation of the product, built beside the v2.0 apps rather than on top of them. Nothing in it deploys, spends or sends.
+
+- `packages/ledger`: design tokens, self-hosted Arabic and Latin fonts, integer-piastre money with 14% VAT, dates, and a typeset document sheet with print rules.
+- `packages/presets`: the fifteen sector presets and the four business engines behind them — booking, ordering, catalogue, pipeline. Rules are pure functions, so the screens, the routes and the tests share one implementation.
+- `apps/documents`: a live document generator (invoice, quote, receipt) that reads the same money engine.
+- `apps/demos`: the four pattern screens, one per engine, covering all fifteen presets. `npm run dev:demos` → http://localhost:5182.
+- `apps/api/patterns.mjs`: the demo routes for the four patterns, mounted at `/v1/demo`, in memory, no auth, no personal data. Contract and rules: `docs/Demo-API.md`.
+
+Run: `npm install`, then `npm test` (43 tests), `npm run dev:demos`, `npm run dev:documents`, `npm run dev:api`. The visual direction is deliberately not committed: the screens use the token layer plus structure, so a chosen identity can reshape them without touching an engine.
+
 ## Persistent animated Companion
 The brand character appears throughout the marketing site and client/operations portal. Open it for page-specific bilingual guidance and navigation; close it with Escape, pause its motion, and choose to play the brand film with original sound. Eight standalone silent gesture animations in SVG and GIF are also included. See `docs/Companion-interaction.md`. This is a scripted guide, not an AI chatbot or a staffed live support channel. Edit shared source and run `node scripts/sync-companion.mjs` to propagate it to both apps.

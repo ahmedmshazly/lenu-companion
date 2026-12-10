@@ -1,4 +1,4 @@
-import express from 'express'; import cors from 'cors'; import helmet from 'helmet'; import {z} from 'zod'; import {initializeApp,cert,getApps} from 'firebase-admin/app'; import {getAuth} from 'firebase-admin/auth'; import {getFirestore,FieldValue} from 'firebase-admin/firestore'; import {kinds,staff,roleOf,canRead,canCreate,canTransition,makeRecord,amountMinor,sectors,lineItemTotal,normalizeLines,makeReference,isReference,threadVisible,canPostInThread,canCreateThread,canTransitionPost,canTransitionComment,canTransitionMilestone,notificationFor,notificationKinds} from './domain.mjs';
+import express from 'express'; import cors from 'cors'; import helmet from 'helmet'; import {z} from 'zod'; import {initializeApp,cert,getApps} from 'firebase-admin/app'; import {getAuth} from 'firebase-admin/auth'; import {getFirestore,FieldValue} from 'firebase-admin/firestore'; import {kinds,staff,roleOf,canRead,canCreate,canTransition,makeRecord,amountMinor,sectors,lineItemTotal,normalizeLines,makeReference,isReference,threadVisible,canPostInThread,canCreateThread,canTransitionPost,canTransitionComment,canTransitionMilestone,notificationFor,notificationKinds} from './domain.mjs'; import patternsRouter from './patterns.mjs';
 const app=express(); app.disable('x-powered-by');app.use(helmet());const origins=(process.env.ALLOWED_ORIGINS||'').split(',').map(x=>x.trim()).filter(Boolean);app.use(cors({origin:(o,cb)=>cb(null,!o||origins.includes(o)),methods:['GET','POST','PATCH'],allowedHeaders:['Authorization','Content-Type']}));app.use(express.json({limit:'24kb'}));
 function firebase(){if(!getApps().length){if(!process.env.FIREBASE_SERVICE_ACCOUNT_JSON)throw Error('Firebase not configured');initializeApp({credential:cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON))})}return {db:getFirestore(),auth:getAuth()}}
 const wrap=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
@@ -76,6 +76,10 @@ app.post('/v1/public/posts/:slug/comments',wrap(async(req,res)=>{
 }));
 
 // --- Authenticated routes ---
+// Demo pattern routes: in memory, no auth, no personal data, no money moved.
+// Registered before the /v1 auth middleware on purpose.
+app.use('/v1/demo',patternsRouter);
+
 app.use('/v1',wrap(async(req,res,next)=>{res.set('Cache-Control','no-store');const token=req.header('authorization')?.match(/^Bearer (.+)$/)?.[1];if(!token)throw fail(401,'Sign in required');let decoded;try{decoded=await firebase().auth.verifyIdToken(token,true)}catch{throw fail(401,'Invalid or expired session')}if(!decoded.email_verified)throw fail(403,'Verify your email first');req.actor={uid:decoded.uid,role:roleOf(decoded),email:decoded.email||''};next()}));
 app.get('/v1/me',(req,res)=>res.json(req.actor));
 
