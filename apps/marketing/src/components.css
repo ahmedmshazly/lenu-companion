@@ -175,18 +175,23 @@ details p{color:var(--color-text-muted)}
  * (no borders, no backgrounds, no shadows), and the closing turn sits in
  * the offset support column. Asymmetric by rule (DESIGN.md §2.1): 7/12
  * main + 4/12 offset support. Section padding is a multiple of the 30px
- * rhythm unit (tokens.css). The coral mark is a background fill — coral's
- * sanctioned identity job, never a text colour (see the coral rule in
- * tokens.css; the guard test fails on any `color:` use of coral). The
- * antenna-fold glyph (DESIGN.md §2.4) is slice 5's component; until then
- * the short coral rule is the section marker. Existing 880px / 540px
+ * rhythm unit (tokens.css). The section marker is the real antenna-fold
+ * glyph (AntennaMark.tsx, slice 5 — DESIGN.md §2.4): the mascot's own
+ * folded antenna in ink with a coral tip, 24px, replacing the short coral
+ * rule that stood in for it in slice 3. Coral appears only as that glyph's
+ * tip — a fill, never a text colour (see the coral rule in tokens.css; the
+ * guard test fails on any `color:` use of coral). Existing 880px / 540px
  * breakpoints only — no new breakpoint. */
 .pain{border-top:1px solid var(--color-line);border-bottom:1px solid var(--color-line);padding-block:calc(var(--rhythm)*3)}
 .pain-grid{display:grid;grid-template-columns:7fr 4fr;gap:calc(var(--rhythm)*2);align-items:start}
 .pain-main{min-width:0}
 .pain-eyebrow{display:flex;align-items:center;gap:var(--space-3);font-size:11px;font-weight:800;color:var(--color-text-action);margin:0 0 var(--space-5)}
 [dir=rtl] .pain-eyebrow{letter-spacing:0}
-.pain-mark{width:32px;height:2px;background:var(--color-decor-coral);flex:none}
+/* Antenna section marker (DESIGN.md §2.4, slice 5): the folded-antenna glyph,
+ * ~24px, the same mark in every section. Sizing lives here; the drawing is
+ * in components/illustrations/AntennaMark.tsx. */
+.antenna-mark{width:24px;height:auto;display:block;flex:none}
+.pain-mark{flex:none}
 .pain h2{font-size:var(--font-size-h2);line-height:var(--line-height-h2-lat);margin:0 0 var(--space-7)}
 [dir=rtl] .pain h2{line-height:var(--line-height-h2-ar)}
 .pain-list{list-style:none;margin:0;padding:0}

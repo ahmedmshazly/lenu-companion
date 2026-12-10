@@ -1,4 +1,6 @@
-import CompanionGuide, { Character } from './CompanionGuide';
+import CompanionGuide from './CompanionGuide';
+import Mascot from './components/Mascot';
+import AntennaMark from './components/illustrations/AntennaMark';
 import { useLanguage } from './useLanguage';
 import { useEffect, useState, type FormEvent } from 'react';
 
@@ -437,7 +439,10 @@ export default function App() {
             <div className="hero-art">
               <div className="orbit orbit1" />
               <div className="orbit orbit2" />
-              <div className="mascot"><Character /></div>
+              {/* Slice 5 — the hero mascot is now the state machine (Mascot.tsx,
+                  greet state). Same wrapper, same size, same spot; slice 4
+                  re-choreographs the hero composition around it. */}
+              <div className="mascot"><Mascot state="greet" /></div>
               <div className="sample">
                 <small>{c.demoFirst}</small>
                 <p>{c.demoFirstText}</p>
@@ -457,7 +462,7 @@ export default function App() {
           <section id="pain" className="wrap pain" aria-labelledby="pain-title">
             <div className="pain-grid">
               <div className="pain-main">
-                <p className="pain-eyebrow"><span className="pain-mark" aria-hidden="true" />{c.painEyebrow}</p>
+                <p className="pain-eyebrow"><AntennaMark className="pain-mark" />{c.painEyebrow}</p>
                 <h2 id="pain-title">{c.painTitle}</h2>
                 <ul className="pain-list">
                   {c.painItems.map((item) => (

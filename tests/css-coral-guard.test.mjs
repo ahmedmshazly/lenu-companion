@@ -77,33 +77,63 @@ test('the guard catches a coral-text violation (positive control)', () => {
 });
 
 // --- Class coverage: every static class used in the TSX must be styled ---
-// Extracts className="..." literals from App.tsx / CompanionGuide.tsx and
-// checks each token has a selector in the marketing CSS (tokens/base/
-// components/motion + companion.css, which CompanionGuide imports itself).
-// Dynamic classes (mood-*, still, lenu-character in the concatenated
-// Character className) are not literals and are covered by companion.css
-// by construction; they are listed in KNOWN_DYNAMIC below so a future
-// rename is a conscious edit here, not a silent pass.
+// Extracts className="..." literals from App.tsx / CompanionGuide.tsx /
+// components/**/*.tsx and checks each token has a selector in the marketing
+// CSS (tokens/base/components/motion + companion.css, which CompanionGuide
+// imports itself). Also handles className={'...'} (single-quoted JS string,
+// incl. a static prefix before a concatenation) and className={`...`}
+// (template literal — only its static segments). Dynamic classes (mood-*,
+// still, lenu-character in the concatenated Character className) are not
+// literals and are covered by companion.css by construction; they are listed
+// in KNOWN_DYNAMIC below so a future rename is a conscious edit here, not a
+// silent pass. The mascot's state classes (msc-state-*) are built by
+// concatenation in Mascot.tsx; their static prefix ends in '-' and is
+// dropped by the token filter below — the seven states are asserted
+// individually in tests/mascot.test.mjs instead.
 const KNOWN_DYNAMIC = new Set(['lenu-character', 'still']);
 // orbit1 is the default orbit variant: .orbit carries the style, .orbit2
 // overrides it. It intentionally has no rule of its own.
 // lc-antenna is a static SVG part of the mascot (CompanionGuide Character):
-// it has no animation or style of its own today; slice 5 (mascot state
-// machine) gives it one. It intentionally has no rule of its own yet.
+// it has no animation or style of its own; slice 5 built the new state
+// machine in Mascot.tsx instead of restyling it. It intentionally has no
+// rule of its own.
 const KNOWN_MODIFIER_WITHOUT_OWN_RULE = new Set(['orbit1', 'lc-antenna']);
+
+function tsxFiles(dir) {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...tsxFiles(p));
+    else if (entry.isFile() && entry.name.endsWith('.tsx')) out.push(p);
+  }
+  return out;
+}
+
+// One className form per alternative: double-quoted literal, single-quoted
+// JS string, template literal, or the first quoted string inside a
+// className={...} expression (a static prefix before a concatenation).
+const CLASSNAME_RE =
+  /className\s*=\s*(?:"([^"]+)"|'([^']+)'|\{`([^`]+)`\}|\{[^}]*?['"]([^'"]+)['"])/g;
 
 function tsxClasses() {
   const found = new Set();
-  for (const f of ['App.tsx', 'CompanionGuide.tsx']) {
-    const src = readFileSync(join(SRC, f), 'utf8');
-    for (const m of src.matchAll(/className="([^"]+)"/g)) {
-      for (const c of m[1].split(/\s+/)) if (c) found.add(c);
+  const files = [join(SRC, 'App.tsx'), join(SRC, 'CompanionGuide.tsx'), ...tsxFiles(join(SRC, 'components'))];
+  for (const f of files) {
+    const src = readFileSync(f, 'utf8');
+    for (const m of src.matchAll(CLASSNAME_RE)) {
+      const literal = m.slice(1).find((g) => g !== undefined);
+      if (!literal) continue;
+      for (const c of literal.split(/\s+/)) {
+        // Real class names only: drop template fragments (${...}) and
+        // concatenation prefixes that end in '-' (e.g. 'msc-state-').
+        if (/^[A-Za-z][\w-]*[A-Za-z0-9]$/.test(c)) found.add(c);
+      }
     }
   }
   return [...found].sort();
 }
 
-test('every class used in App.tsx / CompanionGuide.tsx is styled', () => {
+test('every class used in App.tsx / CompanionGuide.tsx / components is styled', () => {
   const css = readCss().map((r) => r.css).join('\n');
   const missing = [];
   for (const cls of tsxClasses()) {

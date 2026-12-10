@@ -2,23 +2,106 @@
  * Imported LAST in main.tsx (after tokens.css, base.css, components.css).
  *
  * The motion tokens live in tokens.css (--motion-*, --ease-*); the keyframes
- * and the reduced-motion kill-switch live here so later slices can add
- * reveal / View Transition / mascot keyframes without touching components.
+ * and the reduced-motion kill-switch live here.
  *
- * Reduced motion (RESEARCH_MOTION_ENGINEERING §1.7; DESIGN.md §3.5): the
- * tiered approach — remove large motion, soften the rest to short opacity
- * fades, keep colour/focus feedback — is built per slice from slice 5 on.
- * This slice preserves the existing behaviour exactly: under
- * prefers-reduced-motion: reduce, all animation/transition is removed and
- * scroll-behaviour is instant. The opt-in pattern
- * (@media (prefers-reduced-motion: no-preference)) for elaborate effects
- * applies from the mascot slice onward.
+ * Slice 5 — mascot state machine (DESIGN.md §2.3, §7 slice 5;
+ * RESEARCH_MOTION_ENGINEERING §2.2–§2.3). The mascot's motion is layered:
+ *   base geometry (transform-origin / transform-box) — static, always on;
+ *   idle + one-shot animations and pose transitions — opted IN under
+ *     @media (prefers-reduced-motion: no-preference), so the default is still
+ *     (DESIGN.md §3.5). The component also forces the `still` state and
+ *     never starts its rAF loop or blink timers under reduced motion;
+ *   the global kill-switch below stays as the backstop for everything else
+ *     on the page (including the Companion guide's animations).
+ * State poses that are NOT motion (antenna droop/perk as a --msc-lean value,
+ * the still state's hidden signal arcs) are plain rules outside the media
+ * query — a pose is not an animation, and under reduced motion the
+ * component only ever renders `still` anyway.
+ *
+ * Conflicts, by construction (each animated property has one owner at a time):
+ * - blink (WAAPI, per-eye scaleY) and tracking (JS translate on .msc-pupils)
+ *   touch different groups, never the same transform;
+ * - greet perk / delight wag are listed AFTER the idle sway in the same
+ *   animation shorthand, so they win while running and sway resumes after;
+ * - delight hop is listed after idle breathe the same way;
+ * - while tracking, .msc-tracking disables the pose transitions, so the
+ *   per-frame updates are not smoothed twice; on stop, the transitions ease
+ *   pupils/head/antenna back to neutral.
  */
 
-/* Existing mascot float (hero). Amplitudes stay small by design (bob ≤ 6px,
- * RESEARCH_MOTION_ENGINEERING §2.2); the state machine in slice 5 replaces
- * this single loop with greet/follow/sleepy states. */
 @keyframes float{50%{transform:translateY(-7px) rotate(1deg)}}
+
+/* --- Mascot: static geometry (not motion — always on) --- */
+.mascot-svg{display:block;width:100%;height:auto}
+.msc-body{transform-box:view-box;transform-origin:100px 174px}
+.msc-shadow{transform-box:view-box;transform-origin:100px 181px}
+.msc-antenna-lean{transform-box:view-box;transform-origin:58px 62px;transform:rotate(var(--msc-lean,0deg))}
+.msc-antenna-sway{transform-box:view-box;transform-origin:58px 62px}
+.msc-head{transform-box:view-box;transform-origin:100px 116px}
+.msc-eyes{fill:#FFF8F2;stroke:#FFF8F2;stroke-width:6;stroke-linecap:round}
+.msc-eye-blink{transform-box:fill-box;transform-origin:center}
+.msc-signal{transform-box:fill-box;transform-origin:center}
+.msc-fx{pointer-events:none}
+.msc-spark{opacity:0;transform-box:fill-box;transform-origin:center}
+/* Still: static neutral pose, signal arcs hidden (matches the guide's
+   Character.still). Sleepy: asleep, no signal either. */
+.msc-state-still .msc-signal,.msc-state-sleepy .msc-signal{opacity:0}
+/* State poses (antenna lean, in degrees — JS tracking overrides the var
+   inline while it runs; the transition inside no-preference smooths the
+   change between poses). */
+.msc-state-focus .msc-antenna-lean{--msc-lean:-3deg}
+.msc-state-follow .msc-antenna-lean{--msc-lean:0deg}
+.msc-state-oops .msc-antenna-lean,.msc-state-sleepy .msc-antenna-lean{--msc-lean:9deg}
+
+@media(prefers-reduced-motion:no-preference){
+  /* Pose transitions: pupils return, head untilts, antenna un-leans. */
+  .msc-pupils,.msc-head,.msc-antenna-lean{transition:transform var(--motion-fast) var(--ease-calm)}
+  .msc-tracking .msc-pupils,.msc-tracking .msc-head,.msc-tracking .msc-antenna-lean{transition:none}
+
+  /* Idle: bob ≤6px + breathing (scaleY 1.085 / scaleX .975 at 50%, origin
+     at the feet); shadow narrows in opposition. */
+  .msc-body{animation:msc-breathe 4.8s var(--ease-calm) infinite}
+  .msc-shadow{animation:msc-shadow 4.8s var(--ease-calm) infinite}
+  /* Antenna as secondary motion: lags the head by a beat — delayed .3s,
+     longer duration (5.2s vs the body's 4.8s), softer easing. It follows
+     the head, never leads it. */
+  .msc-antenna-sway{animation:msc-sway 5.2s var(--ease-calm) .3s infinite}
+  .msc-signal{animation:msc-signal 2.7s ease-out infinite}
+
+  /* greet: one-shot rise-in (the one expressive moment, 420ms), then the
+     idle loop; the antenna perks once after the rise (listed after sway,
+     so it wins during its window). */
+  .msc-state-greet{animation:msc-rise var(--motion-expressive) var(--ease-enter) 1 backwards}
+  .msc-state-greet .msc-antenna-sway{animation:msc-sway 5.2s var(--ease-calm) .45s infinite,msc-perk .5s var(--ease-calm) .42s 1}
+
+  /* delight: small hop (≤6px) over the idle breath, fast antenna wag,
+     sparkle burst in #fx, staggered 60ms apart. */
+  .msc-state-delight .msc-body{animation:msc-breathe 4.8s var(--ease-calm) infinite,msc-hop .6s var(--ease-calm) 1}
+  .msc-state-delight .msc-antenna-sway{animation:msc-sway 5.2s var(--ease-calm) .3s infinite,msc-wag .45s var(--ease-calm) 2}
+  .msc-state-delight .msc-spark{animation:msc-sparkle .7s var(--ease-enter) 1 backwards}
+  .msc-state-delight .msc-fx>g:nth-child(2) .msc-spark{animation-delay:60ms}
+  .msc-state-delight .msc-fx>g:nth-child(3) .msc-spark{animation-delay:120ms}
+  .msc-state-delight .msc-fx>g:nth-child(4) .msc-spark{animation-delay:180ms}
+
+  /* oops: tiny head shake ±3°, 2 cycles (antenna droop is the pose rule above). */
+  .msc-state-oops .msc-head{animation:msc-shake .5s ease-in-out 2}
+
+  /* sleepy: slow breath only — no bob, gentler amplitude, 7s cycle. */
+  .msc-state-sleepy .msc-body{animation:msc-breathe-slow 7s var(--ease-calm) infinite}
+  .msc-state-sleepy .msc-shadow{animation-duration:7s}
+}
+
+@keyframes msc-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes msc-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scaleY(1.085) scaleX(.975)}}
+@keyframes msc-breathe-slow{0%,100%{transform:scale(1)}50%{transform:scaleY(1.04) scaleX(.99)}}
+@keyframes msc-shadow{0%,100%{transform:scaleX(1);opacity:.1}50%{transform:scaleX(.9);opacity:.06}}
+@keyframes msc-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+@keyframes msc-perk{0%{transform:rotate(0)}30%{transform:rotate(-6deg)}65%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+@keyframes msc-wag{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(5deg)}}
+@keyframes msc-hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-6px)}}
+@keyframes msc-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes msc-signal{0%,100%{opacity:0;transform:scale(.8)}20%{opacity:.7}75%{opacity:0;transform:scale(1.2)}}
+@keyframes msc-sparkle{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1)}}
 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
