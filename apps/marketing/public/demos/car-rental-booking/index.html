@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>مكتب النيل لتأجير السيارات — نموذج حجز تجريبي</title>
+<style>
+  :root{
+    --bg:#eef3f2; --surface:#ffffff; --surface2:#e3ecea; --ink:#12211f; --muted:#5a6d6a;
+    --line:#cfdcd9; --brand:#0b6e5d; --brand-dark:#084f43; --brand-soft:#d9efe9;
+    --amber:#b97a0c; --amber-soft:#fbeecd; --red:#b3372c; --red-soft:#fbe7e4;
+    --blue:#1d5fa8; --blue-soft:#e2edf9; --wa:#1faa55; --wa-bg:#e7f6ec;
+    --shadow:0 10px 28px rgba(10,50,44,.10);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1514; --surface:#16211f; --surface2:#1d2c2a; --ink:#e8f1ef; --muted:#9db4b0;
+      --line:#2c403d; --brand:#2fbfa3; --brand-dark:#7fe0cb; --brand-soft:#173b34;
+      --amber:#e0a63c; --amber-soft:#3a2d10; --red:#e0786d; --red-soft:#3d1e1a;
+      --blue:#6aa8e8; --blue-soft:#16293f; --wa:#3ecf74; --wa-bg:#123324;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI", Tahoma, "Noto Kufi Arabic", "Geeza Pro", Arial, sans-serif;
+    line-height:1.65; font-size:16px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,input,textarea{font-family:inherit; font-size:1rem}
+  button,select,input:not([type="checkbox"]),textarea{min-height:44px}
+  button{cursor:pointer}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 16px}
+
+  /* شريط التنبيه */
+  .demo-strip{background:#7a2d12; color:#fff; text-align:center; padding:10px 16px; font-size:.92rem; font-weight:600}
+  .demo-strip b{background:#fff; color:#7a2d12; border-radius:6px; padding:0 8px; margin-inline-end:6px}
+
+  /* الترويسة */
+  header.hero{background:linear-gradient(160deg, var(--brand-dark), var(--brand)); color:#fff; padding:34px 0 30px}
+  @media (prefers-color-scheme: dark){ header.hero{background:linear-gradient(160deg,#0a2e28,#115e4e)} }
+  .hero h1{margin:0 0 6px; font-size:clamp(1.7rem,5vw,2.6rem); line-height:1.3}
+  .hero p{margin:0; opacity:.92; max-width:640px}
+  .hero .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .hero .meta span{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:4px 14px; font-size:.9rem}
+  .hero .cta{margin-top:20px; display:flex; gap:10px; flex-wrap:wrap}
+  .btn{border:0; border-radius:12px; padding:10px 22px; font-weight:700; background:var(--brand); color:#fff; transition:background .15s}
+  .btn:hover{background:var(--brand-dark)}
+  .btn.light{background:#fff; color:var(--brand-dark)}
+  .btn.ghost{background:transparent; color:var(--brand); border:2px solid var(--brand)}
+  .btn.small{padding:6px 14px; min-height:40px; font-size:.92rem}
+  .btn:disabled{opacity:.45; cursor:not-allowed}
+  .btn.wa{background:var(--wa); color:#fff}
+
+  /* تبويبات العرض */
+  .view-tabs{display:flex; gap:8px; margin:22px 0 4px; flex-wrap:wrap}
+  .view-tabs button{flex:1 1 160px; border:2px solid var(--line); background:var(--surface); color:var(--ink); border-radius:12px; padding:10px; font-weight:700}
+  .view-tabs button.active{border-color:var(--brand); background:var(--brand-soft); color:var(--brand-dark)}
+
+  section{padding:22px 0}
+  h2.sec{font-size:1.45rem; margin:0 0 4px}
+  p.sub{color:var(--muted); margin:0 0 16px}
+
+  /* أدوات الأسطول */
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:end; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px; box-shadow:var(--shadow)}
+  .toolbar .field{display:flex; flex-direction:column; gap:4px; flex:1 1 170px}
+  .toolbar label{font-size:.85rem; font-weight:700; color:var(--muted)}
+  .toolbar input,.toolbar select{border:1.5px solid var(--line); border-radius:10px; padding:8px 12px; background:var(--surface); color:var(--ink); width:100%}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 4px}
+  .chips button{border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:6px 16px; min-height:40px; font-weight:600}
+  .chips button.active{background:var(--brand); border-color:var(--brand); color:#fff}
+
+  /* بطاقات السيارات */
+  .fleet{display:grid; grid-template-columns:repeat(auto-fill,minmax(258px,1fr)); gap:16px; margin-top:14px}
+  .car{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column}
+  .car .art{padding:18px 14px 6px; background:var(--surface2)}
+  .car .art svg{width:100%; height:86px; display:block}
+  .car .body{padding:12px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1}
+  .car h3{margin:0; font-size:1.12rem}
+  .car .cat{color:var(--muted); font-size:.88rem; margin-top:-6px}
+  .specs{display:flex; flex-wrap:wrap; gap:6px}
+  .specs span{background:var(--surface2); border-radius:8px; padding:2px 10px; font-size:.84rem}
+  .price{font-size:1.25rem; font-weight:800; color:var(--brand-dark)}
+  .price small{font-size:.85rem; font-weight:600; color:var(--muted)}
+  .badge{align-self:flex-start; border-radius:999px; padding:2px 12px; font-size:.82rem; font-weight:700}
+  .badge.avail{background:var(--brand-soft); color:var(--brand-dark)}
+  .badge.partial{background:var(--amber-soft); color:var(--amber)}
+  .badge.busy{background:var(--red-soft); color:var(--red)}
+  .car .actions{display:flex; gap:8px; margin-top:auto}
+  .car .actions button{flex:1}
+  .empty{grid-column:1/-1; text-align:center; color:var(--muted); padding:28px; background:var(--surface); border:1px dashed var(--line); border-radius:var(--radius)}
+
+  /* المعالج */
+  .wizard{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px}
+  .steps{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:20px}
+  .steps .st{flex:1 1 120px; text-align:center; padding:8px 6px; border-radius:10px; background:var(--surface2); color:var(--muted); font-weight:700; font-size:.9rem}
+  .steps .st.on{background:var(--brand); color:#fff}
+  .steps .st.done{background:var(--brand-soft); color:var(--brand-dark)}
+  .wstep{display:none}
+  .wstep.on{display:block}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media (max-width:640px){ .grid2{grid-template-columns:1fr} }
+  .field{display:flex; flex-direction:column; gap:5px; margin-bottom:12px}
+  .field label{font-weight:700; font-size:.92rem}
+  .field input,.field select,.field textarea{border:1.5px solid var(--line); border-radius:10px; padding:9px 12px; background:var(--surface); color:var(--ink); width:100%}
+  .field .hint{font-size:.82rem; color:var(--muted)}
+  .field .err{font-size:.85rem; color:var(--red); font-weight:600; display:none}
+  .check{display:flex; align-items:center; gap:10px; padding:10px 12px; border:1.5px solid var(--line); border-radius:10px; margin-bottom:10px; cursor:pointer; min-height:48px}
+  .check input{width:20px; height:20px; accent-color:var(--brand)}
+  .check .fee{margin-inline-start:auto; font-weight:700; color:var(--brand-dark); white-space:nowrap}
+  .total-box{background:var(--brand-soft); border-radius:12px; padding:14px 16px; margin-top:6px}
+  .total-box .row{display:flex; justify-content:space-between; gap:10px; padding:3px 0}
+  .total-box .grand{border-top:1.5px dashed var(--brand); margin-top:8px; padding-top:10px; font-size:1.2rem; font-weight:800}
+  .wnav{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap}
+  .wnav .sp{flex:1}
+  .selcar{display:flex; gap:14px; align-items:center; background:var(--surface2); border-radius:12px; padding:12px 16px; flex-wrap:wrap}
+  .selcar svg{width:130px; height:52px}
+  .notice{background:var(--amber-soft); border:1.5px solid var(--amber); color:var(--ink); border-radius:12px; padding:12px 16px; font-size:.92rem; margin-top:14px}
+
+  /* تأكيد واتساب */
+  .wa-box{background:var(--wa-bg); border:1px solid var(--wa); border-radius:14px; padding:16px; margin-top:16px}
+  .wa-bubble{background:var(--surface); border-radius:12px; padding:14px 16px; white-space:pre-wrap; font-size:.95rem; box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .wa-bubble .t{display:block; text-align:left; direction:ltr; color:var(--muted); font-size:.75rem; margin-top:6px}
+  .ref-big{font-size:1.5rem; font-weight:800; letter-spacing:.5px; color:var(--brand-dark); direction:ltr; unicode-bidi:embed}
+
+  /* التقويم */
+  .overlay{position:fixed; inset:0; background:rgba(5,20,17,.55); display:none; z-index:50; padding:14px; overflow:auto}
+  .overlay.open{display:block}
+  .modal{background:var(--surface); color:var(--ink); border-radius:18px; max-width:860px; margin:20px auto; padding:20px; box-shadow:var(--shadow)}
+  .modal header{display:flex; justify-content:space-between; align-items:flex-start; gap:10px}
+  .modal h3{margin:0}
+  .xbtn{border:0; background:var(--surface2); border-radius:10px; width:44px; height:44px; font-size:1.2rem; color:var(--ink)}
+  .legend{display:flex; flex-wrap:wrap; gap:14px; margin:12px 0; font-size:.88rem}
+  .legend i{display:inline-block; width:16px; height:16px; border-radius:5px; vertical-align:-3px; margin-inline-end:5px}
+  .month{margin-top:16px}
+  .month h4{margin:0 0 8px}
+  .cal{display:grid; grid-template-columns:repeat(7,1fr); gap:5px}
+  .cal .dow{text-align:center; font-size:.78rem; color:var(--muted); font-weight:700; padding:2px 0}
+  .cal .day{border-radius:9px; text-align:center; padding:6px 2px; font-size:.85rem; border:1.5px solid transparent; position:relative; min-height:38px}
+  .cal .day.av{background:var(--brand-soft); color:var(--brand-dark)}
+  .cal .day.pa{background:var(--amber-soft); color:var(--amber)}
+  .cal .day.bo{background:var(--red-soft); color:var(--red); text-decoration:line-through}
+  .cal .day.hd{border-color:var(--amber)}
+  .cal .day.hd::after{content:"★"; position:absolute; top:0; inset-inline-end:3px; font-size:.6rem; color:var(--amber)}
+  .cal .blank{background:transparent}
+
+  /* لوحة الموظفين */
+  .kpis{display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px}
+  .kpi{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:var(--shadow)}
+  .kpi b{font-size:1.6rem; display:block; color:var(--brand-dark)}
+  .kpi span{color:var(--muted); font-size:.9rem}
+  .panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px; margin-top:16px}
+  .panel h3{margin:0 0 12px}
+  .bk{border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px}
+  .bk .top{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between}
+  .bk .ref{font-weight:800; direction:ltr; unicode-bidi:embed}
+  .stbadge{border-radius:999px; padding:2px 12px; font-size:.82rem; font-weight:700}
+  .st-new{background:var(--blue-soft); color:var(--blue)}
+  .st-contacted{background:var(--amber-soft); color:var(--amber)}
+  .st-confirmed{background:var(--brand-soft); color:var(--brand-dark)}
+  .bk .det{color:var(--muted); font-size:.92rem; margin-top:4px}
+  .board-row{display:flex; flex-wrap:wrap; gap:6px; align-items:baseline; padding:8px 0; border-bottom:1px dashed var(--line)}
+  .board-row:last-child{border-bottom:0}
+  .board-row b{min-width:170px}
+  .chip-date{background:var(--red-soft); color:var(--red); border-radius:8px; padding:1px 10px; font-size:.84rem}
+  .follow-count{font-size:1.1rem; font-weight:800; color:var(--brand-dark)}
+  footer{padding:26px 0 34px; color:var(--muted); font-size:.9rem; text-align:center}
+  .toast{position:fixed; bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); inset-inline-start:50%; transform:translateX(50%); background:var(--ink); color:var(--bg); padding:10px 20px; border-radius:999px; font-weight:700; display:none; z-index:80; box-shadow:var(--shadow)}
+  html[dir="rtl"] .toast{transform:translateX(-50%)}
+  .toast.show{display:block}
+</style>
+</head>
+<body>
+
+<div class="demo-strip"><b>نموذج تجريبي</b> هذا الموقع مفهوم مستقل من تطوير Lenu لأغراض العرض فقط — جميع السيارات والأسعار والحجوزات بيانات وهمية، وهو ليس الموقع الرسمي لأي مكتب تأجير حقيقي.</div>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>مكتب النيل لتأجير السيارات</h1>
+    <p>مكتب تأجير سيارات (اسم وهمي لأغراض العرض) في سوهاج — اختر سيارتك، راجع أيام التوفر على التقويم، وأكمل طلب الحجز في أربع خطوات. الأسعار بالجنيه المصري وتشمل الصيانة والتأمين الأساسي داخل هذا النموذج.</p>
+    <div class="meta">
+      <span>📍 سوهاج — شارع الجمهورية (عنوان تجريبي)</span>
+      <span>🕘 يوميًا ٩ صباحًا – ١١ مساءً</span>
+      <span>🚗 أسطول من ١٢ سيارة</span>
+    </div>
+    <div class="cta">
+      <button class="btn light" onclick="document.getElementById('fleetSec').scrollIntoView({behavior:'smooth'})">تصفح الأسطول</button>
+      <button class="btn" style="background:rgba(255,255,255,.18);border:1.5px solid #fff;color:#fff" onclick="document.getElementById('wizardSec').scrollIntoView({behavior:'smooth'})">ابدأ الحجز</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="view-tabs" role="tablist">
+    <button id="tabCustomer" class="active" onclick="switchView('customer')">🚗 واجهة العميل والحجز</button>
+    <button id="tabStaff" onclick="switchView('staff')">🧑‍💼 لوحة الموظفين</button>
+  </div>
+
+  <!-- ============ واجهة العميل ============ -->
+  <div id="viewCustomer">
+    <section id="fleetSec">
+      <h2 class="sec">الأسطول والأسعار اليومية</h2>
+      <p class="sub">بيانات تجريبية بالكامل. حالة التوفر تعكس حجوزات هذا النموذج والأيام المحجوزة مسبقًا في التقويم.</p>
+      <div class="toolbar">
+        <div class="field"><label for="q">بحث باسم السيارة</label><input id="q" type="search" placeholder="مثال: إلنترا، توسان…" oninput="renderFleet()"></div>
+        <div class="field"><label for="sortSel">ترتيب السعر</label>
+          <select id="sortSel" onchange="renderFleet()">
+            <option value="none">بدون ترتيب</option>
+            <option value="asc">السعر: من الأقل إلى الأعلى</option>
+            <option value="desc">السعر: من الأعلى إلى الأقل</option>
+          </select>
+        </div>
+        <div class="field"><label for="availSel">التوفر اليوم</label>
+          <select id="availSel" onchange="renderFleet()">
+            <option value="all">الكل</option>
+            <option value="avail">متاحة اليوم</option>
+            <option value="partial">متاحة جزئيًا</option>
+            <option value="busy">محجوزة اليوم</option>
+          </select>
+        </div>
+      </div>
+      <div class="chips" id="catChips"></div>
+      <div class="fleet" id="fleet"></div>
+    </section>
+
+    <section id="wizardSec">
+      <h2 class="sec">حجز سيارة في ٤ خطوات</h2>
+      <p class="sub">لا يتم إرسال أي رسالة أو دفع حقيقي — في نهاية الحجز تحصل على رقم مرجعي ورسالة تأكيد بصيغة واتساب يمكنك نسخها.</p>
+      <div class="wizard">
+        <div class="steps">
+          <div class="st on" id="st1">١ · اختيار السيارة</div>
+          <div class="st" id="st2">٢ · التواريخ والإضافات</div>
+          <div class="st" id="st3">٣ · بيانات المستأجر</div>
+          <div class="st" id="st4">٤ · التأكيد</div>
+        </div>
+
+        <!-- الخطوة ١ -->
+        <div class="wstep on" id="w1">
+          <div id="w1body"></div>
+          <div class="wnav"><span class="sp"></span><button class="btn" id="w1next" onclick="gotoStep(2)">التالي: التواريخ ←</button></div>
+        </div>
+
+        <!-- الخطوة ٢ -->
+        <div class="wstep" id="w2">
+          <div class="grid2">
+            <div class="field"><label for="pickup">تاريخ الاستلام</label><input type="date" id="pickup" onchange="recalc()"><span class="hint">لا يمكن اختيار يوم محجوز بالكامل.</span><span class="err" id="errDates"></span></div>
+            <div class="field"><label for="ret">تاريخ الإرجاع</label><input type="date" id="ret" onchange="recalc()"><span class="hint">يُحسب الإيجار عن كل يوم بين الاستلام والإرجاع.</span></div>
+          </div>
+          <h3 style="margin:14px 0 8px">الإضافات الاختيارية</h3>
+          <label class="check"><input type="checkbox" id="exDriver" onchange="recalc()"> مع سائق <span class="fee">+٢٥٠ ج/يوم</span></label>
+          <label class="check"><input type="checkbox" id="exDelivery" onchange="recalc()"> توصيل السيارة إلى موقعك داخل سوهاج <span class="fee">+١٥٠ ج</span></label>
+          <label class="check"><input type="checkbox" id="exAirport" onchange="recalc()"> استلام من مطار سوهاج الدولي <span class="fee">+٣٠٠ ج</span></label>
+          <label class="check" id="weddingRow" style="display:none"><input type="checkbox" id="exWedding" onchange="recalc()"> باقة زينة أفراح (للسيارات الفاخرة وليموزين الزفاف فقط) <span class="fee">+٨٠٠ ج</span></label>
+          <div class="total-box" id="totalBox"></div>
+          <div class="wnav"><button class="btn ghost" onclick="gotoStep(1)">→ رجوع</button><span class="sp"></span><button class="btn" id="w2next" onclick="gotoStep(3)">التالي: بياناتك ←</button></div>
+        </div>
+
+        <!-- الخطوة ٣ -->
+        <div class="wstep" id="w3">
+          <div class="grid2">
+            <div class="field"><label for="rName">الاسم بالكامل</label><input id="rName" type="text" placeholder="مثال: محمد أحمد علي" autocomplete="name"><span class="err" id="errName">من فضلك أدخل الاسم بالكامل.</span></div>
+            <div class="field"><label for="rPhone">رقم الموبايل المصري</label><input id="rPhone" type="tel" inputmode="numeric" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx" autocomplete="tel"><span class="hint">١١ رقمًا يبدأ بـ 01 (مثال: 01012345678).</span><span class="err" id="errPhone">رقم غير صحيح — يجب أن يكون ١١ رقمًا ويبدأ بـ 01.</span></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="rLoc">مكان الاستلام</label>
+              <select id="rLoc"><option>مقر المكتب — سوهاج</option><option>مطار سوهاج الدولي</option><option>توصيل إلى عنوان داخل سوهاج</option><option>محطة سكة حديد سوهاج</option></select></div>
+            <div class="field"><label for="rId">رقم البطاقة الشخصية (اختياري في النموذج)</label><input id="rId" type="text" inputmode="numeric" dir="ltr" style="text-align:left" placeholder="14 رقمًا"></div>
+          </div>
+          <div class="field"><label for="rNotes">ملاحظات (اختياري)</label><textarea id="rNotes" rows="2" placeholder="أي تفاصيل تساعد المكتب…"></textarea></div>
+          <div class="wnav"><button class="btn ghost" onclick="gotoStep(2)">→ رجوع</button><span class="sp"></span><button class="btn" onclick="submitBooking()">تأكيد طلب الحجز</button></div>
+        </div>
+
+        <!-- الخطوة ٤ -->
+        <div class="wstep" id="w4"><div id="w4body"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ لوحة الموظفين ============ -->
+  <div id="viewStaff" style="display:none">
+    <section>
+      <h2 class="sec">لوحة الموظفين</h2>
+      <p class="sub">متابعة طلبات الحجز الواردة من هذا النموذج. عند تحويل الحجز إلى «مؤكد» تُحجز أيامه تلقائيًا على تقويم السيارة.</p>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="panel">
+        <h3>📋 طلبات الحجز</h3>
+        <div id="bookingsList"></div>
+      </div>
+
+      <div class="panel">
+        <h3>📞 قائمة المتابعة</h3>
+        <p>تم التواصل مع <span class="follow-count" id="followCount">٠</span> من الطلبات — القائمة التالية تضم الطلبات الجديدة التي لم يتم التواصل معها بعد:</p>
+        <div id="followList"></div>
+      </div>
+
+      <div class="panel">
+        <h3>🗓️ لوحة الأيام المحجوزة لكل سيارة</h3>
+        <p class="sub" style="margin-bottom:8px">الأيام التالية محجوزة من حجوزات «مؤكدة» فقط.</p>
+        <div id="boardList"></div>
+      </div>
+
+      <div class="panel">
+        <h3>⚙️ إدارة النموذج</h3>
+        <button class="btn ghost small" onclick="resetDemo()">تصفير بيانات النموذج (حذف كل الحجوزات المحفوظة)</button>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    مكتب النيل لتأجير السيارات — اسم وبيانات وهمية ضمن نموذج عرض مستقل من Lenu لقطاع تأجير السيارات في سوهاج. لا يمثل هذا النموذج أي نشاط تجاري حقيقي ولا تُرسل منه أي رسائل فعلية.
+  </footer>
+</div>
+
+<!-- تقويم التوفر -->
+<div class="overlay" id="calOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <header><h3 id="calTitle"></h3><button class="xbtn" onclick="closeCal()" aria-label="إغلاق">✕</button></header>
+    <div class="legend">
+      <span><i style="background:var(--brand-soft);border:1.5px solid var(--brand)"></i> متاح</span>
+      <span><i style="background:var(--amber-soft);border:1.5px solid var(--amber)"></i> محجوز جزئيًا</span>
+      <span><i style="background:var(--red-soft);border:1.5px solid var(--red)"></i> محجوز بالكامل</span>
+      <span><i style="background:transparent;border:1.5px solid var(--amber)"></i> ★ طلب مرتفع (عطلة أسبوعية / موسم أفراح)</span>
+    </div>
+    <p class="sub" style="margin:0">موسم الأفراح في هذا النموذج: من ٢٤ ديسمبر إلى ٧ يناير، إضافة إلى عطلات الجمعة والسبت أسبوعيًا.</p>
+    <div id="calBody"></div>
+    <div class="wnav"><span class="sp"></span><button class="btn" id="calBookBtn">احجز هذه السيارة</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= البيانات التجريبية ================= */
+var CATS = [
+  {id:"all", name:"الكل"},
+  {id:"eco", name:"اقتصادية"},
+  {id:"sedan", name:"سيدان عائلية"},
+  {id:"suv", name:"دفع رباعي SUV"},
+  {id:"lux", name:"فاخرة وليموزين زفاف"}
+];
+var CARS = [
+  {id:1, name:"هيونداي أكسنت ٢٠٢٢", cat:"eco", catName:"اقتصادية", rate:650, seats:5, gear:"أوتوماتيك", ac:true, color:"#3f7fbf"},
+  {id:2, name:"كيا بيكانتو ٢٠٢١", cat:"eco", catName:"اقتصادية", rate:500, seats:4, gear:"أوتوماتيك", ac:true, color:"#7a9e43"},
+  {id:3, name:"شيفروليه أوبترا ٢٠٢٣", cat:"eco", catName:"اقتصادية", rate:600, seats:5, gear:"أوتوماتيك", ac:true, color:"#b0563a"},
+  {id:4, name:"هيونداي إلنترا ٢٠٢٣", cat:"sedan", catName:"سيدان عائلية", rate:900, seats:5, gear:"أوتوماتيك", ac:true, color:"#4a6fa5"},
+  {id:5, name:"تويوتا كورولا ٢٠٢٢", cat:"sedan", catName:"سيدان عائلية", rate:950, seats:5, gear:"أوتوماتيك", ac:true, color:"#5d8a7a"},
+  {id:6, name:"نيسان صني ٢٠٢٣", cat:"sedan", catName:"سيدان عائلية", rate:800, seats:5, gear:"أوتوماتيك", ac:true, color:"#8a6db0"},
+  {id:7, name:"هيونداي توسان ٢٠٢٣", cat:"suv", catName:"دفع رباعي SUV", rate:1500, seats:5, gear:"أوتوماتيك", ac:true, color:"#37505c"},
+  {id:8, name:"كيا سبورتاج ٢٠٢٢", cat:"suv", catName:"دفع رباعي SUV", rate:1450, seats:5, gear:"أوتوماتيك", ac:true, color:"#946b2d"},
+  {id:9, name:"جيب رينيجيد ٢٠٢١", cat:"suv", catName:"دفع رباعي SUV", rate:1350, seats:5, gear:"أوتوماتيك", ac:true, color:"#6e4f35"},
+  {id:10, name:"مرسيدس C180 موديل ٢٠٢٢", cat:"lux", catName:"فاخرة وليموزين زفاف", rate:2500, seats:5, gear:"أوتوماتيك", ac:true, color:"#2b2b33"},
+  {id:11, name:"بي إم دبليو 320i موديل ٢٠٢٣", cat:"lux", catName:"فاخرة وليموزين زفاف", rate:2700, seats:5, gear:"أوتوماتيك", ac:true, color:"#54486e"},
+  {id:12, name:"كرايسلر ليموزين زفاف ٢٠٢٠", cat:"lux", catName:"فاخرة وليموزين زفاف", rate:4000, seats:8, gear:"أوتوماتيك", ac:true, color:"#7d2434"}
+];
+var DRIVER_PER_DAY = 250, DELIVERY_FEE = 150, AIRPORT_FEE = 300, WEDDING_FEE = 800;
+
+/* ================= أدوات التاريخ ================= */
+function pad(n){ return (n<10?"0":"")+n; }
+function iso(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function parseISO(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function addDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function daysBetween(a,b){ return Math.round((parseISO(b)-parseISO(a))/86400000); }
+function fmtDate(s){
+  try{ return parseISO(s).toLocaleDateString("ar-EG",{weekday:"short", day:"numeric", month:"long", year:"numeric"}); }
+  catch(e){ return s; }
+}
+function egNum(n){ return Number(n).toLocaleString("ar-EG"); }
+function isWeekend(d){ var w=d.getDay(); return w===5||w===6; } /* الجمعة والسبت */
+function isWeddingSeason(d){
+  var m=d.getMonth(), day=d.getDate();
+  return (m===11 && day>=24) || (m===0 && day<=7);
+}
+function isHighDemand(d){ return isWeekend(d)||isWeddingSeason(d); }
+
+/* ================= الحالة المحفوظة ================= */
+var LS_B="lenu_rental_bookings_v1", LS_C="lenu_rental_counter_v1";
+function loadBookings(){ try{ return JSON.parse(localStorage.getItem(LS_B)||"[]"); }catch(e){ return []; } }
+function saveBookings(b){ localStorage.setItem(LS_B, JSON.stringify(b)); }
+function nextRef(){
+  var c=1000; try{ c=parseInt(localStorage.getItem(LS_C)||"1000",10)||1000; }catch(e){}
+  c+=1; localStorage.setItem(LS_C, String(c));
+  return "RNT-2026-"+c;
+}
+function confirmedDates(carId){
+  var set={}, bks=loadBookings();
+  bks.forEach(function(b){
+    if(b.carId===carId && b.status==="confirmed"){
+      var d=parseISO(b.pickup), end=parseISO(b.ret);
+      while(d<end){ set[iso(d)]=true; d=addDays(d,1); }
+    }
+  });
+  return set;
+}
+/* توفر اصطناعي حتمي (نفس النتيجة دائمًا لنفس اليوم والسيارة) */
+function syntheticStatus(carId, dateISO){
+  var d=parseISO(dateISO);
+  var seed = carId*97 + d.getFullYear()*3 + (d.getMonth()+1)*31 + d.getDate()*7;
+  var r = Math.abs(Math.sin(seed)*10000)%1;
+  if(r<0.14) return "booked";
+  if(r<0.34) return "partial";
+  return "available";
+}
+function dayStatus(carId, dateISO){
+  if(confirmedDates(carId)[dateISO]) return "booked";
+  return syntheticStatus(carId, dateISO);
+}
+function todayStatus(carId){ return dayStatus(carId, iso(new Date())); }
+
+/* ================= رسم السيارة (SVG) ================= */
+function carSVG(car){
+  var long = car.cat==="lux" && car.seats>5;
+  var body = long
+    ? '<path d="M8 62 L20 62 L26 46 L60 42 L66 30 L210 30 L218 42 L300 46 L312 62 L312 70 L8 70 Z" fill="'+car.color+'"/>'
+    : '<path d="M14 62 L26 62 L34 46 L66 42 L78 28 L150 28 L164 42 L196 47 L206 62 L206 70 L14 70 Z" fill="'+car.color+'"/>';
+  var wheels = long
+    ? '<circle cx="52" cy="70" r="11" fill="#1c2422"/><circle cx="52" cy="70" r="5" fill="#cfd8d5"/><circle cx="268" cy="70" r="11" fill="#1c2422"/><circle cx="268" cy="70" r="5" fill="#cfd8d5"/>'
+    : '<circle cx="52" cy="70" r="11" fill="#1c2422"/><circle cx="52" cy="70" r="5" fill="#cfd8d5"/><circle cx="168" cy="70" r="11" fill="#1c2422"/><circle cx="168" cy="70" r="5" fill="#cfd8d5"/>';
+  var win = long
+    ? '<path d="M72 33 L206 33 L212 42 L68 42 Z" fill="#cfe4ee" opacity=".85"/>'
+    : '<path d="M84 31 L146 31 L158 42 L76 42 Z" fill="#cfe4ee" opacity=".85"/>';
+  var w = long?320:220;
+  return '<svg viewBox="0 0 '+w+' 84" role="img" aria-label="رسم توضيحي لسيارة '+car.name+'">'+body+win+wheels+'<rect x="6" y="72" width="'+(w-12)+'" height="3" rx="1.5" fill="#9db4b0" opacity=".6"/></svg>';
+}
+
+/* ================= الأسطول ================= */
+var activeCat="all";
+function renderChips(){
+  var h="";
+  CATS.forEach(function(c){
+    h+='<button class="'+(activeCat===c.id?"active":"")+'" onclick="setCat(\''+c.id+'\')">'+c.name+'</button>';
+  });
+  document.getElementById("catChips").innerHTML=h;
+}
+function setCat(id){ activeCat=id; renderChips(); renderFleet(); }
+function statusBadge(st){
+  if(st==="available") return '<span class="badge avail">● متاحة اليوم</span>';
+  if(st==="partial") return '<span class="badge partial">● متاحة جزئيًا اليوم</span>';
+  return '<span class="badge busy">● محجوزة اليوم</span>';
+}
+function renderFleet(){
+  var q=(document.getElementById("q").value||"").trim();
+  var sort=document.getElementById("sortSel").value;
+  var av=document.getElementById("availSel").value;
+  var list=CARS.filter(function(c){
+    if(activeCat!=="all" && c.cat!==activeCat) return false;
+    if(q && c.name.indexOf(q)===-1 && c.catName.indexOf(q)===-1) return false;
+    if(av!=="all"){
+      var st=todayStatus(c.id);
+      var key = st==="available"?"avail":(st==="partial"?"partial":"busy");
+      if(key!==av) return false;
+    }
+    return true;
+  });
+  if(sort==="asc") list.sort(function(a,b){return a.rate-b.rate;});
+  if(sort==="desc") list.sort(function(a,b){return b.rate-a.rate;});
+  var el=document.getElementById("fleet");
+  if(!list.length){ el.innerHTML='<div class="empty">لا توجد سيارات مطابقة لبحثك — جرّب تعديل الفلاتر.</div>'; return; }
+  el.innerHTML=list.map(function(c){
+    return '<article class="car"><div class="art">'+carSVG(c)+'</div><div class="body">'
+      +'<h3>'+c.name+'</h3><div class="cat">'+c.catName+'</div>'
+      +'<div class="specs"><span>👥 '+egNum(c.seats)+' مقاعد</span><span>⚙️ '+c.gear+'</span><span>❄️ تكييف '+(c.ac?"يعمل":"—")+'</span></div>'
+      +'<div class="price">'+egNum(c.rate)+' ج <small>/ يوم</small></div>'
+      + statusBadge(todayStatus(c.id))
+      +'<div class="actions"><button class="btn ghost small" onclick="openCal('+c.id+')">📅 التقويم</button>'
+      +'<button class="btn small" onclick="selectCar('+c.id+',true)">احجز الآن</button></div>'
+      +'</div></article>';
+  }).join("");
+}
+
+/* ================= التقويم ================= */
+var calCarId=null;
+function openCal(carId){
+  calCarId=carId;
+  var car=CARS.filter(function(c){return c.id===carId;})[0];
+  document.getElementById("calTitle").textContent="تقويم توفر: "+car.name;
+  document.getElementById("calBookBtn").onclick=function(){ closeCal(); selectCar(carId,true); };
+  var today=new Date(); today.setHours(0,0,0,0);
+  var html="", cursor=new Date(today.getFullYear(), today.getMonth(), 1);
+  var dows=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  for(var m=0;m<3;m++){
+    var monthStart=new Date(cursor.getFullYear(), cursor.getMonth()+m, 1);
+    var monthEnd=new Date(monthStart.getFullYear(), monthStart.getMonth()+1, 0);
+    var title=monthStart.toLocaleDateString("ar-EG",{month:"long", year:"numeric"});
+    html+='<div class="month"><h4>'+title+'</h4><div class="cal">';
+    dows.forEach(function(d){ html+='<div class="dow">'+d+'</div>'; });
+    for(var b=0;b<monthStart.getDay();b++) html+='<div class="day blank"></div>';
+    for(var day=1; day<=monthEnd.getDate(); day++){
+      var d=new Date(monthStart.getFullYear(), monthStart.getMonth(), day);
+      if(d<today){ html+='<div class="day" style="opacity:.3">'+egNum(day)+'</div>'; continue; }
+      var st=dayStatus(carId, iso(d));
+      var cls = st==="available"?"av":(st==="partial"?"pa":"bo");
+      if(isHighDemand(d)) cls+=" hd";
+      var label = st==="available"?"متاح":(st==="partial"?"محجوز جزئيًا":"محجوز");
+      html+='<div class="day '+cls+'" title="'+label+'">'+egNum(day)+'</div>';
+    }
+    html+='</div></div>';
+  }
+  document.getElementById("calBody").innerHTML=html;
+  document.getElementById("calOverlay").classList.add("open");
+}
+function closeCal(){ document.getElementById("calOverlay").classList.remove("open"); }
+document.getElementById("calOverlay").addEventListener("click", function(e){ if(e.target===this) closeCal(); });
+
+/* ================= المعالج ================= */
+var selectedCarId=null, currentStep=1, lastBooking=null;
+function selectCar(id, scroll){
+  selectedCarId=id;
+  var car=CARS.filter(function(c){return c.id===id;})[0];
+  document.getElementById("weddingRow").style.display = car.cat==="lux" ? "flex" : "none";
+  if(car.cat!=="lux") document.getElementById("exWedding").checked=false;
+  renderW1(); recalc();
+  if(scroll) document.getElementById("wizardSec").scrollIntoView({behavior:"smooth"});
+}
+function renderW1(){
+  var box=document.getElementById("w1body");
+  if(!selectedCarId){
+    box.innerHTML='<p class="sub" style="margin:0">لم تختر سيارة بعد — اختر سيارة من الأسطول بالأعلى أو من القائمة:</p>'
+      +'<div class="field" style="margin-top:10px"><label for="carPick">اختر السيارة</label><select id="carPick" onchange="selectCar(+this.value,false)"><option value="">— اختر —</option>'
+      + CARS.map(function(c){ return '<option value="'+c.id+'">'+c.name+' — '+egNum(c.rate)+' ج/يوم</option>'; }).join("")
+      +'</select></div>';
+    document.getElementById("w1next").disabled=true;
+    return;
+  }
+  var car=CARS.filter(function(c){return c.id===selectedCarId;})[0];
+  box.innerHTML='<div class="selcar">'+carSVG(car)+'<div><b style="font-size:1.1rem">'+car.name+'</b><br>'
+    +'<span style="color:var(--muted)">'+car.catName+' · '+egNum(car.seats)+' مقاعد · '+car.gear+' · '+egNum(car.rate)+' ج/يوم</span><br>'
+    + statusBadge(todayStatus(car.id)) +'</div>'
+    +'<span style="flex:1"></span><button class="btn ghost small" onclick="openCal('+car.id+')">📅 عرض التقويم</button>'
+    +'<button class="btn ghost small" onclick="selectedCarId=null;renderW1()">تغيير السيارة</button></div>';
+  document.getElementById("w1next").disabled=false;
+}
+function gotoStep(n){
+  if(n===2 && !selectedCarId){ toast("اختر سيارة أولًا"); return; }
+  if(n===3 && !validDates()){ toast("راجع التواريخ أولًا"); return; }
+  currentStep=n;
+  for(var i=1;i<=4;i++){
+    document.getElementById("w"+i).classList.toggle("on", i===n);
+    var st=document.getElementById("st"+i);
+    st.classList.toggle("on", i===n);
+    st.classList.toggle("done", i<n);
+  }
+  document.getElementById("wizardSec").scrollIntoView({behavior:"smooth"});
+}
+function rangeHasBooked(){
+  var p=document.getElementById("pickup").value, r=document.getElementById("ret").value;
+  if(!p||!r||!selectedCarId) return false;
+  var d=parseISO(p), end=parseISO(r);
+  while(d<end){ if(dayStatus(selectedCarId, iso(d))==="booked") return true; d=addDays(d,1); }
+  return false;
+}
+function validDates(){
+  var p=document.getElementById("pickup").value, r=document.getElementById("ret").value;
+  var err=document.getElementById("errDates");
+  err.style.display="none";
+  if(!p||!r) return false;
+  if(daysBetween(p,r)<1){ err.textContent="تاريخ الإرجاع يجب أن يكون بعد تاريخ الاستلام بيوم على الأقل."; err.style.display="block"; return false; }
+  if(p<iso(new Date())){ err.textContent="تاريخ الاستلام لا يمكن أن يكون في الماضي."; err.style.display="block"; return false; }
+  if(rangeHasBooked()){ err.textContent="النطاق المختار يتضمن يومًا محجوزًا بالكامل لهذه السيارة — راجع التقويم واختر أيامًا متاحة."; err.style.display="block"; return false; }
+  return true;
+}
+function calc(){
+  var car=CARS.filter(function(c){return c.id===selectedCarId;})[0];
+  if(!car) return null;
+  var p=document.getElementById("pickup").value, r=document.getElementById("ret").value;
+  var days=(p&&r)?daysBetween(p,r):0;
+  if(days<0) days=0;
+  var base=car.rate*days;
+  var driver=document.getElementById("exDriver").checked?DRIVER_PER_DAY*days:0;
+  var delivery=document.getElementById("exDelivery").checked?DELIVERY_FEE:0;
+  var airport=document.getElementById("exAirport").checked?AIRPORT_FEE:0;
+  var wedding=(car.cat==="lux" && document.getElementById("exWedding").checked)?WEDDING_FEE:0;
+  return {car:car, days:days, base:base, driver:driver, delivery:delivery, airport:airport, wedding:wedding,
+          total:base+driver+delivery+airport+wedding};
+}
+function recalc(){
+  var box=document.getElementById("totalBox");
+  var c=calc();
+  if(!c){ box.innerHTML="اختر سيارة أولًا لعرض التكلفة."; return; }
+  validDates();
+  var rows='<div class="row"><span>إيجار '+c.car.name+' ('+egNum(c.days)+' يوم × '+egNum(c.car.rate)+' ج)</span><b>'+egNum(c.base)+' ج</b></div>';
+  if(c.driver) rows+='<div class="row"><span>سائق ('+egNum(c.days)+' يوم × '+egNum(DRIVER_PER_DAY)+' ج)</span><b>'+egNum(c.driver)+' ج</b></div>';
+  if(c.delivery) rows+='<div class="row"><span>توصيل داخل سوهاج</span><b>'+egNum(c.delivery)+' ج</b></div>';
+  if(c.airport) rows+='<div class="row"><span>استلام من المطار</span><b>'+egNum(c.airport)+' ج</b></div>';
+  if(c.wedding) rows+='<div class="row"><span>باقة زينة الأفراح</span><b>'+egNum(c.wedding)+' ج</b></div>';
+  rows+='<div class="row grand"><span>الإجمالي التقديري</span><span>'+egNum(c.total)+' ج</span></div>';
+  if(c.days===0) rows+='<p style="margin:6px 0 0;color:var(--muted)">اختر تاريخي الاستلام والإرجاع لحساب الإجمالي.</p>';
+  box.innerHTML=rows;
+  document.getElementById("w2next").disabled = !validDates();
+}
+function submitBooking(){
+  var name=document.getElementById("rName").value.trim();
+  var phone=document.getElementById("rPhone").value.replace(/[\s-]/g,"");
+  var okName=name.length>=3, okPhone=/^01[0-9]{9}$/.test(phone);
+  document.getElementById("errName").style.display=okName?"none":"block";
+  document.getElementById("errPhone").style.display=okPhone?"none":"block";
+  if(!okName||!okPhone){ toast("راجع بيانات المستأجر"); return; }
+  var c=calc();
+  var extras=[];
+  if(c.driver) extras.push("مع سائق");
+  if(c.delivery) extras.push("توصيل داخل سوهاج");
+  if(c.airport) extras.push("استلام من المطار");
+  if(c.wedding) extras.push("باقة زينة أفراح");
+  var bk={
+    ref: nextRef(), carId:c.car.id, carName:c.car.name,
+    pickup:document.getElementById("pickup").value, ret:document.getElementById("ret").value,
+    days:c.days, total:c.total, extras:extras,
+    name:name, phone:phone, loc:document.getElementById("rLoc").value,
+    notes:document.getElementById("rNotes").value.trim(),
+    status:"new", created:new Date().toISOString()
+  };
+  var all=loadBookings(); all.unshift(bk); saveBookings(all);
+  lastBooking=bk;
+  renderSummary(bk);
+  gotoStep(4);
+  renderStaff();
+}
+function waMessage(bk){
+  var lines=[
+    "طلب حجز سيارة — مكتب النيل لتأجير السيارات (نموذج تجريبي)",
+    "رقم الحجز: "+bk.ref,
+    "السيارة: "+bk.carName,
+    "الاستلام: "+fmtDate(bk.pickup),
+    "الإرجاع: "+fmtDate(bk.ret)+" ("+bk.days+" يوم)",
+    "مكان الاستلام: "+bk.loc,
+    "الإضافات: "+(bk.extras.length?bk.extras.join("، "):"بدون إضافات"),
+    "الإجمالي التقديري: "+bk.total.toLocaleString("en-US")+" جنيه",
+    "الاسم: "+bk.name,
+    "الموبايل: "+bk.phone
+  ];
+  if(bk.notes) lines.push("ملاحظات: "+bk.notes);
+  return lines.join("\n");
+}
+function renderSummary(bk){
+  var msg=waMessage(bk);
+  document.getElementById("w4body").innerHTML=
+    '<p style="margin-top:0">✅ تم تسجيل طلب حجزك داخل هذا النموذج بنجاح.</p>'
+    +'<p>رقم الحجز المرجعي: <span class="ref-big">'+bk.ref+'</span></p>'
+    +'<div class="total-box"><div class="row"><span>السيارة</span><b>'+bk.carName+'</b></div>'
+    +'<div class="row"><span>الاستلام</span><b>'+fmtDate(bk.pickup)+'</b></div>'
+    +'<div class="row"><span>الإرجاع</span><b>'+fmtDate(bk.ret)+' · '+egNum(bk.days)+' يوم</b></div>'
+    +'<div class="row"><span>الإضافات</span><b>'+(bk.extras.length?bk.extras.join("، "):"بدون إضافات")+'</b></div>'
+    +'<div class="row grand"><span>الإجمالي التقديري</span><span>'+egNum(bk.total)+' ج</span></div></div>'
+    +'<div class="wa-box"><b>💬 رسالة التأكيد بصيغة واتساب (معاينة فقط):</b>'
+    +'<div class="wa-bubble" style="margin-top:10px">'+msg.replace(/</g,"&lt;").replace(/\n/g,"<br>")
+    +'<span class="t">'+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+' ✓✓</span></div>'
+    +'<div class="wnav"><button class="btn wa" onclick="copyWA()">📋 نسخ نص الرسالة</button>'
+    +'<button class="btn ghost" onclick="newBooking()">حجز آخر</button></div>'
+    +'<div class="notice">⚠️ تنبيه صريح: لم يتم إرسال أي رسالة فعليًا إلى أي رقم — لا عبر واتساب ولا غيره. هذه معاينة نصية داخل نموذج تجريبي، والحجز محفوظ فقط في متصفحك (localStorage) ليطّلع عليه «الموظفون» في لوحة الموظفين بهذا النموذج.</div></div>';
+}
+function copyWA(){
+  if(!lastBooking) return;
+  var txt=waMessage(lastBooking);
+  function done(){ toast("تم نسخ الرسالة ✓"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt); done(); });
+  } else { fallbackCopy(txt); done(); }
+}
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+function newBooking(){
+  selectedCarId=null; lastBooking=null;
+  ["exDriver","exDelivery","exAirport","exWedding"].forEach(function(id){ document.getElementById(id).checked=false; });
+  document.getElementById("weddingRow").style.display="none";
+  renderW1(); recalc(); gotoStep(1);
+}
+
+/* ================= لوحة الموظفين ================= */
+function switchView(v){
+  document.getElementById("viewCustomer").style.display = v==="customer"?"block":"none";
+  document.getElementById("viewStaff").style.display = v==="staff"?"block":"none";
+  document.getElementById("tabCustomer").classList.toggle("active", v==="customer");
+  document.getElementById("tabStaff").classList.toggle("active", v==="staff");
+  if(v==="staff") renderStaff();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+var ST={new:{t:"جديد", cls:"st-new", next:"contacted", nextT:"تحديد: تم التواصل"},
+        contacted:{t:"تم التواصل", cls:"st-contacted", next:"confirmed", nextT:"تأكيد الحجز وحجز الأيام"},
+        confirmed:{t:"مؤكد", cls:"st-confirmed", next:null, nextT:""}};
+function renderStaff(){
+  var bks=loadBookings();
+  var nNew=bks.filter(function(b){return b.status==="new";}).length;
+  var nCon=bks.filter(function(b){return b.status==="contacted";}).length;
+  var nConf=bks.filter(function(b){return b.status==="confirmed";}).length;
+  var revenue=bks.filter(function(b){return b.status==="confirmed";}).reduce(function(s,b){return s+b.total;},0);
+  document.getElementById("kpis").innerHTML=
+    '<div class="kpi"><b>'+egNum(bks.length)+'</b><span>إجمالي الطلبات</span></div>'
+    +'<div class="kpi"><b>'+egNum(nNew)+'</b><span>طلبات جديدة</span></div>'
+    +'<div class="kpi"><b>'+egNum(nCon)+'</b><span>تم التواصل</span></div>'
+    +'<div class="kpi"><b>'+egNum(nConf)+'</b><span>حجوزات مؤكدة</span></div>'
+    +'<div class="kpi"><b>'+egNum(revenue)+' ج</b><span>قيمة الحجوزات المؤكدة</span></div>';
+  var list=document.getElementById("bookingsList");
+  if(!bks.length){ list.innerHTML='<p class="sub" style="margin:0">لا توجد طلبات بعد — أكمل حجزًا من واجهة العميل وسيظهر هنا.</p>'; }
+  else{
+    list.innerHTML=bks.map(function(b){
+      var st=ST[b.status];
+      return '<div class="bk"><div class="top"><span class="ref">'+b.ref+'</span><span class="stbadge '+st.cls+'">'+st.t+'</span></div>'
+        +'<div class="det">🚗 '+b.carName+' · من '+fmtDate(b.pickup)+' إلى '+fmtDate(b.ret)+' ('+egNum(b.days)+' يوم) · الإجمالي '+egNum(b.total)+' ج</div>'
+        +'<div class="det">👤 '+b.name.replace(/</g,"&lt;")+' · <span dir="ltr">'+b.phone+'</span> · 📍 '+b.loc+(b.extras.length?' · إضافات: '+b.extras.join("، "):"")+'</div>'
+        +(st.next?'<div class="wnav" style="margin-top:10px"><button class="btn small" onclick="advance(\''+b.ref+'\')">'+st.nextT+'</button></div>':'<div class="det" style="margin-top:6px">✔ أيام هذا الحجز محجوزة الآن على تقويم السيارة.</div>')
+        +'</div>';
+    }).join("");
+  }
+  var contactedCount=bks.filter(function(b){return b.status!=="new";}).length;
+  document.getElementById("followCount").textContent=egNum(contactedCount)+" من "+egNum(bks.length);
+  var pending=bks.filter(function(b){return b.status==="new";});
+  document.getElementById("followList").innerHTML = pending.length
+    ? pending.map(function(b){ return '<div class="bk"><div class="top"><span class="ref">'+b.ref+'</span><button class="btn small" onclick="advance(\''+b.ref+'\')">تم التواصل معه</button></div><div class="det">👤 '+b.name.replace(/</g,"&lt;")+' · <span dir="ltr">'+b.phone+'</span> · '+b.carName+' · الاستلام '+fmtDate(b.pickup)+'</div></div>'; }).join("")
+    : '<p class="sub" style="margin:0">لا توجد طلبات بانتظار التواصل 🎉</p>';
+  document.getElementById("boardList").innerHTML = CARS.map(function(c){
+    var set=confirmedDates(c.id), days=Object.keys(set).sort();
+    return '<div class="board-row"><b>'+c.name+'</b>'
+      + (days.length ? days.map(function(d){ return '<span class="chip-date">'+fmtDate(d)+'</span>'; }).join("") : '<span style="color:var(--muted)">لا أيام محجوزة مؤكدة</span>')
+      +'</div>';
+  }).join("");
+  renderFleet();
+}
+function advance(ref){
+  var bks=loadBookings();
+  bks.forEach(function(b){ if(b.ref===ref && ST[b.status].next) b.status=ST[b.status].next; });
+  saveBookings(bks); renderStaff();
+  toast("تم تحديث حالة الحجز "+ref);
+}
+function resetDemo(){
+  localStorage.removeItem(LS_B); localStorage.removeItem(LS_C);
+  renderStaff(); toast("تم تصفير بيانات النموذج");
+}
+
+/* ================= أدوات عامة ================= */
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove("show"); },2600);
+}
+
+/* ================= تهيئة ================= */
+(function init(){
+  var today=new Date();
+  document.getElementById("pickup").min=iso(today);
+  document.getElementById("pickup").value=iso(addDays(today,1));
+  document.getElementById("ret").min=iso(addDays(today,1));
+  document.getElementById("ret").value=iso(addDays(today,4));
+  renderChips(); renderFleet(); renderW1(); recalc(); renderStaff();
+})();
+</script>
+</body>
+</html>

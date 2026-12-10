@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>معمل المثال للتحاليل الطبية — نموذج حجز تجريبي من Lenu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f0f6f8;
+        --surface: #ffffff;
+        --surface-2: #e6f0f4;
+        --ink: #0e222b;
+        --muted: #56707c;
+        --line: #d3e2e8;
+        --brand: #0b6e8f;
+        --brand-deep: #084a61;
+        --brand-soft: #d8edf4;
+        --brand-ink: #ffffff;
+        --gold: #c07f1f;
+        --danger: #b3372a;
+        --ok: #1c7c4d;
+        --wa-head: #075e54;
+        --wa-bg: #e9e2d5;
+        --wa-bubble-in: #ffffff;
+        --wa-bubble-out: #d9fdd3;
+        --wa-tick: #53bdeb;
+        --shadow: 0 10px 30px rgba(8, 60, 80, .08);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a1418;
+          --surface: #122026;
+          --surface-2: #1a2f37;
+          --ink: #e6f1f5;
+          --muted: #9db8c2;
+          --line: #27444f;
+          --brand: #38b6d9;
+          --brand-deep: #0e3d4f;
+          --brand-soft: #173b47;
+          --brand-ink: #04222e;
+          --gold: #e0a83f;
+          --danger: #e07a6a;
+          --ok: #5cc98d;
+          --wa-head: #1f2c34;
+          --wa-bg: #0b141a;
+          --wa-bubble-in: #1f2c34;
+          --wa-bubble-out: #005c4b;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), 0px);
+      }
+      .wrap { max-width: 920px; margin: 0 auto; padding-inline: 16px; }
+
+      /* شريط التنبيه التجريبي */
+      .demo-bar {
+        background: var(--brand-deep);
+        color: #eaf6fa;
+        font-size: .85rem;
+        text-align: center;
+        padding: 9px 14px;
+        line-height: 1.6;
+      }
+      .demo-bar strong { color: #ffd98a; font-weight: 700; }
+
+      /* الترويسة */
+      .app-head { padding: 20px 0 6px; }
+      .brand-row { display: flex; align-items: center; gap: 14px; }
+      .logo-mark {
+        width: 56px; height: 56px; flex: 0 0 auto;
+        background: var(--brand); border-radius: 16px;
+        display: grid; place-items: center;
+        box-shadow: var(--shadow);
+      }
+      .logo-mark svg { width: 34px; height: 34px; }
+      .brand-row h1 { font-size: 1.45rem; margin: 0; line-height: 1.35; font-weight: 700; }
+      .brand-row p { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
+      .head-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+      .meta-chip {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 999px; padding: 5px 12px; font-size: .83rem; color: var(--muted);
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .meta-chip svg { width: 15px; height: 15px; stroke: var(--brand); }
+
+      /* تبويبات التنقل */
+      .tabs {
+        position: sticky; top: 0; z-index: 20;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(8px);
+        padding: 12px 0 10px;
+      }
+      .tabs-inner {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 999px; padding: 5px;
+      }
+      .tab-btn {
+        border: 0; background: transparent; color: var(--muted);
+        font: inherit; font-weight: 600; font-size: .88rem;
+        border-radius: 999px; padding: 10px 4px; cursor: pointer; min-height: 44px;
+      }
+      .tab-btn[aria-selected="true"] { background: var(--brand); color: var(--brand-ink); }
+      .tab-btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 2px; }
+
+      main { padding-bottom: 34px; }
+      .view { display: none; }
+      .view.active { display: block; }
+
+      /* البطل */
+      .hero { margin-top: 6px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+      .hero-art {
+        background: linear-gradient(135deg, var(--brand-deep), var(--brand) 60%, #2aa5a0);
+        color: #fff; padding: 26px 20px; display: flex; align-items: center; gap: 16px;
+      }
+      .hero-art svg { width: 64px; height: 64px; flex: 0 0 auto; opacity: .95; }
+      .hero-art h2 { margin: 0 0 4px; font-size: 1.25rem; line-height: 1.5; }
+      .hero-art p { margin: 0; opacity: .92; font-size: .92rem; }
+      .hero-body { padding: 18px 20px 20px; }
+      .hero-body h2 { margin: 0 0 6px; font-size: 1.3rem; line-height: 1.5; }
+      .hero-body p { margin: 0 0 14px; color: var(--muted); }
+
+      .btn {
+        font: inherit; font-weight: 700; cursor: pointer;
+        border-radius: 12px; border: 1px solid transparent;
+        padding: 11px 22px; min-height: 48px; font-size: 1rem;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        text-decoration: none;
+      }
+      .btn-primary { background: var(--brand); color: var(--brand-ink); }
+      .btn-primary:hover { background: var(--brand-deep); color: #fff; }
+      .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+      .btn[disabled] { opacity: .45; cursor: not-allowed; }
+      .btn-block { width: 100%; }
+
+      section.block { margin-top: 28px; }
+      .block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+      .block-head h2 { margin: 0; font-size: 1.2rem; }
+      .block-head .note { color: var(--muted); font-size: .83rem; }
+
+      /* الفروع */
+      .branch-grid { display: grid; gap: 12px; }
+      @media (min-width: 700px) { .branch-grid { grid-template-columns: repeat(2, 1fr); } }
+      .branch-card {
+        background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius);
+        padding: 16px 18px; box-shadow: var(--shadow); cursor: pointer; text-align: right;
+        font: inherit; color: var(--ink); width: 100%;
+      }
+      .branch-card:hover { border-color: var(--brand); }
+      .branch-card.selected { border-color: var(--brand); background: var(--brand-soft); }
+      .branch-card h3 { margin: 0 0 2px; font-size: 1.05rem; }
+      .branch-card p { margin: 2px 0; color: var(--muted); font-size: .87rem; }
+      .branch-card .open { color: var(--ok); font-weight: 700; font-size: .85rem; }
+
+      /* قائمة التحاليل */
+      .price-list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+      .price-row { display: flex; gap: 14px; padding: 16px 18px; align-items: flex-start; }
+      .price-row + .price-row { border-top: 1px dashed var(--line); }
+      .price-ico {
+        width: 46px; height: 46px; flex: 0 0 auto; border-radius: 13px;
+        background: var(--brand-soft); display: grid; place-items: center;
+      }
+      .price-ico svg { width: 25px; height: 25px; stroke: var(--brand); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+      .price-main { flex: 1 1 auto; min-width: 0; }
+      .price-main h3 { margin: 0; font-size: 1.02rem; }
+      .price-main p { margin: 2px 0 0; color: var(--muted); font-size: .87rem; }
+      .price-val { text-align: left; flex: 0 0 auto; }
+      .price-val .amount { font-weight: 700; font-size: 1.08rem; color: var(--brand-deep); white-space: nowrap; }
+      @media (prefers-color-scheme: dark) { .price-val .amount { color: var(--brand); } }
+      .price-val .per { display: block; color: var(--muted); font-size: .78rem; }
+
+      .check-row {
+        display: flex; align-items: center; gap: 10px; cursor: pointer;
+        background: var(--surface); border: 2px solid var(--line); border-radius: 12px;
+        padding: 10px 14px; font: inherit; color: var(--ink); min-height: 50px; width: 100%; text-align: right;
+      }
+      .check-row.selected { border-color: var(--brand); background: var(--brand-soft); }
+      .check-row .box {
+        width: 20px; height: 20px; flex: 0 0 auto; border-radius: 6px; border: 2px solid var(--muted);
+        display: grid; place-items: center; font-size: .85rem; color: transparent; font-weight: 700;
+      }
+      .check-row.selected .box { border-color: var(--brand); background: var(--brand); color: #fff; }
+      .check-row .t { flex: 1; }
+      .check-row .p { font-weight: 700; color: var(--brand-deep); white-space: nowrap; }
+      @media (prefers-color-scheme: dark) { .check-row .p { color: var(--brand); } }
+
+      /* معالج الحجز */
+      .wizard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-top: 6px; }
+      .steps { display: flex; gap: 4px; margin-bottom: 20px; }
+      .step-dot { flex: 1; text-align: center; }
+      .step-dot .bar { height: 5px; border-radius: 99px; background: var(--surface-2); margin-bottom: 6px; }
+      .step-dot.done .bar, .step-dot.now .bar { background: var(--brand); }
+      .step-dot span { font-size: .74rem; color: var(--muted); }
+      .step-dot.now span { color: var(--ink); font-weight: 700; }
+      .step-panel { display: none; }
+      .step-panel.active { display: block; }
+      .step-panel h2 { margin: 0 0 4px; font-size: 1.15rem; }
+      .step-panel .sub { color: var(--muted); margin: 0 0 16px; font-size: .9rem; }
+
+      .opt-list { display: grid; gap: 10px; }
+      @media (min-width: 640px) { .opt-list.two { grid-template-columns: 1fr 1fr; } }
+      .opt {
+        display: flex; align-items: center; gap: 12px; width: 100%; text-align: right;
+        background: var(--surface); border: 2px solid var(--line); border-radius: 14px;
+        padding: 13px 15px; font: inherit; cursor: pointer; color: var(--ink); min-height: 56px;
+      }
+      .opt:hover { border-color: var(--brand); }
+      .opt.selected { border-color: var(--brand); background: var(--brand-soft); }
+      .opt .radio { width: 20px; height: 20px; flex: 0 0 auto; border-radius: 50%; border: 2px solid var(--muted); position: relative; }
+      .opt.selected .radio { border-color: var(--brand); }
+      .opt.selected .radio::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--brand); }
+      .opt .opt-main { flex: 1; min-width: 0; }
+      .opt .opt-main b { display: block; font-size: .98rem; }
+      .opt .opt-main small { color: var(--muted); font-size: .82rem; }
+
+      .day-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+      .day-btn {
+        font: inherit; cursor: pointer; border: 2px solid var(--line); background: var(--surface);
+        border-radius: 13px; padding: 8px 10px; min-width: 76px; min-height: 58px; text-align: center; color: var(--ink);
+      }
+      .day-btn b { display: block; font-size: .9rem; }
+      .day-btn small { color: var(--muted); font-size: .76rem; }
+      .day-btn.selected { border-color: var(--brand); background: var(--brand-soft); }
+      .day-btn[disabled] { opacity: .45; cursor: not-allowed; }
+      .day-btn .closed-tag { color: var(--danger); font-weight: 700; font-size: .72rem; display: block; }
+
+      .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+      .slot-btn {
+        font: inherit; cursor: pointer; border: 2px solid var(--line); background: var(--surface);
+        border-radius: 11px; padding: 10px 4px; min-height: 48px; color: var(--ink); font-weight: 600; font-size: .95rem;
+      }
+      .slot-btn.selected { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); }
+      .slot-btn[disabled] { opacity: .4; cursor: not-allowed; text-decoration: line-through; font-weight: 400; }
+
+      .field { margin-bottom: 14px; }
+      .field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: .95rem; }
+      .field input, .field select, .field textarea {
+        width: 100%; font: inherit; padding: 12px 14px; min-height: 50px;
+        border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink);
+      }
+      .field textarea { min-height: 84px; resize: vertical; }
+      .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--brand); outline: none; }
+      .field .hint { color: var(--muted); font-size: .8rem; margin-top: 4px; }
+      .field .err { color: var(--danger); font-size: .85rem; margin-top: 5px; display: none; font-weight: 600; }
+      .field.invalid input, .field.invalid textarea { border-color: var(--danger); }
+      .field.invalid .err { display: block; }
+
+      .wizard-nav { display: flex; gap: 10px; margin-top: 22px; }
+      .wizard-nav .btn-primary { flex: 1; }
+
+      .summary-box { background: var(--surface-2); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
+      .summary-box dl { margin: 0; display: grid; gap: 6px; }
+      .summary-box .row { display: flex; justify-content: space-between; gap: 10px; font-size: .93rem; }
+      .summary-box dt { color: var(--muted); }
+      .summary-box dd { margin: 0; font-weight: 600; text-align: left; }
+
+      .notice {
+        background: var(--brand-soft); border: 1px solid var(--line); border-radius: 12px;
+        padding: 12px 16px; font-size: .88rem; color: var(--ink); margin: 14px 0;
+      }
+      .notice b { color: var(--brand-deep); }
+      @media (prefers-color-scheme: dark) { .notice b { color: var(--brand); } }
+
+      /* محادثة واتساب / رسالة نصية */
+      .wa-phone { border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); max-width: 430px; margin: 0 auto; }
+      .wa-head { background: var(--wa-head); color: #fff; display: flex; align-items: center; gap: 10px; padding: 11px 14px; }
+      .wa-ava { width: 40px; height: 40px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: 0 0 auto; }
+      .wa-ava svg { width: 24px; height: 24px; }
+      .wa-head b { display: block; font-size: .95rem; line-height: 1.3; }
+      .wa-head small { opacity: .85; font-size: .76rem; }
+      .wa-body {
+        background: var(--wa-bg); padding: 16px 12px 18px; display: grid; gap: 8px;
+        background-image: radial-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1.4px);
+        background-size: 18px 18px;
+      }
+      .wa-day { justify-self: center; background: var(--surface); color: var(--muted); font-size: .72rem; padding: 3px 12px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+      .wa-bubble {
+        max-width: 86%; padding: 9px 11px 6px; border-radius: 10px; font-size: .9rem; line-height: 1.65;
+        box-shadow: 0 1px 1px rgba(0,0,0,.13); position: relative; white-space: pre-line;
+      }
+      .wa-bubble.in { background: var(--wa-bubble-in); justify-self: start; border-top-right-radius: 2px; }
+      .wa-bubble.out { background: var(--wa-bubble-out); justify-self: end; border-top-left-radius: 2px; }
+      .wa-bubble .wa-time { display: block; text-align: left; font-size: .68rem; color: var(--muted); margin-top: 2px; }
+      .wa-bubble .wa-time .ticks { color: var(--wa-tick); font-weight: 700; letter-spacing: -2px; }
+      .wa-bubble b.hl { color: var(--brand-deep); }
+      @media (prefers-color-scheme: dark) { .wa-bubble b.hl { color: #8fe3cd; } }
+
+      .success-box { text-align: center; padding: 10px 0 4px; }
+      .success-check {
+        width: 76px; height: 76px; margin: 0 auto 14px; border-radius: 50%;
+        background: var(--brand-soft); display: grid; place-items: center;
+      }
+      .success-check svg { width: 40px; height: 40px; stroke: var(--brand); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+      .ref-code {
+        display: inline-block; background: var(--surface-2); border: 1px dashed var(--brand);
+        border-radius: 10px; padding: 6px 18px; font-weight: 700; font-size: 1.1rem; letter-spacing: 1px; margin: 8px 0 4px;
+        direction: ltr;
+      }
+
+      .status-pill { display: inline-block; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 3px 12px; }
+      .status-ready { background: #dcf2e3; color: #145c33; }
+      .status-processing { background: #fdf0d9; color: #8a5a10; }
+      .status-waiting { background: #e6eef2; color: #3d5a68; }
+      @media (prefers-color-scheme: dark) {
+        .status-ready { background: #143d26; color: #7edda4; }
+        .status-processing { background: #3d2f10; color: #eec27a; }
+        .status-waiting { background: #1f323c; color: #a8c8d6; }
+      }
+
+      .result-table { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: 12px; }
+      .result-table th, .result-table td { border-bottom: 1px dashed var(--line); padding: 8px 4px; text-align: right; }
+      .result-table th { color: var(--muted); font-weight: 600; font-size: .82rem; }
+      .result-table td:last-child { text-align: left; font-weight: 700; }
+      .result-table td .normal { color: var(--ok); font-weight: 600; }
+
+      .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px; margin-bottom: 16px; }
+      .seg-btn { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600; font-size: .92rem; border-radius: 999px; padding: 10px 6px; cursor: pointer; min-height: 44px; }
+      .seg-btn[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+
+      footer { border-top: 1px solid var(--line); margin-top: 36px; padding: 20px 0 30px; color: var(--muted); font-size: .84rem; }
+      footer p { margin: 4px 0; }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        * { transition: none !important; animation: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="demo-bar">
+      <strong>نموذج توضيحي مستقل من لينو — ليس الموقع الرسمي لأي نشاط تجاري. جميع البيانات المعروضة تجريبية.</strong>
+    </div>
+
+    <div class="wrap">
+      <header class="app-head">
+        <div class="brand-row">
+          <div class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v5.5L4.8 17a2.4 2.4 0 0 0 2.1 3.6h10.2a2.4 2.4 0 0 0 2.1-3.6L14 8.5V3"/><path d="M7.5 14h9"/><circle cx="12" cy="17" r="1" fill="#fff" stroke="none"/></svg>
+          </div>
+          <div>
+            <h1>معمل المثال للتحاليل الطبية</h1>
+            <p>اسم ومعمل افتراضي لأغراض العرض التجريبي فقط — لا يمثل أي معمل حقيقي</p>
+          </div>
+        </div>
+        <div class="head-meta">
+          <span class="meta-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            السبت – الخميس: ٨ صباحاً – ١٠ مساءً
+          </span>
+          <span class="meta-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            ٥ فروع افتراضية — سوهاج وأخميم وجرجا والمنشاة وطهطا
+          </span>
+          <span class="meta-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+            <span dir="ltr">0100 000 0000</span> (رقم افتراضي)
+          </span>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="أقسام الصفحة">
+        <div class="tabs-inner" role="tablist">
+          <button class="tab-btn" role="tab" id="tab-services" aria-selected="true" aria-controls="view-services" data-view="services">التحاليل والفروع</button>
+          <button class="tab-btn" role="tab" id="tab-booking" aria-selected="false" aria-controls="view-booking" data-view="booking">احجز تحليلك</button>
+          <button class="tab-btn" role="tab" id="tab-home" aria-selected="false" aria-controls="view-home" data-view="home">سحب من البيت</button>
+          <button class="tab-btn" role="tab" id="tab-results" aria-selected="false" aria-controls="view-results" data-view="results">النتائج</button>
+        </div>
+      </nav>
+
+      <main>
+        <!-- ============ التحاليل والفروع ============ -->
+        <section class="view active" id="view-services" role="tabpanel" aria-labelledby="tab-services">
+          <div class="hero">
+            <div class="hero-art">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v5.5L4.8 17a2.4 2.4 0 0 0 2.1 3.6h10.2a2.4 2.4 0 0 0 2.1-3.6L14 8.5V3"/><path d="M7.5 14h9"/></svg>
+              <div>
+                <h2>حجز تحليل، وسحب عينة من البيت، ونتيجتك على واتساب</h2>
+                <p>نظام واحد ينسّق الحجز بين كل الفروع — بدل ما كل فرع يشتغل لوحده على التليفون.</p>
+              </div>
+            </div>
+            <div class="hero-body">
+              <h2>كيف يعمل النموذج؟</h2>
+              <p>اختر الفرع والتحليل، واحجز موعدك أو اطلب سحب العينة من البيت، ثم استعلم عن النتيجة برقم الحجز. كل خطوة هنا تجريبية وتعمل داخل المتصفح فقط — لا يتم إرسال أي بيانات.</p>
+              <button class="btn btn-primary" data-goto="booking">ابدأ الحجز ←</button>
+              <button class="btn btn-ghost" data-goto="results">استعلم عن نتيجة</button>
+            </div>
+          </div>
+
+          <section class="block">
+            <div class="block-head"><h2>فروع المعمل (افتراضية)</h2><span class="note">اختر فرعاً لعرض مواعيده</span></div>
+            <div class="branch-grid" id="branchGrid" role="listbox" aria-label="فروع المعمل"></div>
+            <div class="notice" id="branchNote" hidden></div>
+          </section>
+
+          <section class="block">
+            <div class="block-head"><h2>باقات وتحاليل شائعة</h2><span class="note">أسعار تجريبية لأغراض العرض فقط</span></div>
+            <div class="price-list" id="testList"></div>
+          </section>
+
+          <section class="block">
+            <div class="block-head"><h2>سحب العينات من البيت</h2></div>
+            <div class="wizard" style="margin-top:0">
+              <p style="margin-top:0">فريق سحب متنقل يغطي كل الفروع الخمسة، من <strong>٨ صباحاً حتى ٤ عصراً</strong>، برسوم تجريبية <strong>٥٠ جنيه</strong> داخل المدينة. اختر اليوم والفترة المناسبة، وسيصلك تأكيد برقم حجز قبل الزيارة.</p>
+              <button class="btn btn-primary btn-block" data-goto="home">اطلب زيارة منزلية</button>
+            </div>
+          </section>
+        </section>
+
+        <!-- ============ حجز تحليل ============ -->
+        <section class="view" id="view-booking" role="tabpanel" aria-labelledby="tab-booking">
+          <div class="wizard">
+            <div class="steps" aria-hidden="true">
+              <div class="step-dot now" data-step="1"><div class="bar"></div><span>الفرع والتحليل</span></div>
+              <div class="step-dot" data-step="2"><div class="bar"></div><span>اليوم والموعد</span></div>
+              <div class="step-dot" data-step="3"><div class="bar"></div><span>بياناتك</span></div>
+              <div class="step-dot" data-step="4"><div class="bar"></div><span>التأكيد</span></div>
+            </div>
+
+            <!-- الخطوة 1 -->
+            <div class="step-panel active" data-panel="1">
+              <h2>اختر الفرع والتحاليل</h2>
+              <p class="sub">الحجز ينسَّق بين الفروع: مواعيد كل فرع تظهر حسب الفرع المختار.</p>
+              <div class="field">
+                <label for="branchSelect">الفرع</label>
+                <select id="branchSelect"></select>
+                <div class="hint" id="branchHours"></div>
+              </div>
+              <div class="field">
+                <label>التحاليل المطلوبة</label>
+                <div class="opt-list" id="testPicker"></div>
+                <div class="hint">اختر تحليلاً واحداً على الأقل. الإجمالي يظهر في خطوة التأكيد.</div>
+              </div>
+              <div class="wizard-nav">
+                <button class="btn btn-primary" id="toStep2">التالي: اليوم والموعد</button>
+              </div>
+            </div>
+
+            <!-- الخطوة 2 -->
+            <div class="step-panel" data-panel="2">
+              <h2>اختر اليوم والموعد</h2>
+              <p class="sub" id="slotSub">المواعيد المتاحة للفرع المختار — الأيام المغلقة تظهر معطّلة.</p>
+              <div class="day-row" id="dayRow"></div>
+              <div class="slot-grid" id="slotGrid"></div>
+              <div class="wizard-nav">
+                <button class="btn btn-ghost" data-back="1">رجوع</button>
+                <button class="btn btn-primary" id="toStep3">التالي: بياناتك</button>
+              </div>
+            </div>
+
+            <!-- الخطوة 3 -->
+            <div class="step-panel" data-panel="3">
+              <h2>بياناتك</h2>
+              <p class="sub">نموذج تجريبي فقط — لا يتم إرسال أو حفظ أي بيانات خارج هذا المتصفح.</p>
+              <div class="field" id="fName">
+                <label for="patientName">الاسم</label>
+                <input id="patientName" type="text" autocomplete="off" placeholder="مثال: أحمد محمد" />
+                <div class="err">من فضلك اكتب الاسم.</div>
+              </div>
+              <div class="field" id="fPhone">
+                <label for="patientPhone">رقم الهاتف (لإشعار النتيجة)</label>
+                <input id="patientPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" />
+                <div class="hint">رقم تجريبي يكفي — لن يصلك أي اتصال أو رسالة حقيقية.</div>
+                <div class="err">من فضلك اكتب رقم هاتف صحيح (١١ رقماً يبدأ بـ 01).</div>
+              </div>
+              <div class="field">
+                <label>طريقة استلام إشعار النتيجة</label>
+                <div class="opt-list two">
+                  <button type="button" class="opt selected" data-notify="whatsapp"><span class="radio"></span><span class="opt-main"><b>واتساب</b><small>رسالة عند جاهزية النتيجة</small></span></button>
+                  <button type="button" class="opt" data-notify="sms"><span class="radio"></span><span class="opt-main"><b>رسالة نصية SMS</b><small>رسالة قصيرة عند جاهزية النتيجة</small></span></button>
+                </div>
+              </div>
+              <div class="wizard-nav">
+                <button class="btn btn-ghost" data-back="2">رجوع</button>
+                <button class="btn btn-primary" id="toStep4">مراجعة وتأكيد</button>
+              </div>
+            </div>
+
+            <!-- الخطوة 4: التأكيد -->
+            <div class="step-panel" data-panel="4">
+              <div class="success-box">
+                <div class="success-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+                <h2 style="margin:0 0 4px">تم الحجز بنجاح (تجريبي)</h2>
+                <p class="sub" style="margin:0">احتفظ برقم الحجز للاستعلام عن النتيجة من تبويب «النتائج».</p>
+                <div class="ref-code" id="bookingRef">LAB-000000</div>
+              </div>
+              <div class="summary-box"><dl id="bookingSummary"></dl></div>
+              <div class="notice" id="bookingNotifyNote"></div>
+              <div class="wizard-nav">
+                <button class="btn btn-ghost" id="newBooking">حجز جديد</button>
+                <button class="btn btn-primary" data-goto="results">استعلم عن النتيجة</button>
+              </div>
+            </div>
+          </div>
+          <p class="notice" style="margin-top:16px"><b>ملاحظة:</b> هذا النموذج تجريبي بالكامل — لا يتم إرسال أي بيانات إلى أي خادم، ولا يصلك أي اتصال أو رسالة حقيقية.</p>
+        </section>
+
+        <!-- ============ سحب من البيت ============ -->
+        <section class="view" id="view-home" role="tabpanel" aria-labelledby="tab-home">
+          <div class="wizard">
+            <h2 style="margin:0 0 4px">اطلب سحب عينة من البيت</h2>
+            <p class="sub">زيارة منزلية من أقرب فرع إليك — نموذج تجريبي، لا يتم إرسال أي بيانات.</p>
+            <div class="seg" role="group" aria-label="نوع الزيارة">
+              <button type="button" class="seg-btn" aria-pressed="true" data-visit="home">زيارة منزلية</button>
+              <button type="button" class="seg-btn" aria-pressed="false" data-visit="work">زيارة لمكان العمل</button>
+            </div>
+            <div class="field">
+              <label for="homeBranch">أقرب فرع (يحدد فريق السحب)</label>
+              <select id="homeBranch"></select>
+            </div>
+            <div class="field">
+              <label for="homeTests">التحاليل المطلوبة</label>
+              <select id="homeTests">
+                <option>باقة الفحص الشامل</option>
+                <option>صورة دم كاملة + سكر صائم</option>
+                <option>وظائف كبد وكلى</option>
+                <option>تحاليل الغدة الدرقية</option>
+                <option>تحليل واحد — يُحدد عند الزيارة</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>اختر اليوم</label>
+              <div class="day-row" id="homeDayRow"></div>
+            </div>
+            <div class="field">
+              <label>اختر الفترة الزمنية</label>
+              <div class="slot-grid" id="homeSlotGrid"></div>
+            </div>
+            <div class="field" id="fAddress">
+              <label for="homeAddress">العنوان (تجريبي)</label>
+              <textarea id="homeAddress" placeholder="مثال: شارع تجريبي، حي تجريبي، سوهاج"></textarea>
+              <div class="err">من فضلك اكتب عنواناً تقريبياً للزيارة.</div>
+            </div>
+            <div class="field" id="fHomeName">
+              <label for="homeName">الاسم</label>
+              <input id="homeName" type="text" autocomplete="off" placeholder="مثال: أحمد محمد" />
+              <div class="err">من فضلك اكتب الاسم.</div>
+            </div>
+            <div class="field" id="fHomePhone">
+              <label for="homePhone">رقم الهاتف</label>
+              <input id="homePhone" type="tel" inputmode="tel" autocomplete="off" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" />
+              <div class="err">من فضلك اكتب رقم هاتف صحيح (١١ رقماً يبدأ بـ 01).</div>
+            </div>
+            <div class="summary-box">
+              <dl>
+                <div class="row"><dt>رسوم الزيارة المنزلية</dt><dd>٥٠ جنيه (تجريبي)</dd></div>
+                <div class="row"><dt>تأكيد الزيارة</dt><dd>يُعرض رقم حجز تجريبي فور التأكيد</dd></div>
+                <div class="row"><dt>إشعار النتيجة</dt><dd>واتساب / SMS عند جاهزية النتيجة</dd></div>
+              </dl>
+            </div>
+            <button class="btn btn-primary btn-block" id="confirmHome">تأكيد طلب الزيارة</button>
+            <div id="homeSuccess" hidden>
+              <div class="success-box" style="margin-top:18px">
+                <div class="success-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+                <h2 style="margin:0 0 4px">تم تأكيد الزيارة المنزلية (تجريبي)</h2>
+                <p class="sub" style="margin:0">سيصلك إشعار تجريبي قبل الزيارة بساعة — داخل هذا النموذج فقط.</p>
+                <div class="ref-code" id="homeRef">LAB-HOME-0000</div>
+              </div>
+              <div class="summary-box"><dl id="homeSummary"></dl></div>
+              <button class="btn btn-ghost btn-block" data-goto="results">استعلم عن النتيجة برقم الحجز</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ النتائج ============ -->
+        <section class="view" id="view-results" role="tabpanel" aria-labelledby="tab-results">
+          <div class="wizard">
+            <h2 style="margin:0 0 4px">الاستعلام عن النتائج</h2>
+            <p class="sub">أدخل رقم الحجز لعرض حالة النتيجة — كل الأرقام والنتائج هنا تجريبية.</p>
+            <div class="field">
+              <label for="lookupRef">رقم الحجز</label>
+              <input id="lookupRef" type="text" autocomplete="off" placeholder="مثال: LAB-202612-001" dir="ltr" style="text-align:right" />
+              <div class="hint">جرّب أحد الأرقام التجريبية: <span dir="ltr">LAB-202612-001</span> (جاهزة) أو <span dir="ltr">LAB-202612-002</span> (قيد التحليل) — أو استخدم رقم حجزك من هذا النموذج.</div>
+              <div class="err" id="lookupErr">رقم الحجز غير موجود في البيانات التجريبية. تأكد من الرقم أو جرّب أحد الأرقام المقترحة أعلاه.</div>
+            </div>
+            <button class="btn btn-primary btn-block" id="lookupBtn">استعلم عن النتيجة</button>
+            <div id="lookupResult" hidden style="margin-top:18px">
+              <div class="summary-box">
+                <dl>
+                  <div class="row"><dt>رقم الحجز</dt><dd dir="ltr" id="resRef"></dd></div>
+                  <div class="row"><dt>الاسم</dt><dd id="resName"></dd></div>
+                  <div class="row"><dt>الفرع</dt><dd id="resBranch"></dd></div>
+                  <div class="row"><dt>التحاليل</dt><dd id="resTests"></dd></div>
+                  <div class="row"><dt>الحالة</dt><dd id="resStatus"></dd></div>
+                </dl>
+              </div>
+              <div id="resValues"></div>
+              <div class="notice" id="resNote"></div>
+            </div>
+          </div>
+
+          <section class="block">
+            <div class="block-head"><h2>معاينة إشعار النتيجة</h2><span class="note">محاكاة — لا تُرسل أي رسالة حقيقية</span></div>
+            <div class="seg" role="group" aria-label="قناة الإشعار">
+              <button type="button" class="seg-btn" aria-pressed="true" data-channel="whatsapp">واتساب</button>
+              <button type="button" class="seg-btn" aria-pressed="false" data-channel="sms">رسالة نصية SMS</button>
+            </div>
+            <div class="wa-phone" id="notifyPreview">
+              <div class="wa-head">
+                <div class="wa-ava" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#0b6e8f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v5.5L4.8 17a2.4 2.4 0 0 0 2.1 3.6h10.2a2.4 2.4 0 0 0 2.1-3.6L14 8.5V3"/><path d="M7.5 14h9"/></svg>
+                </div>
+                <div><b id="notifyTitle">معمل المثال للتحاليل الطبية</b><small id="notifySub">إشعار تجريبي — ليس رسالة حقيقية</small></div>
+              </div>
+              <div class="wa-body">
+                <div class="wa-day">اليوم</div>
+                <div class="wa-bubble in" id="notifyBubble">أهلاً بك في معمل المثال 👋
+نتيجتك جاهزة للاستلام.
+رقم الحجز: <b class="hl" dir="ltr">LAB-202612-001</b>
+يمكنك استلامها من فرع سوهاج الرئيسي أو الاطلاع عليها برقم الحجز من صفحة النتائج.
+<span class="wa-time">١٠:٣٠ ص <span class="ticks">✓✓</span></span></div>
+                <div class="wa-bubble out">شكراً، سأستلمها من الفرع.<span class="wa-time">١٠:٣٢ ص <span class="ticks">✓✓</span></span></div>
+              </div>
+            </div>
+            <p class="notice" style="margin-top:14px"><b>كيف يعمل الإشعار؟</b> عند جاهزية أي نتيجة، يرسل النظام رسالة تلقائية للمريض على القناة التي اختارها (واتساب أو SMS) برقم الحجز واسم الفرع — دون أن يضطر المريض للاتصال للسؤال. هذه المعاينة توضح شكل الرسالة فقط.</p>
+          </section>
+        </section>
+      </main>
+
+      <footer>
+        <p>نموذج توضيحي مستقل من لينو — ليس الموقع الرسمي لأي نشاط تجاري. جميع البيانات المعروضة تجريبية.</p>
+        <p>معمل المثال اسم افتراضي لأغراض العرض فقط. الفروع والعناوين والأسعار وأرقام الحجز والنتائج كلها بيانات تجريبية، ولا يتم إرسال أو حفظ أي بيانات خارج هذا المتصفح.</p>
+        <p>أُعدّ هذا النموذج بواسطة Lenu لتوضيح فكرة نظام حجز وتنسيق فروع وإشعار بالنتائج للمعامل.</p>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+      const $ = (s, r) => (r || document).querySelector(s);
+      const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+      /* ---------- بيانات تجريبية ---------- */
+      const BRANCHES = [
+        { id: "sohag",    name: "فرع سوهاج الرئيسي", area: "شارع تجريبي الرئيسي، مدينة سوهاج", hours: "السبت – الخميس: ٨ ص – ١٠ م", closed: [5] },
+        { id: "akhmim",   name: "فرع أخميم",         area: "شارع تجريبي، مدينة أخميم",         hours: "السبت – الخميس: ٩ ص – ٩ م",  closed: [5] },
+        { id: "girga",    name: "فرع جرجا",          area: "شارع تجريبي، مدينة جرجا",          hours: "السبت – الخميس: ٩ ص – ٩ م",  closed: [5] },
+        { id: "manshaa",  name: "فرع المنشاة",       area: "شارع تجريبي، مدينة المنشاة",       hours: "السبت – الخميس: ٩ ص – ٩ م",  closed: [5] },
+        { id: "tahta",    name: "فرع طهطا",          area: "شارع تجريبي، مدينة طهطا",          hours: "السبت – الخميس: ٩ ص – ٩ م",  closed: [5] },
+      ];
+      const TESTS = [
+        { id: "cbc",     name: "صورة دم كاملة (CBC)",        desc: "فحص عام لخلايا الدم — النتيجة خلال ٣ ساعات", price: 120, ready: "٣ ساعات" },
+        { id: "glucose", name: "سكر صائم / فاطر",            desc: "قياس مستوى السكر بالدم",                 price: 60,  ready: "ساعتان" },
+        { id: "liver",   name: "وظائف كبد",                  desc: "ALT, AST, البيليروبين — النتيجة خلال ٦ ساعات", price: 220, ready: "٦ ساعات" },
+        { id: "kidney",  name: "وظائف كلى",                  desc: "كرياتينين ويوريا — النتيجة خلال ٦ ساعات", price: 200, ready: "٦ ساعات" },
+        { id: "thyroid", name: "تحاليل الغدة الدرقية (TSH, T3, T4)", desc: "النتيجة خلال ٢٤ ساعة",       price: 350, ready: "٢٤ ساعة" },
+        { id: "lipid",   name: "دهون الدم (Lipid Profile)",  desc: "كوليسترول ودهون ثلاثية — صيام ١٢ ساعة",   price: 250, ready: "٦ ساعات" },
+        { id: "vitd",    name: "فيتامين د",                   desc: "النتيجة خلال ٢٤ ساعة",                   price: 400, ready: "٢٤ ساعة" },
+        { id: "full",    name: "باقة الفحص الشامل",           desc: "٢٠ تحليلاً — صورة دم، سكر، كبد، كلى، دهون — النتيجة خلال ٢٤ ساعة", price: 950, ready: "٢٤ ساعة" },
+      ];
+      const SLOT_TIMES = ["٠٨:٠٠ ص", "٠٩:٠٠ ص", "١٠:٠٠ ص", "١١:٠٠ ص", "١٢:٠٠ م", "٠١:٠٠ م", "٠٣:٠٠ م", "٠٥:٠٠ م", "٠٧:٠٠ م", "٠٩:٠٠ م"];
+      const HOME_SLOTS = ["٠٨:٠٠ – ١٠:٠٠ ص", "١٠:٠٠ – ١٢:٠٠ م", "١٢:٠٠ – ٠٢:٠٠ م", "٠٢:٠٠ – ٠٤:٠٠ م"];
+      const MOCK_RESULTS = {
+        "LAB-202612-001": {
+          name: "مريض تجريبي", branch: "فرع سوهاج الرئيسي", tests: "صورة دم كاملة (CBC)، سكر صائم",
+          status: "ready", statusText: "جاهزة للاستلام",
+          values: [["الهيموجلوبين", "14.2 g/dL", "طبيعي"], ["كريات الدم البيضاء", "6.8 ×10³/µL", "طبيعي"], ["سكر صائم", "98 mg/dL", "طبيعي"]],
+          note: "النتيجة جاهزة — يمكنك استلامها من فرع سوهاج الرئيسي أو طلب إرسالها على واتساب. هذه نتيجة تجريبية لأغراض العرض فقط."
+        },
+        "LAB-202612-002": {
+          name: "مريضة تجريبية", branch: "فرع أخميم", tests: "وظائف كبد، وظائف كلى",
+          status: "processing", statusText: "قيد التحليل — متوقعة خلال ٦ ساعات",
+          values: [], note: "العينة قيد التحليل الآن. سيصلك إشعار على واتساب فور جاهزية النتيجة — لا حاجة للاتصال للسؤال."
+        },
+        "LAB-202612-003": {
+          name: "مريض تجريبي", branch: "فرع جرجا", tests: "باقة الفحص الشامل",
+          status: "waiting", statusText: "تم استلام العينة — بانتظار بدء التحليل",
+          values: [], note: "تم استلام عينتك في فرع جرجا. ستصلك رسالة عند بدء التحليل، وأخرى عند جاهزية النتيجة."
+        },
+      };
+      const AR_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+      const state = { branch: "sohag", tests: new Set(["cbc"]), day: null, slot: null, notify: "whatsapp", homeDay: null, homeSlot: null, visitType: "home" };
+
+      function nextDays(n) {
+        const out = []; const d = new Date();
+        for (let i = 0; i < n; i++) { const t = new Date(d); t.setDate(d.getDate() + i); out.push(t); }
+        return out;
+      }
+      function fmtDay(d) { return AR_DAYS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1); }
+
+      /* ---------- التبويبات ---------- */
+      function showView(name) {
+        $$(".tab-btn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === name)));
+        $$(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      $$(".tab-btn").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+      $$("[data-goto]").forEach(b => b.addEventListener("click", () => showView(b.dataset.goto)));
+
+      /* ---------- الفروع ---------- */
+      function renderBranches() {
+        const grid = $("#branchGrid"); grid.innerHTML = "";
+        BRANCHES.forEach(br => {
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.className = "branch-card" + (state.branch === br.id ? " selected" : "");
+          btn.setAttribute("role", "option");
+          btn.setAttribute("aria-selected", String(state.branch === br.id));
+          btn.innerHTML = "<h3>" + br.name + "</h3><p>" + br.area + "</p><p>" + br.hours + "</p><span class='open'>● مفتوح اليوم (تجريبي)</span>";
+          btn.addEventListener("click", () => {
+            state.branch = br.id; renderBranches();
+            $("#branchNote").hidden = false;
+            $("#branchNote").innerHTML = "<b>" + br.name + "</b> — " + br.hours + ". مواعيد هذا الفرع تظهر الآن في خطوة الحجز، ويمكنك حجز تحليلك فيه أو طلب سحب منزلي من فريقه.";
+            syncBranchSelects();
+          });
+          grid.appendChild(btn);
+        });
+      }
+      function renderTestList() {
+        const list = $("#testList"); list.innerHTML = "";
+        TESTS.forEach(t => {
+          const row = document.createElement("div");
+          row.className = "price-row";
+          row.innerHTML = "<div class='price-ico' aria-hidden='true'><svg viewBox='0 0 24 24'><path d='M9 3h6'/><path d='M10 3v5.5L4.8 17a2.4 2.4 0 0 0 2.1 3.6h10.2a2.4 2.4 0 0 0 2.1-3.6L14 8.5V3'/><path d='M7.5 14h9'/></svg></div>" +
+            "<div class='price-main'><h3>" + t.name + "</h3><p>" + t.desc + "</p></div>" +
+            "<div class='price-val'><span class='amount'>" + t.price + " جنيه</span><span class='per'>النتيجة خلال " + t.ready + "</span></div>";
+          list.appendChild(row);
+        });
+      }
+      function fillBranchSelect(sel) {
+        sel.innerHTML = "";
+        BRANCHES.forEach(br => {
+          const o = document.createElement("option");
+          o.value = br.id; o.textContent = br.name + " — " + br.area;
+          sel.appendChild(o);
+        });
+        sel.value = state.branch;
+      }
+      function syncBranchSelects() {
+        const bs = $("#branchSelect"), hb = $("#homeBranch");
+        if (bs) bs.value = state.branch;
+        if (hb) hb.value = state.branch;
+        const br = BRANCHES.find(b => b.id === state.branch);
+        if (br) $("#branchHours").textContent = br.hours + " — الجمعة مغلق (تجريبي).";
+        renderDayRow(); renderHomeDays();
+      }
+
+      /* ---------- اختيار التحاليل ---------- */
+      function renderTestPicker() {
+        const wrap = $("#testPicker"); wrap.innerHTML = "";
+        TESTS.forEach(t => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "check-row" + (state.tests.has(t.id) ? " selected" : "");
+          b.innerHTML = "<span class='box'>✓</span><span class='t'>" + t.name + "</span><span class='p'>" + t.price + " ج</span>";
+          b.addEventListener("click", () => {
+            if (state.tests.has(t.id)) state.tests.delete(t.id); else state.tests.add(t.id);
+            renderTestPicker();
+          });
+          wrap.appendChild(b);
+        });
+      }
+
+      /* ---------- الأيام والمواعيد ---------- */
+      function renderDayRow() {
+        const row = $("#dayRow"); if (!row) return; row.innerHTML = "";
+        const br = BRANCHES.find(b => b.id === state.branch);
+        nextDays(7).forEach(d => {
+          const closed = br.closed.includes(d.getDay());
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "day-btn";
+          b.disabled = closed;
+          b.innerHTML = "<b>" + AR_DAYS[d.getDay()] + "</b><small>" + d.getDate() + "/" + (d.getMonth() + 1) + "</small>" + (closed ? "<span class='closed-tag'>مغلق</span>" : "");
+          if (state.day && d.toDateString() === state.day.toDateString()) b.classList.add("selected");
+          b.addEventListener("click", () => { state.day = d; state.slot = null; renderDayRow(); renderSlots(); });
+          row.appendChild(b);
+        });
+      }
+      function renderSlots() {
+        const grid = $("#slotGrid"); if (!grid) return; grid.innerHTML = "";
+        if (!state.day) { grid.innerHTML = "<p class='empty-note' style='grid-column:1/-1'>اختر اليوم أولاً لعرض المواعيد المتاحة.</p>"; return; }
+        SLOT_TIMES.forEach((t, i) => {
+          const taken = (state.day.getDate() + i) % 4 === 0;
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "slot-btn" + (state.slot === t ? " selected" : "");
+          b.textContent = t; b.disabled = taken;
+          b.addEventListener("click", () => { state.slot = t; renderSlots(); });
+          grid.appendChild(b);
+        });
+      }
+      function renderHomeDays() {
+        const row = $("#homeDayRow"); if (!row) return; row.innerHTML = "";
+        nextDays(7).forEach(d => {
+          const closed = d.getDay() === 5;
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "day-btn"; b.disabled = closed;
+          b.innerHTML = "<b>" + AR_DAYS[d.getDay()] + "</b><small>" + d.getDate() + "/" + (d.getMonth() + 1) + "</small>" + (closed ? "<span class='closed-tag'>مغلق</span>" : "");
+          if (state.homeDay && d.toDateString() === state.homeDay.toDateString()) b.classList.add("selected");
+          b.addEventListener("click", () => { state.homeDay = d; state.homeSlot = null; renderHomeDays(); renderHomeSlots(); });
+          row.appendChild(b);
+        });
+        renderHomeSlots();
+      }
+      function renderHomeSlots() {
+        const grid = $("#homeSlotGrid"); if (!grid) return; grid.innerHTML = "";
+        if (!state.homeDay) { grid.innerHTML = "<p class='empty-note' style='grid-column:1/-1'>اختر اليوم أولاً لعرض الفترات المتاحة للزيارة.</p>"; return; }
+        HOME_SLOTS.forEach((t, i) => {
+          const taken = (state.homeDay.getDate() + i) % 3 === 0;
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "slot-btn" + (state.homeSlot === t ? " selected" : "");
+          b.textContent = t; b.disabled = taken;
+          b.addEventListener("click", () => { state.homeSlot = t; renderHomeSlots(); });
+          grid.appendChild(b);
+        });
+      }
+
+      /* ---------- معالج الحجز ---------- */
+      function goStep(n) {
+        $$(".step-panel").forEach(p => p.classList.toggle("active", Number(p.dataset.panel) === n));
+        $$(".step-dot").forEach(d => {
+          const k = Number(d.dataset.step);
+          d.classList.toggle("now", k === n);
+          d.classList.toggle("done", k < n);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      $$("[data-back]").forEach(b => b.addEventListener("click", () => goStep(Number(b.dataset.back))));
+      $("#toStep2").addEventListener("click", () => {
+        if (state.tests.size === 0) { alert("اختر تحليلاً واحداً على الأقل."); return; }
+        renderDayRow(); renderSlots(); goStep(2);
+      });
+      $("#toStep3").addEventListener("click", () => {
+        if (!state.day || !state.slot) { alert("اختر اليوم والموعد أولاً."); return; }
+        goStep(3);
+      });
+      $$("[data-notify]").forEach(b => b.addEventListener("click", () => {
+        state.notify = b.dataset.notify;
+        $$("[data-notify]").forEach(x => x.classList.toggle("selected", x === b));
+      }));
+      function validPhone(v) { return /^01[0-9]{9}$/.test(v.replace(/[\s-]/g, "")); }
+      function genRef(prefix) {
+        const d = new Date();
+        const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, "0");
+        const n = String(Math.floor(100 + Math.random() * 900));
+        return prefix + "-" + y + m + "-" + n;
+      }
+      $("#toStep4").addEventListener("click", () => {
+        const name = $("#patientName").value.trim();
+        const phone = $("#patientPhone").value.trim();
+        $("#fName").classList.toggle("invalid", !name);
+        $("#fPhone").classList.toggle("invalid", !validPhone(phone));
+        if (!name || !validPhone(phone)) return;
+        const br = BRANCHES.find(b => b.id === state.branch);
+        const chosen = TESTS.filter(t => state.tests.has(t.id));
+        const total = chosen.reduce((s, t) => s + t.price, 0);
+        const ref = genRef("LAB");
+        $("#bookingRef").textContent = ref;
+        const rows = [
+          ["الاسم", name], ["الفرع", br.name], ["التحاليل", chosen.map(t => t.name).join("، ")],
+          ["اليوم", fmtDay(state.day)], ["الموعد", state.slot],
+          ["الإجمالي (تجريبي)", total + " جنيه"], ["إشعار النتيجة", state.notify === "whatsapp" ? "واتساب" : "رسالة نصية SMS"],
+        ];
+        $("#bookingSummary").innerHTML = rows.map(r => "<div class='row'><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>").join("");
+        $("#bookingNotifyNote").innerHTML = "<b>إشعار تجريبي:</b> عند جاهزية النتيجة سيصلك إشعار على " + (state.notify === "whatsapp" ? "واتساب" : "SMS") + " برقم الحجز <span dir='ltr'>" + ref + "</span> — داخل هذا النموذج فقط، ولن تصلك أي رسالة حقيقية.";
+        MOCK_RESULTS[ref] = { name: name, branch: br.name, tests: chosen.map(t => t.name).join("، "), status: "waiting", statusText: "تم استلام الحجز — بانتظار سحب العينة", values: [], note: "تم تسجيل حجزك التجريبي. هذه نتيجة تجريبية لأغراض العرض فقط، ولن تصلك أي رسالة حقيقية." };
+        goStep(4);
+      });
+      $("#newBooking").addEventListener("click", () => {
+        state.tests = new Set(["cbc"]); state.day = null; state.slot = null;
+        $("#patientName").value = ""; $("#patientPhone").value = "";
+        renderTestPicker(); renderDayRow(); renderSlots(); goStep(1);
+      });
+
+      /* ---------- الزيارة المنزلية ---------- */
+      $$("[data-visit]").forEach(b => b.addEventListener("click", () => {
+        state.visitType = b.dataset.visit;
+        $$("[data-visit]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      }));
+      $("#confirmHome").addEventListener("click", () => {
+        const addr = $("#homeAddress").value.trim();
+        const name = $("#homeName").value.trim();
+        const phone = $("#homePhone").value.trim();
+        $("#fAddress").classList.toggle("invalid", !addr);
+        $("#fHomeName").classList.toggle("invalid", !name);
+        $("#fHomePhone").classList.toggle("invalid", !validPhone(phone));
+        if (!addr || !name || !validPhone(phone)) return;
+        if (!state.homeDay || !state.homeSlot) { alert("اختر اليوم والفترة الزمنية للزيارة أولاً."); return; }
+        const br = BRANCHES.find(b => b.id === $("#homeBranch").value);
+        const ref = genRef("LAB-HOME");
+        $("#homeRef").textContent = ref;
+        const rows = [
+          ["الاسم", name], ["نوع الزيارة", state.visitType === "home" ? "زيارة منزلية" : "زيارة لمكان العمل"],
+          ["الفرع المسؤول", br.name], ["التحاليل", $("#homeTests").value],
+          ["اليوم", fmtDay(state.homeDay)], ["الفترة", state.homeSlot],
+          ["العنوان (تجريبي)", addr], ["رسوم الزيارة (تجريبي)", "٥٠ جنيه"],
+        ];
+        $("#homeSummary").innerHTML = rows.map(r => "<div class='row'><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>").join("");
+        MOCK_RESULTS[ref] = { name: name, branch: br.name, tests: $("#homeTests").value, status: "waiting", statusText: "تم تأكيد الزيارة — بانتظار سحب العينة", values: [], note: "تم تأكيد طلب الزيارة التجريبي. هذه نتيجة تجريبية لأغراض العرض فقط." };
+        $("#homeSuccess").hidden = false;
+        $("#homeSuccess").scrollIntoView({ behavior: "smooth" });
+      });
+
+      /* ---------- الاستعلام عن النتائج ---------- */
+      function doLookup() {
+        const ref = $("#lookupRef").value.trim().toUpperCase();
+        const rec = MOCK_RESULTS[ref];
+        const err = $("#lookupErr");
+        if (!rec) { err.style.display = "block"; $("#lookupResult").hidden = true; return; }
+        err.style.display = "none";
+        $("#resRef").textContent = ref;
+        $("#resName").textContent = rec.name;
+        $("#resBranch").textContent = rec.branch;
+        $("#resTests").textContent = rec.tests;
+        const pill = rec.status === "ready" ? "status-ready" : rec.status === "processing" ? "status-processing" : "status-waiting";
+        $("#resStatus").innerHTML = "<span class='status-pill " + pill + "'>" + rec.statusText + "</span>";
+        $("#resValues").innerHTML = rec.values.length
+          ? "<table class='result-table'><tr><th>التحليل</th><th>القيمة</th><th>التقييم</th></tr>" +
+            rec.values.map(v => "<tr><td>" + v[0] + "</td><td>" + v[1] + "</td><td><span class='normal'>" + v[2] + "</span></td></tr>").join("") + "</table>"
+          : "";
+        $("#resNote").textContent = rec.note;
+        $("#lookupResult").hidden = false;
+        updateNotifyPreview(ref, rec);
+      }
+      $("#lookupBtn").addEventListener("click", doLookup);
+      $("#lookupRef").addEventListener("keydown", e => { if (e.key === "Enter") doLookup(); });
+
+      /* ---------- معاينة إشعار النتيجة ---------- */
+      function updateNotifyPreview(ref, rec) {
+        const channel = $$("[data-channel]").find(b => b.getAttribute("aria-pressed") === "true").dataset.channel;
+        const bubble = $("#notifyBubble");
+        if (channel === "sms") {
+          $("#notifyTitle").textContent = "رسالة نصية SMS — معاينة";
+          $("#notifySub").textContent = "إشعار تجريبي — ليس رسالة حقيقية";
+          bubble.textContent = "معمل المثال: نتيجتك جاهزة. رقم الحجز " + ref + " — " + rec.statusText + ". استلمها من " + rec.branch + " أو استعلم برقم الحجز. (رسالة تجريبية)";
+        } else {
+          $("#notifyTitle").textContent = "معمل المثال للتحاليل الطبية";
+          $("#notifySub").textContent = "إشعار تجريبي — ليس رسالة حقيقية";
+          bubble.innerHTML = "أهلاً بك في معمل المثال 👋\nنتيجتك جاهزة للاستلام.\nرقم الحجز: <b class='hl' dir='ltr'>" + ref + "</b>\n" + rec.statusText + " — " + rec.branch + ".\nيمكنك استلامها من الفرع أو الاطلاع عليها برقم الحجز من صفحة النتائج.\n<span class='wa-time'>١٠:٣٠ ص <span class='ticks'>✓✓</span></span>";
+        }
+      }
+      $$("[data-channel]").forEach(b => b.addEventListener("click", () => {
+        $$("[data-channel]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+        const ref = $("#lookupRef").value.trim().toUpperCase();
+        if (MOCK_RESULTS[ref]) updateNotifyPreview(ref, MOCK_RESULTS[ref]);
+        else updateNotifyPreview("LAB-202612-001", MOCK_RESULTS["LAB-202612-001"]);
+      }));
+
+      /* ---------- تهيئة ---------- */
+      fillBranchSelect($("#branchSelect"));
+      fillBranchSelect($("#homeBranch"));
+      $("#branchSelect").addEventListener("change", e => { state.branch = e.target.value; renderBranches(); syncBranchSelects(); });
+      $("#homeBranch").addEventListener("change", e => { state.branch = e.target.value; renderBranches(); syncBranchSelects(); });
+      renderBranches(); renderTestList(); renderTestPicker(); renderDayRow(); renderSlots(); renderHomeDays();
+      syncBranchSelects();
+    </script>
+  </body>
+</html>

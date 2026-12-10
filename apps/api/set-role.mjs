@@ -1,0 +1,3 @@
+// Run only by the owner: node --env-file=.env.local set-role.mjs EMAIL admin|staff|client
+import {initializeApp,cert} from 'firebase-admin/app';import {getAuth} from 'firebase-admin/auth';
+const [email,role]=process.argv.slice(2);if(!email||!['admin','staff','client'].includes(role))throw Error('Usage: EMAIL admin|staff|client');initializeApp({credential:cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON))});const auth=getAuth();const user=await auth.getUserByEmail(email);if(!user.emailVerified)throw Error('Verify the account email before assigning a role');await auth.setCustomUserClaims(user.uid,{...user.customClaims,role});await auth.revokeRefreshTokens(user.uid);console.log('Role set; sign in again. UID:',user.uid);

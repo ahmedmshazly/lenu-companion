@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>فندق النيل الذهبي — حجز مباشر (نموذج تجريبي)</title>
+<style>
+:root{
+  --bg:#fdf9f2; --bg2:#fffdf8; --card:#ffffff; --ink:#2b2118; --muted:#7a6a58; --line:#e8ddd0;
+  --gold:#b7791f; --gold2:#d9a441; --gold-light:#fef3d8; --teal:#0f766e; --teal-dark:#134e4a; --teal-light:#e6f4f1;
+  --red:#b42318; --red-bg:#fef2f2; --green:#067647; --green-bg:#ecfdf3; --amber:#b54708; --amber-bg:#fffaeb;
+  --wa:#dcf8c6; --wa-bg:#e5ddd5; --shadow:0 8px 30px rgba(60,40,10,.08); --radius:18px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#1a1510;--bg2:#221c14;--card:#2a231a;--ink:#f5ead6;--muted:#c9b8a0;--line:#3d3325;--gold-light:#3a2f14;--teal-light:#12312e;--wa:#1f3a2a;--wa-bg:#2a231a;--shadow:0 8px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select{font:inherit;min-height:44px}
+button{cursor:pointer}
+a{color:var(--teal)}
+.demo-banner{background:#7c2d12;color:#fff;text-align:center;padding:10px 16px;font-size:.92rem;font-weight:700;line-height:1.6}
+.demo-banner span{font-weight:400;opacity:.95}
+.topbar{position:sticky;top:0;z-index:30;background:var(--bg2);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;font-size:22px;color:#fff;flex-shrink:0}
+.brand b{font-size:1.05rem;line-height:1.2;display:block}
+.brand small{color:var(--muted);font-size:.82rem}
+.view-toggle{display:flex;background:var(--gold-light);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.view-toggle button{border:0;background:transparent;padding:8px 18px;border-radius:999px;font-weight:700;min-height:40px}
+.view-toggle button.active{background:var(--teal-dark);color:#fff}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 40px}
+.hero{margin:18px 0 0;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#134e4a 0%,#0f766e 55%,#b7791f 130%);color:#fff;padding:28px 22px 22px;position:relative}
+.hero::after{content:"";position:absolute;inset-inline-end:-30px;bottom:-50px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero h1{margin:0;font-size:2rem;line-height:1.2}
+.hero p{margin:8px 0 0;opacity:.95;max-width:640px}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:1}
+.hero-badges span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:999px;font-size:.88rem}
+.search-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-top:18px;position:relative;z-index:2;color:var(--ink)}
+.search-grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end}
+label{font-size:.88rem;font-weight:700;display:block;margin-bottom:6px}
+input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink)}
+.btn{border:0;border-radius:12px;padding:11px 20px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-gold{background:var(--gold);color:#fff}
+.btn-teal{background:var(--teal-dark);color:#fff}
+.btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-sm{padding:8px 14px;min-height:38px;font-size:.9rem;border-radius:10px}
+.section{margin-top:28px}
+.section h2{font-size:1.35rem;margin:0 0 6px}
+.section-sub{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.room-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.room-art{height:132px;display:flex;align-items:flex-end;padding:12px;color:#fff;position:relative}
+.room-art h3{margin:0;font-size:1.1rem;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+.room-art .art-icon{position:absolute;top:12px;inset-inline-start:14px;font-size:28px;opacity:.95}
+.art-1{background:linear-gradient(135deg,#92400e,#d97706)} .art-2{background:linear-gradient(135deg,#0f766e,#14b8a6)} .art-3{background:linear-gradient(135deg,#7c3aed,#a78bfa)} .art-4{background:linear-gradient(135deg,#9a3412,#ea580c)} .art-5{background:linear-gradient(135deg,#164e63,#0891b2)} .art-6{background:linear-gradient(135deg,#374151,#6b7280)}
+.room-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.83rem}
+.amen{color:var(--muted);font-size:.9rem;margin:0}
+.price-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:auto;border-top:1px dashed var(--line);padding-top:10px}
+.price b{font-size:1.35rem;color:var(--gold)} .price small{color:var(--muted)}
+.badge{font-size:.8rem;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.badge-ok{background:var(--green-bg);color:var(--green)} .badge-low{background:var(--amber-bg);color:var(--amber)} .badge-full{background:var(--red-bg);color:var(--red)}
+.card-actions{display:flex;gap:8px}.card-actions .btn{flex:1}
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.info-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.info-box b{display:block;margin-bottom:4px}.info-box p{margin:0;color:var(--muted);font-size:.92rem}
+.corp{background:var(--teal-light);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi small{color:var(--muted);font-weight:700}.kpi strong{display:block;font-size:1.7rem;line-height:1.2;margin-top:4px}.kpi span{font-size:.85rem;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px;overflow:hidden}
+.panel h3{margin:0 0 12px}
+.list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list-row:last-child{border-bottom:0}
+.list-row b{display:block;line-height:1.4}.list-row small{color:var(--muted)}
+.bar-row{display:grid;grid-template-columns:86px 1fr 52px;gap:10px;align-items:center;padding:7px 0}
+.bar-track{height:14px;background:var(--bg);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--gold2));border-radius:999px}
+.modal-overlay{position:fixed;inset:0;background:rgba(20,12,0,.55);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:0}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){.modal-overlay{align-items:center;padding:20px}.modal{border-radius:20px}}
+.steps{display:flex;gap:6px;margin:14px 0 18px}
+.steps div{flex:1;text-align:center;font-size:.82rem;font-weight:700;color:var(--muted);border-bottom:3px solid var(--line);padding-bottom:8px}
+.steps div.active{color:var(--teal-dark);border-color:var(--gold)}
+.summary-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.summary-box div{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.error{color:var(--red);font-size:.88rem;min-height:20px;margin-top:4px}
+.wa-wrap{background:var(--wa-bg);border-radius:14px;padding:14px;margin-top:14px}
+.wa-bubble{background:var(--wa);border-radius:12px;padding:12px 14px;max-width:92%;box-shadow:0 2px 6px rgba(0,0,0,.08);white-space:pre-line;font-size:.95rem;color:#111}
+.wa-meta{font-size:.78rem;color:var(--muted);text-align:left;margin-top:4px}
+.note{font-size:.85rem;color:var(--muted);background:var(--gold-light);border-radius:10px;padding:10px 12px;margin-top:12px}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));inset-inline-start:50%;transform:translateX(50%);background:#111827;color:#fff;padding:11px 18px;border-radius:999px;z-index:99;font-weight:700;display:none;box-shadow:var(--shadow)}
+[dir="rtl"] .toast{transform:translateX(-50%);inset-inline-start:auto;right:50%}
+.footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 0}
+@media(max-width:900px){.rooms{grid-template-columns:repeat(2,1fr)}.info-grid,.kpis{grid-template-columns:repeat(2,1fr)}.search-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.rooms{grid-template-columns:1fr}.search-grid{grid-template-columns:1fr}.hero h1{font-size:1.6rem}.info-grid,.kpis{grid-template-columns:1fr 1fr}.topbar{position:static}}
+</style>
+</head>
+<body>
+<div class="demo-banner">نموذج تجريبي مستقل من Lenu — ليس الموقع الرسمي لأي فندق حقيقي <span>• كل الغرف والأسعار والأسماء والبيانات هنا وهمية لأغراض العرض فقط (بيانات تجريبية)</span></div>
+
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">◈</div><div><b>فندق النيل الذهبي</b><small>حجز مباشر بدون وسيط — سوهاج</small></div></div>
+  <div class="view-toggle" role="tablist" aria-label="تبديل العرض">
+    <button id="btnGuest" class="active" onclick="switchView('guest')">واجهة النزيل</button>
+    <button id="btnStaff" onclick="switchView('staff')">لوحة الموظفين</button>
+  </div>
+</header>
+
+<div class="wrap">
+<!-- ============ GUEST VIEW ============ -->
+<main id="guestView">
+  <section class="hero">
+    <h1>فندق النيل الذهبي</h1>
+    <p>إقامة هادية على كورنيش النيل في سوهاج — احجز مباشرة من الفندق نفسه، بدون عمولات مواقع الحجز، وتأكيد فوري على واتساب.</p>
+    <div class="hero-badges"><span>فطار مشمول</span><span>واي فاي مجاني</span><span>باركينج مجاني</span><span>إلغاء مرن في النموذج التجريبي</span></div>
+    <div class="search-card">
+      <form class="search-grid" onsubmit="event.preventDefault();applySearch()">
+        <div><label for="checkin">تاريخ الوصول</label><input type="date" id="checkin"></div>
+        <div><label for="checkout">تاريخ المغادرة</label><input type="date" id="checkout"></div>
+        <div><label for="guests">عدد النزلاء</label><select id="guests"><option value="1">نزيل واحد</option><option value="2" selected>نزيلان</option><option value="3">٣ نزلاء</option><option value="4">٤ نزلاء</option><option value="5">٥ نزلاء</option><option value="6">٦ نزلاء</option></select></div>
+        <button class="btn btn-gold" type="submit">دور على غرف</button>
+      </form>
+      <p id="searchMsg" style="margin:10px 0 0;color:var(--muted);font-size:.9rem"></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>اختار غرفتك</h2>
+    <p class="section-sub">الأسعار بالجنيه المصري لليلة الواحدة — أسعار تجريبية للعرض فقط. التوفر بيتغير حسب التواريخ اللي اخترتها فوق.</p>
+    <div class="rooms" id="roomsGrid"></div>
+  </section>
+
+  <section class="section" id="detailSection" style="display:none">
+    <h2>تفاصيل الغرفة</h2>
+    <p class="section-sub">راجع المرافق وحسبة السعر قبل ما تكمل الحجز.</p>
+    <div class="panel" id="detailPanel" style="margin-top:0"></div>
+  </section>
+
+  <section class="section">
+    <h2>معلومات الفندق</h2>
+    <p class="section-sub">عنوان تجريبي عام فقط — مفيش عنوان حقيقي مستخدم في النموذج ده.</p>
+    <div class="info-grid">
+      <div class="info-box"><b>📍 الموقع</b><p>كورنيش النيل، سوهاج<br>(منطقة عامة — عنوان وهمي للعرض)</p></div>
+      <div class="info-box"><b>🕑 الوصول والمغادرة</b><p>تسجيل الوصول: ٢ ظهرًا<br>تسجيل المغادرة: ١٢ ظهرًا</p></div>
+      <div class="info-box"><b>🍽️ الفطار والخدمات</b><p>الفطار مشمول في سعر الغرفة<br>واي فاي مجاني في كل الغرف</p></div>
+      <div class="info-box"><b>🚗 الباركينج</b><p>باركينج مجاني للنزلاء<br>حسب التوفر عند الوصول</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="corp">
+      <div><h2 style="margin:0 0 4px;font-size:1.15rem">حجوزات الشركات والمؤسسات</h2><p style="margin:0;color:var(--muted)">أسعار خاصة للشركات والإقامات الطويلة، وفاتورة إلكترونية متاحة عند الطلب لكل حجز شركات — اطلبها من الاستقبال أو وانت بتحجز وهنجهزها باسم شركتك.</p></div>
+      <button class="btn btn-teal" onclick="openWizard(null,'شركات')">اطلب عرض شركات</button>
+    </div>
+  </section>
+  <p class="footer">نموذج Lenu التجريبي — فندق النيل الذهبي فندق وهمي، وكل البيانات المعروضة بيانات تجريبية مولّدة للعرض.</p>
+</main>
+
+<!-- ============ STAFF VIEW ============ -->
+<main id="staffView" class="hidden">
+  <section class="section" style="margin-top:18px">
+    <h2>لوحة الموظفين — اليوم</h2>
+    <p class="section-sub">أرقام تجريبية (بيانات وهمية). أي حجز جديد من واجهة النزيل بيظهر هنا فورًا في نفس الجلسة.</p>
+    <div class="kpis">
+      <div class="kpi"><small>نسبة إشغال الليلة</small><strong id="kpiOcc">—</strong><span>من إجمالي ٤٢ غرفة</span></div>
+      <div class="kpi"><small>غرف محجوزة الليلة</small><strong id="kpiBooked">—</strong><span>حجوزات مؤكدة + معلّقة</span></div>
+      <div class="kpi"><small>إيراد الليلة (تجريبي)</small><strong id="kpiRev">—</strong><span>جنيه مصري — أرقام عرض فقط</span></div>
+      <div class="kpi"><small>تأكيدات واتساب معلّقة</small><strong id="kpiPending">—</strong><span>محتاجة تأكيد من الاستقبال</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>وصول ومغادرة النهاردة</h3>
+    <div id="arrivalsList"></div>
+  </section>
+
+  <section class="panel">
+    <h3>لوحة الإشغال — الـ ٧ أيام الجاية</h3>
+    <div id="occBoard"></div>
+  </section>
+
+  <section class="panel">
+    <h3>الفواتير الإلكترونية — حجوزات الشركات</h3>
+    <div id="invoiceList"></div>
+  </section>
+</main>
+</div>
+
+<!-- ============ WIZARD MODAL ============ -->
+<div class="modal-overlay" id="wizardOverlay" role="dialog" aria-modal="true" aria-label="نموذج الحجز">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h2 style="margin:0;font-size:1.25rem">أكمل حجزك</h2>
+      <button class="btn btn-outline btn-sm" onclick="closeWizard()">إغلاق ✕</button>
+    </div>
+    <div class="steps"><div id="st1" class="active">١ — الغرفة والتواريخ</div><div id="st2">٢ — بيانات النزيل</div><div id="st3">٣ — التأكيد</div></div>
+
+    <div id="step1">
+      <div><label>نوع الغرفة</label><select id="wRoom"></select></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+        <div><label>الوصول</label><input type="date" id="wIn"></div>
+        <div><label>المغادرة</label><input type="date" id="wOut"></div>
+      </div>
+      <div style="margin-top:10px"><label>عدد النزلاء</label><select id="wGuests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div class="summary-box" id="wPrice1" style="margin-top:14px"></div>
+      <div class="error" id="err1"></div>
+      <button class="btn btn-gold" style="width:100%;margin-top:8px" onclick="wizardNext(2)">كمّل — بيانات النزيل</button>
+    </div>
+
+    <div id="step2" class="hidden">
+      <div><label>اسم النزيل بالكامل *</label><input id="gName" placeholder="مثال: أحمد محمد علي" autocomplete="name"></div>
+      <div style="margin-top:10px"><label>رقم الموبايل (واتساب) *</label><input id="gPhone" inputmode="numeric" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" autocomplete="tel"></div>
+      <div style="margin-top:10px"><label>الإيميل (اختياري)</label><input id="gEmail" type="email" placeholder="name@email.com" dir="ltr" style="text-align:right"></div>
+      <div style="margin-top:10px"><label>ملحوظات (اختياري)</label><input id="gNotes" placeholder="مثال: وصول متأخر، سرير إضافي..."></div>
+      <div class="error" id="err2"></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-outline" onclick="showStep(1)">رجوع</button><button class="btn btn-gold" style="flex:1" onclick="wizardNext(3)">راجع الحجز</button></div>
+    </div>
+
+    <div id="step3" class="hidden">
+      <div class="summary-box" id="wSummary"></div>
+      <div id="confirmArea">
+        <div class="error" id="err3"></div>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-outline" onclick="showStep(2)">رجوع</button><button class="btn btn-teal" style="flex:1" onclick="confirmBooking()">تأكيد الحجز</button></div>
+      </div>
+      <div id="successArea" class="hidden">
+        <div style="text-align:center;padding:10px 0 0"><div style="font-size:34px">✅</div><b style="font-size:1.15rem">تم استلام حجزك بنجاح</b><p style="margin:4px 0;color:var(--muted)">رقم الحجز: <b id="bookingRef" dir="ltr" style="color:var(--gold)"></b></p></div>
+        <div class="wa-wrap">
+          <div style="font-weight:800;margin-bottom:8px">💬 رسالة التأكيد (شكل واتساب — معاينة فقط)</div>
+          <div class="wa-bubble" id="waText"></div>
+          <div class="wa-meta">معاينة تجريبية ✓✓</div>
+          <button class="btn btn-teal btn-sm" style="margin-top:10px" onclick="copyWa()">انسخ نص الرسالة</button>
+        </div>
+        <div class="note">تنبيه صريح: دي معاينة بس — <b>لم يتم إرسال أي رسالة فعليًا</b>، ورقم واتساب الفندق المستخدم في النموذج رقم وهمي تجريبي، وكل بيانات الحجز دي بيانات عرض فقط ومش محفوظة في أي نظام حقيقي.</div>
+        <button class="btn btn-gold" style="width:100%;margin-top:12px" onclick="closeWizard();switchView('staff')">شوف الحجز في لوحة الموظفين</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var ROOMS=[
+ {id:'single',name:'غرفة فردية',price:650,cap:1,size:'٢٢ م²',total:10,art:'art-1',icon:'🛏️',amen:'سرير فردي واسع • تكييف • تلفزيون • حمام خاص • مكتب صغير',blocked:[ ]},
+ {id:'double',name:'غرفة مزدوجة',price:900,cap:2,size:'٢٨ م²',total:12,art:'art-2',icon:'🛏️🛏️',amen:'سرير كينج أو سريرين • تكييف • تلفزيون • حمام خاص • ميني بار',blocked:[]},
+ {id:'triple',name:'غرفة ثلاثية',price:1200,cap:3,size:'٣٤ م²',total:6,art:'art-3',icon:'👨‍👩‍👦',amen:'٣ أسرّة • تكييف • تلفزيون • حمام خاص • ركن قهوة',blocked:[2]},
+ {id:'family',name:'جناح عائلي',price:1800,cap:5,size:'٥٢ م²',total:5,art:'art-4',icon:'🏠',amen:'غرفتين منفصلتين • صالة • تكييف • حمامين • مطبخ صغير',blocked:[]},
+ {id:'nile',name:'جناح مطل على النيل',price:2400,cap:2,size:'٤٦ م²',total:4,art:'art-5',icon:'🌅',amen:'إطلالة مباشرة على النيل • بلكونة • سرير كينج • حمام رخام • فطار في الغرفة',blocked:[1,2,3,4,5]},
+ {id:'business',name:'غرفة أعمال',price:1100,cap:2,size:'٣٠ م²',total:5,art:'art-6',icon:'💼',amen:'مكتب عمل كبير • واي فاي سريع • طابعة مشتركة • قاعة اجتماعات بالحجز',blocked:[1,2]}
+];
+var arrivals=[
+ {name:'أحمد محمود حسن',room:'غرفة مزدوجة',type:'وصول',status:'pending',amount:1800,phone:'0100••••321'},
+ {name:'سارة علي إبراهيم',room:'جناح مطل على النيل',type:'وصول',status:'confirmed',amount:4800,phone:'0111••••874'},
+ {name:'محمد حسن علي',room:'غرفة فردية',type:'مغادرة',status:'confirmed',amount:1300,phone:'0122••••109'},
+ {name:'فاطمة الزهراء عمر',room:'جناح عائلي',type:'وصول',status:'pending',amount:3600,phone:'0109••••552'},
+ {name:'عمر خالد سمير',room:'غرفة أعمال',type:'مغادرة',status:'pending',amount:2200,phone:'0155••••903'}
+];
+var invoices=[
+ {company:'شركة النيل للتجارة (وهمية)',ref:'INV-2026-014',amount:6600,status:'issued'},
+ {company:'شركة الصعيد للمقاولات (وهمية)',ref:'INV-2026-015',amount:4400,status:'pending'},
+ {company:'مؤسسة الأمل التعليمية (وهمية)',ref:'INV-2026-016',amount:9000,status:'pending'}
+];
+var occWeek=[72,78,84,91,88,95,81];
+var selectedRoomId='double';
+
+function fmt(n){return n.toLocaleString('ar-EG')}
+function iso(d){return d.toISOString().slice(0,10)}
+function todayPlus(n){var d=new Date();d.setDate(d.getDate()+n);return d}
+function nightsBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000)}
+function offsetOf(dateStr){var t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(dateStr)-t)/86400000)}
+function roomStatus(room,inStr,outStr,guests){
+  if(guests>room.cap) return {key:'cap',label:'لا تستوعب '+guests+' نزلاء',cls:'badge-full',bookable:false};
+  var n=nightsBetween(inStr,outStr); if(n<1) return {key:'ok',label:'متاحة',cls:'badge-ok',bookable:true};
+  for(var i=0;i<n;i++){var off=offsetOf(inStr)+i; if(room.blocked.indexOf(off)>-1) return {key:'full',label:'محجوزة بالكامل في التواريخ دي',cls:'badge-full',bookable:false};}
+  if(room.id==='triple') return {key:'low',label:'فاضل غرفة واحدة بس',cls:'badge-low',bookable:true};
+  return {key:'ok',label:'متاحة للحجز',cls:'badge-ok',bookable:true};
+}
+function renderRooms(){
+  var inStr=document.getElementById('checkin').value, outStr=document.getElementById('checkout').value, guests=parseInt(document.getElementById('guests').value,10);
+  var n=Math.max(nightsBetween(inStr,outStr),0);
+  document.getElementById('searchMsg').textContent = n>0 ? ('بندور على إقامة '+n+' ليلة — '+guests+' نزيل — الأسعار الإجمالية قبل الضريبة بتظهر في التفاصيل.') : 'اختار تاريخ مغادرة بعد تاريخ الوصول.';
+  var html='';
+  ROOMS.forEach(function(r){
+    var st=roomStatus(r,inStr,outStr,guests);
+    html+='<article class="room-card"><div class="room-art '+r.art+'"><span class="art-icon">'+r.icon+'</span><h3>'+r.name+'</h3></div>'
+      +'<div class="room-body"><div class="meta"><span>👥 لحد '+r.cap+' نزلاء</span><span>📐 '+r.size+'</span><span>🍽️ فطار مشمول</span></div>'
+      +'<p class="amen">'+r.amen+'</p>'
+      +'<div><span class="badge '+st.cls+'">'+st.label+'</span></div>'
+      +'<div class="price-row"><div class="price"><b>'+fmt(r.price)+'</b> <small>جنيه / ليلة</small></div></div>'
+      +'<div class="card-actions"><button class="btn btn-outline btn-sm" onclick="showDetail(\''+r.id+'\')">التفاصيل</button>'
+      +'<button class="btn btn-gold btn-sm" '+(st.bookable?'':'disabled')+' onclick="openWizard(\''+r.id+'\')">احجز دلوقتي</button></div>'
+      +'</div></article>';
+  });
+  document.getElementById('roomsGrid').innerHTML=html;
+}
+function applySearch(){renderRooms();document.getElementById('roomsGrid').scrollIntoView({behavior:'smooth',block:'start'});}
+function calc(price,inStr,outStr){var n=Math.max(nightsBetween(inStr,outStr),0);var sub=price*n;var tax=Math.round(sub*0.14);return{n:n,sub:sub,tax:tax,total:sub+tax}}
+function priceHtml(r,inStr,outStr){
+  var c=calc(r.price,inStr,outStr);
+  return '<div><span>سعر الليلة</span><b>'+fmt(r.price)+' جنيه</b></div><div><span>عدد الليالي</span><b>'+c.n+'</b></div><div><span>الإجمالي الفرعي</span><b>'+fmt(c.sub)+' جنيه</b></div><div><span>ضريبة وخدمة (١٤٪ تقريبًا)</span><b>'+fmt(c.tax)+' جنيه</b></div><div style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span><b>الإجمالي</b></span><b style="color:var(--gold)">'+fmt(c.total)+' جنيه</b></div><p style="margin:8px 0 0;color:var(--muted);font-size:.85rem">ملحوظة: الضريبة والخدمة نسبة توضيحية في النموذج التجريبي، والدفع عند الوصول في العرض ده — مفيش أي دفع حقيقي.</p>';
+}
+function showDetail(id){
+  selectedRoomId=id; var r=ROOMS.find(function(x){return x.id===id});
+  var inStr=document.getElementById('checkin').value,outStr=document.getElementById('checkout').value,guests=parseInt(document.getElementById('guests').value,10);
+  var st=roomStatus(r,inStr,outStr,guests);
+  document.getElementById('detailPanel').innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px" class="detail-grid"><div><div class="room-art '+r.art+'" style="border-radius:12px;height:150px"><span class="art-icon">'+r.icon+'</span><h3>'+r.name+'</h3></div><h3 style="margin:14px 0 6px">المرافق والمميزات</h3><ul style="margin:0;padding-inline-start:20px;color:var(--muted)">'+r.amen.split('•').map(function(a){return '<li>'+a.trim()+'</li>'}).join('')+'<li>واي فاي مجاني</li><li>فطار مشمول</li></ul><p style="margin-top:10px"><span class="badge '+st.cls+'">'+st.label+'</span></p></div><div><h3 style="margin:0 0 8px">ملخص السعر</h3><div class="summary-box">'+priceHtml(r,inStr,outStr)+'</div><button class="btn btn-gold" style="width:100%;margin-top:12px" '+(st.bookable?'':'disabled')+' onclick="openWizard(\''+r.id+'\')">كمّل الحجز للغرفة دي</button></div></div>';
+  var sec=document.getElementById('detailSection'); sec.style.display='block'; sec.scrollIntoView({behavior:'smooth'});
+}
+/* Wizard */
+function openWizard(roomId,note){
+  if(roomId) selectedRoomId=roomId;
+  var sel=document.getElementById('wRoom'); sel.innerHTML=ROOMS.map(function(r){return '<option value="'+r.id+'">'+r.name+' — '+fmt(r.price)+' جنيه/ليلة</option>'}).join('');
+  sel.value=selectedRoomId;
+  document.getElementById('wIn').value=document.getElementById('checkin').value;
+  document.getElementById('wOut').value=document.getElementById('checkout').value;
+  document.getElementById('wGuests').value=document.getElementById('guests').value;
+  if(note) document.getElementById('gNotes').value='طلب شركات — فاتورة إلكترونية مطلوبة';
+  document.getElementById('confirmArea').classList.remove('hidden'); document.getElementById('successArea').classList.add('hidden');
+  updateWPrice(); showStep(1);
+  document.getElementById('wizardOverlay').classList.add('open');
+}
+function closeWizard(){document.getElementById('wizardOverlay').classList.remove('open')}
+function showStep(n){[1,2,3].forEach(function(i){document.getElementById('step'+i).classList.toggle('hidden',i!==n);document.getElementById('st'+i).classList.toggle('active',i===n)}); if(n===3) renderSummary();}
+function curRoom(){return ROOMS.find(function(x){return x.id===document.getElementById('wRoom').value})}
+function updateWPrice(){var r=curRoom();document.getElementById('wPrice1').innerHTML=priceHtml(r,document.getElementById('wIn').value,document.getElementById('wOut').value)}
+['wRoom','wIn','wOut'].forEach(function(id){document.addEventListener('change',function(e){if(e.target.id===id) updateWPrice()})});
+function wizardNext(n){
+  if(n===2){
+    var r=curRoom(),g=parseInt(document.getElementById('wGuests').value,10);
+    var st=roomStatus(r,document.getElementById('wIn').value,document.getElementById('wOut').value,g);
+    var c=calc(r.price,document.getElementById('wIn').value,document.getElementById('wOut').value);
+    if(c.n<1){document.getElementById('err1').textContent='تاريخ المغادرة لازم يكون بعد تاريخ الوصول.';return}
+    if(!st.bookable){document.getElementById('err1').textContent='الغرفة دي مش متاحة للاختيارات دي: '+st.label;return}
+    document.getElementById('err1').textContent=''; showStep(2);
+  } else if(n===3){
+    var name=document.getElementById('gName').value.trim(), phone=document.getElementById('gPhone').value.trim(), email=document.getElementById('gEmail').value.trim();
+    if(name.length<3){document.getElementById('err2').textContent='من فضلك اكتب اسم النزيل بالكامل.';return}
+    if(!/^01[0-9]{9}$/.test(phone)){document.getElementById('err2').textContent='رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01 (مثال: 01001234567).';return}
+    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){document.getElementById('err2').textContent='الإيميل شكله مش مظبوط — راجعه أو سيبه فاضي.';return}
+    document.getElementById('err2').textContent=''; showStep(3);
+  }
+}
+function renderSummary(){
+  var r=curRoom(),c=calc(r.price,document.getElementById('wIn').value,document.getElementById('wOut').value);
+  document.getElementById('wSummary').innerHTML='<div><span>الغرفة</span><b>'+r.name+'</b></div><div><span>النزيل</span><b>'+escapeHtml(document.getElementById('gName').value.trim())+'</b></div><div><span>الموبايل</span><b dir="ltr">'+escapeHtml(document.getElementById('gPhone').value.trim())+'</b></div><div><span>الوصول</span><b>'+document.getElementById('wIn').value+'</b></div><div><span>المغادرة</span><b>'+document.getElementById('wOut').value+'</b></div><div><span>النزلاء / الليالي</span><b>'+document.getElementById('wGuests').value+' / '+c.n+'</b></div><div style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span><b>الإجمالي (شامل ضريبة وخدمة توضيحية)</b></span><b style="color:var(--gold)">'+fmt(c.total)+' جنيه</b></div>';
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var lastWa='';
+function confirmBooking(){
+  var r=curRoom(),c=calc(r.price,document.getElementById('wIn').value,document.getElementById('wOut').value);
+  var ref='HTL-2026-'+Math.floor(1000+Math.random()*9000);
+  var name=document.getElementById('gName').value.trim(), phone=document.getElementById('gPhone').value.trim();
+  document.getElementById('bookingRef').textContent=ref;
+  lastWa='أهلًا '+name+' 👋\nتم تأكيد حجزك في فندق النيل الذهبي (نموذج تجريبي)\nرقم الحجز: '+ref+'\nالغرفة: '+r.name+'\nالوصول: '+document.getElementById('wIn').value+' — المغادرة: '+document.getElementById('wOut').value+'\nالإجمالي: '+fmt(c.total)+' جنيه\nتسجيل الوصول من ٢ ظهرًا. في انتظارك!';
+  document.getElementById('waText').textContent=lastWa;
+  document.getElementById('confirmArea').classList.add('hidden'); document.getElementById('successArea').classList.remove('hidden');
+  arrivals.unshift({name:name,room:r.name,type:'وصول',status:'pending',amount:c.total,phone:phone.slice(0,4)+'••••'+phone.slice(-3),isNew:true});
+  renderStaff();
+}
+function copyWa(){
+  function done(){showToast('اتنسخ نص الرسالة ✓')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastWa).then(done).catch(done)}else{done()}
+}
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none'},2200)}
+/* Staff */
+function switchView(v){
+  document.getElementById('guestView').classList.toggle('hidden',v!=='guest');
+  document.getElementById('staffView').classList.toggle('hidden',v!=='staff');
+  document.getElementById('btnGuest').classList.toggle('active',v==='guest');
+  document.getElementById('btnStaff').classList.toggle('active',v==='staff');
+  if(v==='staff') renderStaff();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderStaff(){
+  var booked=arrivals.filter(function(a){return a.type==='وصول'}).length+27;
+  var occ=Math.round(booked/42*100);
+  var rev=arrivals.reduce(function(s,a){return s+a.amount},0)+18400;
+  var pend=arrivals.filter(function(a){return a.status==='pending'}).length;
+  document.getElementById('kpiOcc').textContent=occ+'٪';
+  document.getElementById('kpiBooked').textContent=booked+' غرفة';
+  document.getElementById('kpiRev').textContent=fmt(rev)+' ج';
+  document.getElementById('kpiPending').textContent=pend;
+  document.getElementById('arrivalsList').innerHTML=arrivals.map(function(a,i){
+    return '<div class="list-row"><div><b>'+escapeHtml(a.name)+(a.isNew?' <span class="badge badge-low">حجز جديد</span>':'')+'</b><small>'+a.type+' • '+a.room+' • '+fmt(a.amount)+' جنيه • <span dir="ltr">'+a.phone+'</span></small></div><div style="display:flex;gap:8px;align-items:center"><span class="badge '+(a.status==='confirmed'?'badge-ok':'badge-low')+'">'+(a.status==='confirmed'?'مؤكد':'في انتظار التأكيد')+'</span>'+(a.status==='pending'?'<button class="btn btn-teal btn-sm" onclick="markConfirmed('+i+')">علّم كمؤكد</button>':'')+'</div></div>'
+  }).join('');
+  var days=['النهاردة','بكرة','بعد بكرة','اليوم ٤','اليوم ٥','اليوم ٦','اليوم ٧'];
+  document.getElementById('occBoard').innerHTML=occWeek.map(function(p,i){return '<div class="bar-row"><span>'+days[i]+'</span><div class="bar-track"><div class="bar-fill" style="width:'+p+'%"></div></div><b>'+p+'٪</b></div>'}).join('');
+  document.getElementById('invoiceList').innerHTML=invoices.map(function(inv,i){
+    return '<div class="list-row"><div><b>'+inv.company+'</b><small>فاتورة <span dir="ltr">'+inv.ref+'</span> • '+fmt(inv.amount)+' جنيه • فاتورة إلكترونية</small></div><div style="display:flex;gap:8px;align-items:center"><span class="badge '+(inv.status==='issued'?'badge-ok':'badge-low')+'">'+(inv.status==='issued'?'تم الإصدار':'قيد الإصدار')+'</span>'+(inv.status==='pending'?'<button class="btn btn-gold btn-sm" onclick="markIssued('+i+')">علّم كصادرة</button>':'')+'</div></div>'
+  }).join('');
+}
+function markConfirmed(i){arrivals[i].status='confirmed';renderStaff();showToast('تم تأكيد حجز '+arrivals[i].name)}
+function markIssued(i){invoices[i].status='issued';renderStaff();showToast('تم تعليم الفاتورة كصادرة')}
+/* Init dates */
+(function(){
+  document.getElementById('checkin').value=iso(todayPlus(1));
+  document.getElementById('checkout').value=iso(todayPlus(3));
+  renderRooms(); renderStaff();
+})();
+</script>
+<style>@media(max-width:640px){.detail-grid{grid-template-columns:1fr!important}}</style>
+</body>
+</html>

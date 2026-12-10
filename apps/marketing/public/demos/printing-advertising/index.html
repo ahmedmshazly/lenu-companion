@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>مطبعة النيل للطباعة والإعلان — نموذج تجريبي | Lenu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f1ec; --surface: #ffffff; --surface-2: #ece7dd;
+    --ink: #23211d; --ink-soft: #5c564c; --line: #ddd5c6;
+    --cyan: #0e7c86; --cyan-deep: #0a565e; --cyan-soft: #dff0f2;
+    --magenta: #b03060; --magenta-soft: #f9e2ea;
+    --amber: #b97e0e; --amber-soft: #f8eed2;
+    --green: #1e7d46; --green-soft: #e0f2e6;
+    --rose: #b03050; --rose-soft: #f9e2e8;
+    --wa-head: #075e54; --wa-bubble: #e2f6cf; --wa-bg: #ece5dd;
+    --shadow: 0 10px 30px rgba(35, 33, 29, .10); --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16130f; --surface: #211d18; --surface-2: #2b2620;
+      --ink: #f1ece4; --ink-soft: #b8ad9d; --line: #3d362c;
+      --cyan: #5cc3cc; --cyan-deep: #8fd6dd; --cyan-soft: #173a3e;
+      --magenta: #e87ba3; --magenta-soft: #3d1d28;
+      --amber: #eec27a; --amber-soft: #3d2f12;
+      --green: #6fce97; --green-soft: #173626;
+      --rose: #f093ac; --rose-soft: #3d1d28;
+      --wa-head: #1f3d38; --wa-bubble: #14443a; --wa-bg: #241a2c;
+      --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif; line-height: 1.7; overflow-x: hidden; }
+  h1, h2, h3, .serif { font-family: "Amiri", "Tajawal", serif; }
+  a { color: var(--cyan); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .demo-strip { background: var(--cyan-deep); color: #eaf6f7; text-align: center; font-size: .86rem; font-weight: 500; padding: 9px 14px; }
+  @media (prefers-color-scheme: dark) { .demo-strip { background: #0d1213; color: #cfe8ea; } }
+  .demo-strip strong { color: #f2c14e; }
+
+  .hero { background: linear-gradient(160deg, #0e7c86 0%, #0a565e 55%, #073a40 100%); color: #f4fbfb; padding: 44px 0 40px; text-align: center; }
+  .hero .cmyk { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+  .hero .cmyk i { width: 16px; height: 16px; border-radius: 50%; display: block; }
+  .hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 0 0 8px; line-height: 1.3; }
+  .hero .sub { font-size: clamp(1rem, 2.6vw, 1.2rem); color: #d5ecee; margin: 0 auto 6px; max-width: 660px; }
+  .hero .place { color: #f2c14e; font-weight: 700; margin: 0 0 20px; }
+  .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-block; border: 0; cursor: pointer; border-radius: 999px; padding: 12px 26px; font-family: inherit; font-size: 1rem; font-weight: 700; text-decoration: none; }
+  .btn-primary { background: #f2c14e; color: #3a2a00; }
+  .btn-ghost { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.45); }
+  .btn-cyan { background: var(--cyan); color: #fff; }
+  .btn-outline { background: transparent; color: var(--cyan); border: 1.5px solid var(--cyan); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .topbar .wrap { display: flex; align-items: center; gap: 14px; padding-top: 8px; padding-bottom: 8px; flex-wrap: wrap; }
+  .brand { font-weight: 800; font-size: 1.15rem; color: var(--cyan-deep); text-decoration: none; }
+  .topbar nav { display: flex; gap: 4px; flex-wrap: wrap; margin-inline-start: auto; }
+  .topbar nav a { padding: 6px 10px; border-radius: 8px; text-decoration: none; color: var(--ink-soft); font-weight: 500; }
+  .topbar nav a:hover { background: var(--surface-2); color: var(--ink); }
+  .staff-link { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-family: inherit; font-weight: 700; color: var(--ink); }
+
+  section { padding: 36px 0; }
+  section h2 { font-size: 1.7rem; margin: 0 0 4px; }
+  .sec-sub { color: var(--ink-soft); margin: 0 0 20px; }
+  .note { background: var(--amber-soft); border: 1px solid var(--amber); border-radius: 12px; padding: 12px 16px; font-size: .92rem; margin: 0 0 20px; }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .chip { border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 16px; cursor: pointer; font-family: inherit; font-weight: 700; color: var(--ink); }
+  .chip[aria-pressed="true"] { background: var(--cyan); border-color: var(--cyan); color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+  .card .swatch { height: 110px; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; }
+  .card .body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .card h3 { margin: 0; font-size: 1.25rem; }
+  .card .specs { color: var(--ink-soft); font-size: .92rem; margin: 0; }
+  .price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .price { font-weight: 800; font-size: 1.25rem; color: var(--cyan-deep); }
+  .price small { font-weight: 500; font-size: .85rem; color: var(--ink-soft); }
+  .card .actions { margin-top: auto; display: flex; gap: 8px; }
+  .card .actions .btn { flex: 1; padding: 10px 12px; font-size: .95rem; text-align: center; }
+
+  .calc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 720px) { .calc { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-weight: 700; margin-bottom: 6px; }
+  .field select, .field input[type="text"], .field input[type="tel"], .field textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 1rem; background: var(--surface); color: var(--ink); }
+  .field .hint { font-size: .85rem; color: var(--ink-soft); margin-top: 4px; }
+  .field .error { color: var(--rose); font-size: .9rem; font-weight: 700; margin-top: 4px; display: none; }
+  .field.invalid .error { display: block; }
+  .field.invalid input, .field.invalid select { border-color: var(--rose); }
+  .qty-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .qty-btn { border: 1.5px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 14px; cursor: pointer; font-family: inherit; font-weight: 700; color: var(--ink); }
+  .qty-btn[aria-pressed="true"] { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan-deep); }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opts label { display: flex; gap: 8px; align-items: center; font-weight: 500; cursor: pointer; }
+  .total-box { background: var(--cyan-soft); border-radius: 12px; padding: 18px; text-align: center; }
+  .total-box .t-label { font-weight: 700; color: var(--ink-soft); }
+  .total-box .t-value { font-size: 2.2rem; font-weight: 800; color: var(--cyan-deep); }
+  .total-box .t-detail { font-size: .9rem; color: var(--ink-soft); }
+  .total-box .t-note { font-size: .82rem; color: var(--ink-soft); margin-top: 8px; }
+
+  .steps { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .step-pill { flex: 1; min-width: 140px; text-align: center; padding: 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink-soft); font-weight: 700; font-size: .92rem; }
+  .step-pill.active { background: var(--cyan); color: #fff; }
+  .step-pill.done { background: var(--green-soft); color: var(--green); }
+  .wizard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
+  .wizard .nav { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .wizard .nav .spacer { flex: 1; }
+
+  .wa-mock { background: var(--wa-bg); border-radius: 12px; padding: 16px; max-width: 520px; margin: 0 auto; }
+  .wa-head { background: var(--wa-head); color: #fff; border-radius: 12px 12px 0 0; padding: 10px 14px; font-weight: 700; margin: -16px -16px 12px; }
+  .wa-bubble { background: var(--wa-bubble); color: #111; border-radius: 12px; padding: 12px 14px; white-space: pre-line; text-align: start; }
+  @media (prefers-color-scheme: dark) { .wa-bubble { color: #eaf5e2; } }
+  .ref-line { text-align: center; font-size: 1.2rem; font-weight: 800; margin: 14px 0 4px; }
+  .no-send { text-align: center; color: var(--ink-soft); font-size: .9rem; }
+
+  .portfolio { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .sample { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .sample .art { height: 150px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .sample .cap { padding: 12px 14px; }
+  .sample .cap h3 { margin: 0 0 2px; font-size: 1.1rem; }
+  .sample .cap p { margin: 0; color: var(--ink-soft); font-size: .9rem; }
+  .mock-card { width: 150px; height: 88px; background: #fff; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,.25); padding: 10px 12px; color: #0a565e; text-align: start; }
+  .mock-card b { display: block; font-size: .95rem; }
+  .mock-card span { font-size: .68rem; color: #666; }
+  .mock-card i { display: block; height: 4px; background: #f2c14e; width: 60%; margin-top: 8px; }
+  .mock-flyer { width: 110px; height: 140px; background: linear-gradient(160deg, #b03060, #671c47); color: #fff; padding: 10px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+  .mock-flyer b { font-size: .9rem; display: block; }
+  .mock-flyer span { font-size: .65rem; }
+  .mock-banner { width: 200px; height: 70px; background: #0e7c86; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+  .mock-box { width: 110px; height: 110px; background: #e8b64c; border: 3px dashed #8a5a00; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #5c3a00; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+  .mock-invite { width: 130px; height: 90px; background: #fdf6ec; border: 2px solid #b97e0e; color: #7a5200; display: flex; align-items: center; justify-content: center; font-family: "Amiri", serif; font-size: 1.1rem; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+  .mock-sign { width: 190px; height: 64px; background: #23211d; color: #f2c14e; display: flex; align-items: center; justify-content: center; font-weight: 800; letter-spacing: .05em; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+
+  .staff { display: none; }
+  .staff.open { display: block; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; }
+  .kpi .v { font-size: 1.6rem; font-weight: 800; color: var(--cyan-deep); }
+  .kpi .l { font-size: .9rem; color: var(--ink-soft); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: start; font-size: .92rem; vertical-align: top; }
+  th { background: var(--surface-2); font-weight: 700; }
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: .82rem; font-weight: 700; }
+  .badge.new { background: var(--amber-soft); color: var(--amber); }
+  .badge.contacted { background: var(--cyan-soft); color: var(--cyan-deep); }
+  .badge.confirmed { background: var(--green-soft); color: var(--green); }
+  .table-wrap { overflow-x: auto; }
+  .empty { text-align: center; color: var(--ink-soft); padding: 28px 0; }
+  footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--ink-soft); font-size: .9rem; text-align: center; }
+  .small-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-family: inherit; font-weight: 700; font-size: .85rem; color: var(--ink); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="demo-strip">نموذج تجريبي مستقل من <strong>Lenu</strong> — مطبعة خيالية وأسعار توضيحية فقط، وليس موقعًا رسميًا لأي مطبعة حقيقية في سوهاج.</div>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">مطبعة النيل ✦ للطباعة والإعلان</a>
+    <nav>
+      <a href="#catalogue">المنتجات والأسعار</a>
+      <a href="#quote">احسب سعرك</a>
+      <a href="#portfolio">أعمالنا</a>
+      <a href="#order">اطلب عرض سعر</a>
+    </nav>
+    <button class="staff-link" id="staffToggle" type="button">عرض الموظفين</button>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="cmyk" aria-hidden="true"><i style="background:#00a3e0"></i><i style="background:#e6007e"></i><i style="background:#ffed00"></i><i style="background:#111"></i></div>
+    <h1>مطبعة النيل للطباعة والإعلان</h1>
+    <p class="sub">كروت، فلايرات، بانرات، علب كرتون، دعوات زفاف ويافطات — اطلب عرض سعر في دقيقة، واستلم شغلك في سوهاج.</p>
+    <p class="place">سوهاج — شارع الجمهورية (عنوان تجريبي) &nbsp;•&nbsp; التوصيل داخل سوهاج وأخميم والكوثر</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#quote">احسب سعرك الآن</a>
+      <a class="btn btn-ghost" href="#catalogue">تصفّح المنتجات</a>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <section id="catalogue">
+    <h2>المنتجات والأسعار</h2>
+    <p class="sec-sub">أسعار توضيحية للتجربة فقط — السعر النهائي يُحدَّد بعد تأكيد التصميم والكمية. كل الأسعار بالجنيه المصري وتشمل التصميم البسيط.</p>
+    <div class="note">💡 <strong>ملاحظة للتجربة:</strong> هذه مطبعة خيالية ببيانات تجريبية. اضغط «اطلب عرض سعر» على أي منتج وستجد بياناتك محفوظة في عرض الموظفين أدناه — ولا تُرسَل أي رسالة فعلية لأي شخص.</div>
+    <div class="filters" id="filters" role="group" aria-label="تصفية المنتجات">
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">الكل</button>
+      <button class="chip" type="button" data-filter="cards" aria-pressed="false">كروت ومطبوعات ورقية</button>
+      <button class="chip" type="button" data-filter="large" aria-pressed="false">طباعة كبيرة ويافطات</button>
+      <button class="chip" type="button" data-filter="packaging" aria-pressed="false">تغليف وكرتون</button>
+      <button class="chip" type="button" data-filter="events" aria-pressed="false">مناسبات ودعوات</button>
+    </div>
+    <div class="grid" id="productGrid"></div>
+  </section>
+
+  <section id="quote">
+    <h2>احسب سعرك في ثوانٍ</h2>
+    <p class="sec-sub">اختر المنتج والكمية والإضافات، وسيظهر الإجمالي فورًا. السعر تقديري للتجربة.</p>
+    <div class="calc">
+      <div>
+        <div class="field">
+          <label for="calcProduct">المنتج</label>
+          <select id="calcProduct"></select>
+        </div>
+        <div class="field">
+          <label>الكمية</label>
+          <div class="qty-row" id="calcQty"></div>
+          <div class="hint" id="calcQtyHint"></div>
+        </div>
+        <div class="field">
+          <label>إضافات</label>
+          <div class="opts" id="calcOpts"></div>
+        </div>
+      </div>
+      <div>
+        <div class="total-box">
+          <div class="t-label">الإجمالي التقديري</div>
+          <div class="t-value num" id="calcTotal">—</div>
+          <div class="t-detail num" id="calcDetail"></div>
+          <div class="t-note">السعر يشمل التصميم البسيط والطباعة. التوصيل يُحسب حسب المنطقة عند تأكيد الطلب.</div>
+        </div>
+        <div style="margin-top:14px; text-align:center;">
+          <button class="btn btn-cyan" id="calcToOrder" type="button">اطلب بهذا السعر ←</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="portfolio">
+    <h2>من أعمالنا</h2>
+    <p class="sec-sub">نماذج توضيحية مرسومة داخل الصفحة — لا صور حقيقية لعملاء، لأن المطبعة خيالية.</p>
+    <div class="portfolio">
+      <div class="sample"><div class="art" style="background:#eaf4f5"><div class="mock-card"><b>أحمد محمد</b><span>محل أدوات كهربائية — سوهاج</span><span>0100 000 0000</span><i></i></div></div><div class="cap"><h3>كارت شخصي — محل تجاري</h3><p>وجهان، ورق 350 جم، سلوفان مطفي.</p></div></div>
+      <div class="sample"><div class="art" style="background:#f9e2ea"><div class="mock-flyer"><b>افتتاح كبير!</b><span>خصم 20% أول أسبوع<br>شارع الجمهورية — سوهاج</span></div></div><div class="cap"><h3>فلاير افتتاح محل</h3><p>مقاس A5، ورق كوشيه 150 جم، ألوان كاملة.</p></div></div>
+      <div class="sample"><div class="art" style="background:#dff0f2"><div class="mock-banner">بانر محل — 3 × 1 م</div></div><div class="cap"><h3>بانر فليكس لواجهة محل</h3><p>فليكس 13 أونصة، حلقات معدنية، تركيب اختياري.</p></div></div>
+      <div class="sample"><div class="art" style="background:#f8eed2"><div class="mock-box">علبة كرتون</div></div><div class="cap"><h3>علبة كرتون مطبوعة</h3><p>كرتون مضلع، طباعة وجه واحد أو وجهين.</p></div></div>
+      <div class="sample"><div class="art" style="background:#f3e3ee"><div class="mock-invite">دعوة زفاف</div></div><div class="cap"><h3>دعوة زفاف فاخرة</h3><p>ورق مقوّى، طباعة ذهبية، ظرف مرفق.</p></div></div>
+      <div class="sample"><div class="art" style="background:#ece7dd"><div class="mock-sign">يافطة محل مضيئة</div></div><div class="cap"><h3>يافطة محل مضيئة</h3><p>أكريليك + إضاءة LED، بالمتر.</p></div></div>
+    </div>
+  </section>
+
+  <section id="order">
+    <h2>اطلب عرض سعر</h2>
+    <p class="sec-sub">ثلاث خطوات فقط — وسيصلك تأكيد برقم مرجعي. لا تُرسَل أي رسالة واتساب فعلية؛ هذه تجربة فقط.</p>
+    <div class="steps" id="stepPills">
+      <div class="step-pill active" data-step="1">١ — المنتج والكمية</div>
+      <div class="step-pill" data-step="2">٢ — التفاصيل</div>
+      <div class="step-pill" data-step="3">٣ — بياناتك</div>
+    </div>
+    <div class="wizard" id="wizard">
+      <div id="step1">
+        <div class="field">
+          <label for="ordProduct">المنتج</label>
+          <select id="ordProduct"></select>
+        </div>
+        <div class="field">
+          <label>الكمية</label>
+          <div class="qty-row" id="ordQty"></div>
+        </div>
+        <div class="field">
+          <label>إضافات</label>
+          <div class="opts" id="ordOpts"></div>
+        </div>
+        <div class="total-box" style="margin-top:6px;">
+          <div class="t-label">الإجمالي التقديري</div>
+          <div class="t-value num" id="ordTotal">—</div>
+          <div class="t-detail num" id="ordDetail"></div>
+        </div>
+      </div>
+      <div id="step2" class="hidden">
+        <div class="field">
+          <label for="ordPaper">نوع الورق / الخامة</label>
+          <select id="ordPaper">
+            <option value="standard">قياسي (المذكور في المنتج)</option>
+            <option value="premium">فاخر (+15%)</option>
+            <option value="eco">اقتصادي (−10%)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ordDesign">التصميم</label>
+          <select id="ordDesign">
+            <option value="have">عندي تصميم جاهز (سأرسله على واتساب)</option>
+            <option value="need">أحتاج تصميمًا بسيطًا (مشمول في السعر)</option>
+            <option value="pro">أحتاج تصميمًا احترافيًا (+500 ج)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ordDelivery">الاستلام</label>
+          <select id="ordDelivery">
+            <option value="pickup">استلام من المطبعة — سوهاج</option>
+            <option value="sohag">توصيل داخل سوهاج (+50 ج)</option>
+            <option value="akhmim">توصيل أخميم / الكوثر (+80 ج)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ordNotes">ملاحظات (اختياري)</label>
+          <textarea id="ordNotes" rows="3" placeholder="مثال: أريد شعار المحل بالأحمر، والاستلام قبل الخميس."></textarea>
+        </div>
+      </div>
+      <div id="step3" class="hidden">
+        <div class="field" id="fName">
+          <label for="ordName">الاسم</label>
+          <input type="text" id="ordName" placeholder="مثال: محمد أحمد" />
+          <div class="error">من فضلك اكتب اسمك.</div>
+        </div>
+        <div class="field" id="fPhone">
+          <label for="ordPhone">رقم الموبايل (واتساب)</label>
+          <input type="tel" id="ordPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" />
+          <div class="hint">رقم مصري من 11 رقمًا يبدأ بـ 01 — للتجربة فقط، ولن يتصل بك أحد.</div>
+          <div class="error">رقم غير صحيح — يجب أن يكون 11 رقمًا ويبدأ بـ 01.</div>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="ordWhats" checked /> أفضّل التواصل على واتساب</label>
+        </div>
+      </div>
+      <div id="stepDone" class="hidden">
+        <div class="ref-line num" id="doneRef"></div>
+        <p style="text-align:center; margin:0 0 14px;">تم استلام طلب عرض السعر بنجاح ✅ — هذا رقمك المرجعي، احتفظ به.</p>
+        <div class="wa-mock">
+          <div class="wa-head">واتساب — مطبعة النيل (معاينة فقط)</div>
+          <div class="wa-bubble" id="doneBubble"></div>
+        </div>
+        <p class="no-send" style="margin-top:10px;">⚠️ لم تُرسَل أي رسالة فعلية — هذه معاينة لشكل الرسالة التي ستصل للمطبعة عند التشغيل الحقيقي.</p>
+        <div style="text-align:center; margin-top:14px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-outline" id="copyBtn" type="button">نسخ تفاصيل الطلب</button>
+          <button class="btn btn-cyan" id="newOrderBtn" type="button">طلب عرض سعر جديد</button>
+        </div>
+      </div>
+      <div class="nav" id="wizardNav">
+        <button class="btn btn-outline" id="prevBtn" type="button" disabled>← السابق</button>
+        <span class="spacer"></span>
+        <button class="btn btn-cyan" id="nextBtn" type="button">التالي →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="staffSection" class="staff">
+    <h2>عرض الموظفين — طلبات عروض الأسعار</h2>
+    <p class="sec-sub">لوحة داخلية تجريبية: كل طلب يُحفظ في هذا المتصفح فقط، ويمكن تغيير حالته. لا بيانات حقيقية هنا.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v num" id="kpiTotal">0</div><div class="l">إجمالي الطلبات</div></div>
+      <div class="kpi"><div class="v num" id="kpiNew">0</div><div class="l">جديدة بانتظار الرد</div></div>
+      <div class="kpi"><div class="v num" id="kpiConfirmed">0</div><div class="l">مؤكدة</div></div>
+      <div class="kpi"><div class="v num" id="kpiValue">0 ج</div><div class="l">قيمة تقديرية للطلبات</div></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المرجع</th><th>العميل</th><th>المنتج والكمية</th><th>الإجمالي</th><th>الحالة</th><th>إجراء</th></tr></thead>
+        <tbody id="staffRows"></tbody>
+      </table>
+      <p class="empty" id="staffEmpty">لا توجد طلبات بعد — جرّب تقديم طلب من نموذج «اطلب عرض سعر» أعلاه.</p>
+    </div>
+    <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="small-btn" id="seedBtn" type="button">إضافة 3 طلبات تجريبية للمعاينة</button>
+      <button class="small-btn" id="clearBtn" type="button">مسح كل الطلبات</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>مطبعة النيل للطباعة والإعلان</strong> — نموذج تجريبي مستقل من Lenu. كل الأسماء والأسعار والطلبات في هذه الصفحة خيالية ولأغراض العرض فقط.</p>
+    <p>سوهاج — شارع الجمهورية (عنوان تجريبي) • ساعات العمل التجريبية: السبت–الخميس 9 ص – 10 م</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ---------- data: demo products, demo EGP prices ---------- */
+var PRODUCTS = [
+  { id: "cards",    name: "كروت شخصية",        cat: "cards",     icon: "🪪", sw: "#dff0f2", specs: "مقاس 9×5 سم • ورق 350 جم • وجهان • سلوفان مطفي", unit: "لكل 1000 كارت", tiers: [500, 1000, 2000, 5000], prices: {500: 350, 1000: 450, 2000: 750, 5000: 1600}, opts: [{id:"lam", label:"سلوفان لامع بدل المطفي (+50 ج)", add: 50}, {id:"round", label:"زوايا مستديرة (+80 ج)", add: 80}] },
+  { id: "flyer",    name: "فلاير / بروشور A5",  cat: "cards",     icon: "📄", sw: "#f9e2ea", specs: "مقاس A5 • كوشيه 150 جم • وجهان • ألوان كاملة", unit: "لكل 1000 فلاير", tiers: [500, 1000, 2000, 5000], prices: {500: 650, 1000: 900, 2000: 1500, 5000: 3200}, opts: [{id:"a4", label:"مقاس A4 بدل A5 (+40%)", pct: 0.40}, {id:"fold", label:"طيّة واحدة (+120 ج)", add: 120}] },
+  { id: "banner",   name: "بانر فليكس",         cat: "large",     icon: "🖼️", sw: "#dff0f2", specs: "فليكس 13 أونصة • حلقات معدنية • طباعة ألوان كاملة", unit: "للمتر المربع", tiers: [1, 2, 3, 6], prices: {1: 180, 2: 340, 3: 480, 6: 900}, opts: [{id:"install", label:"تركيب على الواجهة (+150 ج)", add: 150}, {id:"double", label:"طباعة وجهين (+60%)", pct: 0.60}] },
+  { id: "rollup",   name: "رول أب (ستاند)",      cat: "large",     icon: "🎡", sw: "#f8eed2", specs: "مقاس 85×200 سم • ستاند ألومنيوم • طباعة عالية الجودة", unit: "للقطعة", tiers: [1, 2, 3, 5], prices: {1: 950, 2: 1750, 3: 2500, 5: 3900}, opts: [{id:"bag", label:"شنطة حمل (+80 ج)", add: 80}] },
+  { id: "sticker",  name: "ستيكرات / ملصقات",   cat: "cards",     icon: "🏷️", sw: "#e0f2e6", specs: "فينيل لاصق • قص حسب الشكل • مقاوم للماء", unit: "لكل 100 ستيكر", tiers: [100, 500, 1000, 2000], prices: {100: 120, 500: 400, 1000: 650, 2000: 1100}, opts: [{id:"diecut", label:"قص مخصّص حسب الشكل (+100 ج)", add: 100}] },
+  { id: "carton",   name: "علب كرتون مطبوعة",   cat: "packaging", icon: "📦", sw: "#f8eed2", specs: "كرتون مضلع • طباعة وجه واحد • مقاسات حسب الطلب", unit: "لكل 100 علبة", tiers: [100, 200, 500, 1000], prices: {100: 850, 200: 1500, 500: 3200, 1000: 5800}, opts: [{id:"twoside", label:"طباعة وجهين (+25%)", pct: 0.25}, {id:"window", label:"نافذة شفافة (+200 ج)", add: 200}] },
+  { id: "notebook", name: "نوت بوك / أجندة",    cat: "packaging", icon: "📓", sw: "#f3e3ee", specs: "غلاف مقوّى مطبوع • 100 صفحة • سلك معدني", unit: "لكل 100 نوت بوك", tiers: [50, 100, 200, 500], prices: {50: 900, 100: 1400, 200: 2400, 500: 5200}, opts: [{id:"logo", label:"شعار محفور/مذهّب (+300 ج)", add: 300}] },
+  { id: "invite",   name: "دعوات زفاف",         cat: "events",    icon: "💌", sw: "#f9e2ea", specs: "ورق مقوّى فاخر • طباعة ذهبية • ظرف مرفق", unit: "لكل 100 دعوة", tiers: [100, 200, 300, 500], prices: {100: 600, 200: 1000, 300: 1350, 500: 2000}, opts: [{id:"gold", label:"حبر ذهبي إضافي (+150 ج)", add: 150}, {id:"ribbon", label:"شريط ساتان (+100 ج)", add: 100}] },
+  { id: "sign",     name: "يافطة محل مضيئة",    cat: "large",     icon: "💡", sw: "#ece7dd", specs: "أكريليك + إضاءة LED • تصميم حسب الواجهة • تركيب", unit: "للمتر المربع", tiers: [1, 2, 3, 5], prices: {1: 650, 2: 1200, 3: 1700, 5: 2700}, opts: [{id:"install2", label:"تركيب وتوصيل كهرباء (+250 ج)", add: 250}] },
+  { id: "mug",      name: "طباعة مجات",          cat: "events",    icon: "☕", sw: "#e0f2e6", specs: "مج سيراميك • طباعة ثابتة • تصميمك أو تصميمنا", unit: "للقطعة", tiers: [12, 24, 50, 100], prices: {12: 600, 24: 1080, 50: 2000, 100: 3600}, opts: [{id:"both", label:"طباعة وجهين (+20%)", pct: 0.20}] },
+  { id: "tshirt",   name: "طباعة تيشيرتات",      cat: "events",    icon: "👕", sw: "#f3e3ee", specs: "تيشيرت قطن • طباعة ثابتة • مقاسات S–XXL • تصميمك أو تصميمنا", unit: "للقطعة", tiers: [12, 24, 50, 100], prices: {12: 900, 24: 1560, 50: 3000, 100: 5500}, opts: [{id:"both", label:"طباعة وجهين (+20%)", pct: 0.20}] }
+];
+var LS_KEY = "lenu-printing-demo-v1";
+var LS_SEQ = "lenu-printing-demo-seq-v1";
+
+function $(id) { return document.getElementById(id); }
+function fmt(n) { return n.toLocaleString("en-US") + " ج"; }
+function productById(id) { for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i]; return PRODUCTS[0]; }
+function loadOrders() { try { return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch (e) { return []; } }
+function saveOrders(list) { localStorage.setItem(LS_KEY, JSON.stringify(list)); }
+function nextRef() {
+  var n = parseInt(localStorage.getItem(LS_SEQ) || "1000", 10) + 1;
+  localStorage.setItem(LS_SEQ, String(n));
+  return "QTE-2026-" + n;
+}
+
+/* ---------- catalogue ---------- */
+var currentFilter = "all";
+function renderCatalogue() {
+  var grid = $("productGrid"); grid.innerHTML = "";
+  PRODUCTS.forEach(function (p) {
+    if (currentFilter !== "all" && p.cat !== currentFilter) return;
+    var firstTier = p.tiers[0];
+    var card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML =
+      '<div class="swatch" style="background:' + p.sw + '"><span aria-hidden="true">' + p.icon + '</span></div>' +
+      '<div class="body"><h3>' + p.name + '</h3>' +
+      '<p class="specs">' + p.specs + '</p>' +
+      '<div class="price-row"><span class="price num">' + fmt(p.prices[firstTier]) + '</span><small>' + p.unit + ' — يبدأ من ' + p.tiers[0] + '</small></div>' +
+      '<div class="actions"><button class="btn btn-cyan" type="button" data-order="' + p.id + '">اطلب عرض سعر</button>' +
+      '<button class="btn btn-outline" type="button" data-calc="' + p.id + '">احسب سعرك</button></div></div>';
+    grid.appendChild(card);
+  });
+  grid.querySelectorAll("[data-order]").forEach(function (b) {
+    b.addEventListener("click", function () { setOrderProduct(b.getAttribute("data-order")); document.getElementById("order").scrollIntoView({ behavior: "smooth" }); });
+  });
+  grid.querySelectorAll("[data-calc]").forEach(function (b) {
+    b.addEventListener("click", function () { setCalcProduct(b.getAttribute("data-calc")); document.getElementById("quote").scrollIntoView({ behavior: "smooth" }); });
+  });
+}
+$("filters").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-filter]"); if (!b) return;
+  currentFilter = b.getAttribute("data-filter");
+  document.querySelectorAll("#filters .chip").forEach(function (c) { c.setAttribute("aria-pressed", c === b ? "true" : "false"); });
+  renderCatalogue();
+});
+
+/* ---------- shared pricing ---------- */
+function calcPrice(p, qty, optIds) {
+  var base = p.prices[qty];
+  var total = base, notes = [];
+  (optIds || []).forEach(function (oid) {
+    p.opts.forEach(function (o) {
+      if (o.id === oid) {
+        if (o.pct) { total += Math.round(base * o.pct); notes.push(o.label); }
+        else { total += o.add; notes.push(o.label); }
+      }
+    });
+  });
+  return { total: total, base: base, notes: notes };
+}
+function qtyButtons(container, p, selected, onPick) {
+  container.innerHTML = "";
+  p.tiers.forEach(function (t) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "qty-btn num"; b.textContent = t.toLocaleString("en-US");
+    b.setAttribute("aria-pressed", t === selected ? "true" : "false");
+    b.addEventListener("click", function () { onPick(t); });
+    container.appendChild(b);
+  });
+}
+function optCheckboxes(container, p, checked, onChange) {
+  container.innerHTML = "";
+  p.opts.forEach(function (o) {
+    var lab = document.createElement("label");
+    var cb = document.createElement("input");
+    cb.type = "checkbox"; cb.value = o.id; cb.checked = checked.indexOf(o.id) !== -1;
+    cb.addEventListener("change", onChange);
+    lab.appendChild(cb);
+    lab.appendChild(document.createTextNode(" " + o.label));
+    container.appendChild(lab);
+  });
+  if (!p.opts.length) container.innerHTML = '<span style="color:var(--ink-soft)">لا إضافات متاحة لهذا المنتج.</span>';
+}
+
+/* ---------- calculator ---------- */
+var calcState = { product: "cards", qty: 500, opts: [] };
+function fillProductSelect(sel, selected) {
+  sel.innerHTML = "";
+  PRODUCTS.forEach(function (p) {
+    var o = document.createElement("option"); o.value = p.id; o.textContent = p.name; if (p.id === selected) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+function renderCalc() {
+  var p = productById(calcState.product);
+  fillProductSelect($("calcProduct"), calcState.product);
+  if (p.tiers.indexOf(calcState.qty) === -1) calcState.qty = p.tiers[0];
+  qtyButtons($("calcQty"), p, calcState.qty, function (t) { calcState.qty = t; renderCalc(); });
+  $("calcQtyHint").textContent = p.unit + " — السعر الأساسي " + fmt(p.prices[calcState.qty]) + " لكمية " + calcState.qty.toLocaleString("en-US");
+  optCheckboxes($("calcOpts"), p, calcState.opts, function () {
+    calcState.opts = Array.prototype.slice.call($("calcOpts").querySelectorAll("input:checked")).map(function (c) { return c.value; });
+    renderCalcTotal();
+  });
+  renderCalcTotal();
+}
+function renderCalcTotal() {
+  var p = productById(calcState.product);
+  var r = calcPrice(p, calcState.qty, calcState.opts);
+  $("calcTotal").textContent = fmt(r.total);
+  $("calcDetail").textContent = p.name + " × " + calcState.qty.toLocaleString("en-US") + " — أساسي " + fmt(r.base) + (r.notes.length ? " + " + r.notes.length + " إضافة" : "");
+}
+function setCalcProduct(id) { calcState.product = id; calcState.opts = []; renderCalc(); }
+$("calcProduct").addEventListener("change", function () { calcState.product = this.value; calcState.opts = []; renderCalc(); });
+$("calcToOrder").addEventListener("click", function () {
+  setOrderProduct(calcState.product);
+  orderState.qty = calcState.qty; orderState.opts = calcState.opts.slice();
+  renderOrder(); document.getElementById("order").scrollIntoView({ behavior: "smooth" });
+});
+
+/* ---------- order wizard ---------- */
+var orderState = { product: "cards", qty: 500, opts: [], step: 1, lastRef: null, lastOrder: null };
+function setOrderProduct(id) { orderState.product = id; orderState.opts = []; var p = productById(id); orderState.qty = p.tiers[0]; renderOrder(); }
+function renderOrder() {
+  var p = productById(orderState.product);
+  fillProductSelect($("ordProduct"), orderState.product);
+  if (p.tiers.indexOf(orderState.qty) === -1) orderState.qty = p.tiers[0];
+  qtyButtons($("ordQty"), p, orderState.qty, function (t) { orderState.qty = t; renderOrder(); });
+  optCheckboxes($("ordOpts"), p, orderState.opts, function () {
+    orderState.opts = Array.prototype.slice.call($("ordOpts").querySelectorAll("input:checked")).map(function (c) { return c.value; });
+    renderOrderTotal();
+  });
+  renderOrderTotal();
+}
+function orderTotal() {
+  var p = productById(orderState.product);
+  var r = calcPrice(p, orderState.qty, orderState.opts);
+  var paper = $("ordPaper").value, design = $("ordDesign").value, delivery = $("ordDelivery").value;
+  var total = r.total, extras = [];
+  if (paper === "premium") { total += Math.round(r.total * 0.15); extras.push("ورق فاخر +15%"); }
+  if (paper === "eco") { total -= Math.round(r.total * 0.10); extras.push("ورق اقتصادي −10%"); }
+  if (design === "pro") { total += 500; extras.push("تصميم احترافي +500 ج"); }
+  if (delivery === "sohag") { total += 50; extras.push("توصيل سوهاج +50 ج"); }
+  if (delivery === "akhmim") { total += 80; extras.push("توصيل أخميم/الكوثر +80 ج"); }
+  return { total: total, base: r.total, extras: extras, notes: r.notes };
+}
+function renderOrderTotal() {
+  var p = productById(orderState.product);
+  var r = orderTotal();
+  $("ordTotal").textContent = fmt(r.total);
+  $("ordDetail").textContent = p.name + " × " + orderState.qty.toLocaleString("en-US") + " — أساسي " + fmt(r.base) + (r.extras.length ? " + " + r.extras.join("، ") : "");
+}
+$("ordProduct").addEventListener("change", function () { setOrderProduct(this.value); });
+["ordPaper", "ordDesign", "ordDelivery"].forEach(function (id) { $(id).addEventListener("change", renderOrderTotal); });
+
+function showStep(n) {
+  orderState.step = n;
+  [1, 2, 3].forEach(function (s) { $("step" + s).classList.toggle("hidden", s !== n); });
+  document.querySelectorAll("#stepPills .step-pill").forEach(function (pill) {
+    var s = parseInt(pill.getAttribute("data-step"), 10);
+    pill.classList.toggle("active", s === n);
+    pill.classList.toggle("done", s < n);
+  });
+  $("prevBtn").disabled = n === 1;
+  $("nextBtn").textContent = n === 3 ? "تأكيد الطلب ✓" : "التالي →";
+  $("wizardNav").classList.toggle("hidden", false);
+}
+$("prevBtn").addEventListener("click", function () { if (orderState.step > 1) showStep(orderState.step - 1); });
+$("nextBtn").addEventListener("click", function () {
+  if (orderState.step === 3) { submitOrder(); return; }
+  showStep(orderState.step + 1);
+});
+function validPhone(v) { return /^01[0-9]{9}$/.test(v.replace(/[\s-]/g, "")); }
+function submitOrder() {
+  var name = $("ordName").value.trim();
+  var phone = $("ordPhone").value.trim();
+  var ok = true;
+  $("fName").classList.toggle("invalid", !name); if (!name) ok = false;
+  $("fPhone").classList.toggle("invalid", !validPhone(phone)); if (!validPhone(phone)) ok = false;
+  if (!ok) return;
+  var p = productById(orderState.product);
+  var r = orderTotal();
+  var ref = nextRef();
+  var order = {
+    ref: ref, name: name, phone: phone, whatsapp: $("ordWhats").checked,
+    product: p.name, productId: p.id, qty: orderState.qty,
+    paper: $("ordPaper").selectedOptions[0].textContent,
+    design: $("ordDesign").selectedOptions[0].textContent,
+    delivery: $("ordDelivery").selectedOptions[0].textContent,
+    notes: $("ordNotes").value.trim(), total: r.total,
+    extras: r.notes.concat(r.extras), status: "new",
+    date: new Date().toISOString().slice(0, 10)
+  };
+  var list = loadOrders(); list.unshift(order); saveOrders(list);
+  orderState.lastRef = ref; orderState.lastOrder = order;
+  $("doneRef").textContent = "رقمك المرجعي: " + ref;
+  $("doneBubble").textContent =
+    "السلام عليكم، أنا " + name + ".\n" +
+    "أريد عرض سعر: " + p.name + " — كمية " + orderState.qty.toLocaleString("en-US") + ".\n" +
+    "الخامة: " + order.paper + " | التصميم: " + order.design + " | الاستلام: " + order.delivery + ".\n" +
+    "الإجمالي التقديري: " + fmt(r.total) + ".\n" +
+    (order.notes ? "ملاحظات: " + order.notes + "\n" : "") +
+    "رقمي: " + phone + " — المرجع: " + ref;
+  [1, 2, 3].forEach(function (s) { $("step" + s).classList.add("hidden"); });
+  $("stepDone").classList.remove("hidden");
+  $("wizardNav").classList.add("hidden");
+  document.querySelectorAll("#stepPills .step-pill").forEach(function (pill) { pill.classList.remove("active"); pill.classList.add("done"); });
+  renderStaff();
+}
+$("copyBtn").addEventListener("click", function () {
+  var text = $("doneBubble").textContent;
+  function done() { $("copyBtn").textContent = "تم النسخ ✓"; setTimeout(function () { $("copyBtn").textContent = "نسخ تفاصيل الطلب"; }, 2000); }
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, done); }
+  else {
+    var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta); done();
+  }
+});
+$("newOrderBtn").addEventListener("click", function () {
+  $("stepDone").classList.add("hidden");
+  $("ordName").value = ""; $("ordPhone").value = ""; $("ordNotes").value = "";
+  $("fName").classList.remove("invalid"); $("fPhone").classList.remove("invalid");
+  showStep(1);
+});
+
+/* ---------- staff view ---------- */
+var STATUS_LABEL = { new: "جديد", contacted: "تم التواصل", confirmed: "مؤكد" };
+var STATUS_NEXT = { new: "contacted", contacted: "confirmed", confirmed: null };
+var STATUS_NEXT_LABEL = { new: "تأكيد التواصل", contacted: "تأكيد الطلب", confirmed: null };
+function renderStaff() {
+  var list = loadOrders();
+  $("kpiTotal").textContent = list.length;
+  $("kpiNew").textContent = list.filter(function (o) { return o.status === "new"; }).length;
+  $("kpiConfirmed").textContent = list.filter(function (o) { return o.status === "confirmed"; }).length;
+  $("kpiValue").textContent = fmt(list.reduce(function (s, o) { return s + o.total; }, 0));
+  var tbody = $("staffRows"); tbody.innerHTML = "";
+  $("staffEmpty").style.display = list.length ? "none" : "block";
+  list.forEach(function (o) {
+    var tr = document.createElement("tr");
+    var action = STATUS_NEXT[o.status]
+      ? '<button class="small-btn" type="button" data-advance="' + o.ref + '">' + STATUS_NEXT_LABEL[o.status] + '</button>'
+      : '<span style="color:var(--ink-soft)">—</span>';
+    tr.innerHTML =
+      '<td class="num"><strong>' + o.ref + '</strong><br><span style="color:var(--ink-soft)">' + o.date + '</span></td>' +
+      '<td>' + escapeHtml(o.name) + '<br><span class="num" dir="ltr" style="color:var(--ink-soft)">' + escapeHtml(o.phone) + '</span>' + (o.whatsapp ? ' • واتساب' : '') + '</td>' +
+      '<td>' + escapeHtml(o.product) + ' × <span class="num">' + o.qty.toLocaleString("en-US") + '</span><br><span style="color:var(--ink-soft)">' + escapeHtml(o.delivery) + '</span></td>' +
+      '<td class="num"><strong>' + fmt(o.total) + '</strong></td>' +
+      '<td><span class="badge ' + o.status + '">' + STATUS_LABEL[o.status] + '</span></td>' +
+      '<td>' + action + '</td>';
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll("[data-advance]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var list2 = loadOrders();
+      list2.forEach(function (o) { if (o.ref === b.getAttribute("data-advance")) o.status = STATUS_NEXT[o.status]; });
+      saveOrders(list2); renderStaff();
+    });
+  });
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+$("staffToggle").addEventListener("click", function () {
+  var sec = $("staffSection");
+  sec.classList.toggle("open");
+  this.textContent = sec.classList.contains("open") ? "إخفاء عرض الموظفين" : "عرض الموظفين";
+  if (sec.classList.contains("open")) { renderStaff(); sec.scrollIntoView({ behavior: "smooth" }); }
+});
+$("seedBtn").addEventListener("click", function () {
+  var list = loadOrders();
+  [["QTE-2026-901", "محمود علي", "01012345678", "كروت شخصية", 1000, 450, "new"],
+   ["QTE-2026-902", "سارة حسن", "01123456789", "بانر فليكس", 3, 480, "contacted"],
+   ["QTE-2026-903", "أحمد إبراهيم", "01234567890", "دعوات زفاف", 200, 1000, "confirmed"]].forEach(function (s) {
+    if (!list.some(function (o) { return o.ref === s[0]; })) {
+      list.unshift({ ref: s[0], name: s[1], phone: s[2], whatsapp: true, product: s[3], productId: "cards", qty: s[4], paper: "قياسي", design: "أحتاج تصميمًا بسيطًا", delivery: "استلام من المطبعة", notes: "", total: s[5], extras: [], status: s[6], date: "2026-12-10" });
+    }
+  });
+  saveOrders(list); renderStaff();
+});
+$("clearBtn").addEventListener("click", function () {
+  if (confirm("مسح كل طلبات العرض التجريبية؟")) { saveOrders([]); renderStaff(); }
+});
+
+/* ---------- init ---------- */
+renderCatalogue();
+renderCalc();
+renderOrder();
+showStep(1);
+renderStaff();
+</script>
+</body>
+</html>

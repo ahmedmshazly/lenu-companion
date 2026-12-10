@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {canRead,canCreate,canTransition,roleOf,makeRecord,amountMinor,initialStatus} from '../apps/api/domain.mjs';
+const a={uid:'a',role:'client'},b={uid:'b',role:'client'},admin={uid:'root',role:'admin'};const row={ownerUid:'a',visible:true,status:'sent'};
+test('default role cannot escalate',()=>assert.equal(roleOf({role:'owner'}),'client'));
+test('tenant isolation',()=>{assert.equal(canRead('client','a',row),true);assert.equal(canRead('client','b',row),false);assert.equal(canRead('client','a',{...row,visible:false}),false);assert.equal(canRead('staff','x',row),true)});
+test('clients can only submit requests and messages',()=>{assert.ok(canCreate('client','leads'));assert.ok(!canCreate('client','invoices'));assert.ok(!canCreate('client','quotes'))});
+test('record ignores spoofed client ownership',()=>{const r=makeRecord('leads',{title:'Test',ownerUid:'b',visible:false},a,'now');assert.equal(r.ownerUid,'a');assert.equal(r.visible,true)});
+test('staff draft without owner stays private',()=>assert.equal(makeRecord('quotes',{title:'Quote',visible:true},admin,'now').visible,false));
+test('quote response requires owner and legal transition',()=>{assert.ok(canTransition('client','a','quotes',row,'accepted'));assert.ok(!canTransition('client','b','quotes',row,'accepted'));assert.ok(!canTransition('client','a','quotes',row,'draft'));assert.ok(!canTransition('client','a','invoices',{...row,status:'issued'},'paid'))});
+test('invoice cannot jump to paid from draft',()=>assert.equal(canTransition('admin','root','invoices',{status:'draft'},'paid'),false));
+test('minor currency units',()=>{assert.equal(amountMinor(3,125050),375150);assert.throws(()=>amountMinor(1.5,100));assert.throws(()=>amountMinor(2,-1))});
+test('unknown collection is rejected',()=>assert.throws(()=>initialStatus('audit')));

@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>أكاديمية البوصلة — نموذج تسجيل تجريبي | Lenu Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f5; --surface:#ffffff; --surface2:#eef3f1; --ink:#14201d; --muted:#5b6b66;
+  --line:#dbe4e0; --teal:#0b6e5d; --teal-d:#084f43; --teal-soft:#e0f0eb;
+  --amber:#d97706; --amber-soft:#fdf0dc; --red:#b42318; --red-soft:#fdecea;
+  --green:#128c4a; --green-soft:#e3f4e9; --wa:#25d366; --wa-bg:#e7f8ee; --wa-bubble:#dcf8c6;
+  --shadow:0 10px 30px rgba(11,60,50,.08); --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1715; --surface:#182420; --surface2:#1e2d29; --ink:#eef4f1; --muted:#a7bab3;
+  --line:#2a3d37; --teal:#2fbf9f; --teal-d:#7fe3c8; --teal-soft:#14332c;
+  --amber:#f2a93b; --amber-soft:#3a2c12; --red:#ff8a7a; --red-soft:#3d1d19;
+  --green:#4ade80; --green-soft:#143324; --wa-bg:#12291c; --wa-bubble:#1f4030;
+  --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Tajawal','Cairo',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3,.font-head{font-family:'Cairo','Tajawal',sans-serif}
+button,[role="button"],select,input,textarea{font-family:inherit;min-height:44px}
+a{color:var(--teal)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+/* Demo banner */
+.demo-banner{background:#111c19;color:#fff;padding:10px 16px;font-size:.88rem}
+.demo-banner .wrap{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.demo-banner b{color:#ffd166}
+.demo-banner .tag{background:#ffd166;color:#1a1a1a;font-weight:800;border-radius:999px;padding:1px 10px;font-size:.78rem;white-space:nowrap}
+/* Hero */
+.hero{background:var(--teal-d);color:#fff;position:relative;overflow:hidden}
+@media (prefers-color-scheme: dark){.hero{background:#0a2e27}}
+.hero::after{content:"";position:absolute;inset-inline-end:-70px;top:-70px;width:300px;height:300px;border:34px solid rgba(255,255,255,.07);border-radius:50%}
+.hero::before{content:"";position:absolute;inset-inline-start:8%;bottom:-90px;width:190px;height:190px;border:22px solid rgba(255,209,102,.14);border-radius:50%}
+.hero-in{position:relative;z-index:1;padding-top:30px;padding-bottom:26px}
+.hero .brand{display:flex;align-items:center;gap:12px}
+.logo-mark{width:52px;height:52px;border-radius:14px;background:#ffd166;color:#123;display:grid;place-items:center;font-family:'Cairo';font-weight:900;font-size:1.5rem;flex:none}
+.hero h1{margin:0;font-size:1.65rem;font-weight:900;line-height:1.35}
+.hero .sub{opacity:.92;margin:2px 0 0;font-size:.95rem}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hstat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 14px;font-size:.88rem}
+.hstat b{display:block;font-size:1.15rem;font-family:'Cairo'}
+.hero p.lead{max-width:640px;margin:14px 0 0;font-size:1.02rem;opacity:.96}
+/* Nav */
+.topnav{position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.topnav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+.topnav .wrap::-webkit-scrollbar{display:none}
+.topnav button{flex:1 0 auto;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:.92rem}
+@media(max-width:640px){
+  .topnav .wrap{flex-wrap:wrap;overflow-x:visible}
+  .topnav button{flex:1 1 44%;font-size:.85rem;padding:8px 6px;white-space:normal}
+  .hero h1{font-size:1.28rem}
+  .hero p.lead{font-size:.96rem;overflow-wrap:break-word}
+  .hero .brand{align-items:flex-start}
+  .logo-mark{width:44px;height:44px;font-size:1.25rem}
+}
+html,body{overflow-x:clip}
+.topnav button.active{background:var(--teal);border-color:var(--teal);color:#fff}
+section{padding:30px 0 8px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sec-head h2{margin:0;font-size:1.45rem;font-weight:800}
+.sec-head p{margin:0;color:var(--muted);font-size:.94rem}
+.view{display:none}.view.active{display:block}
+/* Filters */
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);display:grid;gap:12px}
+.filters .row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:.9rem}
+.chip.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.filters select,.filters input[type=search]{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:.95rem;width:100%}
+.filters .grid2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.filters label{font-size:.82rem;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+@media(max-width:640px){.filters .grid2{grid-template-columns:1fr}}
+/* Course cards */
+.courses{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+@media(max-width:960px){.courses{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.courses{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.card-top{padding:16px 16px 0}
+.cat-badge{display:inline-block;font-size:.76rem;font-weight:800;border-radius:999px;padding:2px 10px;background:var(--teal-soft);color:var(--teal)}
+.card h3{margin:8px 0 4px;font-size:1.12rem;font-weight:800;line-height:1.5}
+.card .desc{color:var(--muted);font-size:.9rem;margin:0}
+.meta{padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;font-size:.88rem}
+.meta span{color:var(--muted)} .meta b{color:var(--ink);font-weight:700}
+.card-foot{margin-top:auto;padding:14px 16px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.price{font-family:'Cairo';font-weight:900;font-size:1.3rem;color:var(--teal-d)}
+.price small{display:block;font-family:'Tajawal';font-weight:500;font-size:.72rem;color:var(--muted)}
+.seats{font-size:.84rem;font-weight:700;border-radius:999px;padding:3px 10px}
+.seats.ok{background:var(--green-soft);color:var(--green)}
+.seats.low{background:var(--amber-soft);color:var(--amber)}
+.seats.full{background:var(--red-soft);color:var(--red)}
+.btn{border:0;border-radius:12px;padding:10px 18px;font-weight:800;cursor:pointer;font-size:.95rem;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-d)} .btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.btn.amber{background:var(--amber);color:#fff}
+.btn.small{padding:6px 12px;font-size:.85rem;min-height:38px}
+.empty{display:none;text-align:center;padding:34px 16px;background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);color:var(--muted);margin-top:18px}
+/* Wizard */
+.wizard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-top:16px}
+.steps{display:flex;gap:0;margin-bottom:20px;flex-wrap:wrap}
+.step{flex:1;min-width:110px;text-align:center;font-size:.84rem;font-weight:700;color:var(--muted);padding-bottom:10px;border-bottom:3px solid var(--line);position:relative}
+.step .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line);margin-inline-end:6px;font-family:'Cairo'}
+.step.active{color:var(--teal);border-color:var(--teal)} .step.active .n{background:var(--teal);color:#fff;border-color:var(--teal)}
+.step.done{color:var(--green);border-color:var(--green)} .step.done .n{background:var(--green);color:#fff;border-color:var(--green)}
+.wpanel{display:none}.wpanel.active{display:block}
+.slot-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:620px){.slot-list{grid-template-columns:1fr}}
+.slot{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;background:var(--surface);text-align:right;width:100%;font-size:.93rem}
+.slot.sel{border-color:var(--teal);background:var(--teal-soft)}
+.slot.full{opacity:.55;cursor:not-allowed}
+.slot b{display:block;font-size:1rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:620px){.form-grid{grid-template-columns:1fr}}
+.field label{display:block;font-weight:700;font-size:.9rem;margin-bottom:5px}
+.field input,.field select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--surface);color:var(--ink);font-size:1rem}
+.field .hint{font-size:.8rem;color:var(--muted);margin-top:3px}
+.field .err{display:none;font-size:.82rem;color:var(--red);margin-top:3px;font-weight:700}
+.field.invalid input{border-color:var(--red)} .field.invalid .err{display:block}
+.wiz-nav{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.summary-box{background:var(--surface2);border-radius:14px;padding:16px;display:grid;gap:6px;font-size:.96rem}
+.summary-box .r{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.summary-box .r:last-child{border:0}
+/* Confirmation + WhatsApp */
+.confirm{display:none;text-align:center;padding:10px 0}
+.confirm .check{width:74px;height:74px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;margin:0 auto 10px;font-size:2rem;font-weight:900}
+.refnum{font-family:'Cairo';font-weight:900;font-size:1.4rem;color:var(--teal-d);letter-spacing:.5px}
+.wa-preview{max-width:430px;margin:18px auto 0;background:var(--wa-bg);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:right}
+.wa-head{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.wa-avatar{width:40px;height:40px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;font-weight:900;flex:none}
+.wa-bubble{background:var(--wa-bubble);border-radius:12px;border-start-start-radius:2px;padding:12px 14px;font-size:.93rem;white-space:pre-line;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.wa-time{text-align:left;font-size:.72rem;color:var(--muted);margin-top:4px}
+.copy-row{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.toast{display:none;background:#14201d;color:#fff;border-radius:10px;padding:8px 16px;font-size:.88rem;margin-top:10px}
+.toast.show{display:inline-block}
+/* Schedule */
+.sched-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+@media(max-width:960px){.sched-wrap{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.sched-wrap{grid-template-columns:1fr}}
+.day-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.day-card h3{margin:0 0 10px;font-size:1.05rem;color:var(--teal-d);border-bottom:2px solid var(--teal-soft);padding-bottom:8px}
+.sess{border-inline-start:3px solid var(--teal);background:var(--surface2);border-radius:10px;padding:9px 12px;margin-bottom:8px;font-size:.88rem}
+.sess b{display:block;font-size:.94rem}
+.sess span{color:var(--muted)}
+.today-pill{background:var(--amber);color:#fff;font-size:.72rem;border-radius:999px;padding:1px 9px;font-weight:800;vertical-align:middle}
+/* Fees */
+.fees-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:16px;align-items:start}
+@media(max-width:860px){.fees-grid{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);font-size:.93rem}
+th,td{padding:11px 13px;text-align:right;border-bottom:1px solid var(--line)}
+th{background:var(--teal-soft);color:var(--teal-d);font-family:'Cairo';font-size:.88rem}
+tr:last-child td{border-bottom:0}
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.calc h3{margin:0 0 12px}
+.calc .out{background:var(--teal-soft);border-radius:12px;padding:14px;margin-top:14px;display:grid;gap:5px;font-size:.95rem}
+.calc .out .big{font-family:'Cairo';font-weight:900;font-size:1.25rem;color:var(--teal-d)}
+input[type=range]{width:100%;accent-color:var(--teal);min-height:32px}
+/* Staff */
+.staff-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+@media(max-width:960px){.staff-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.staff-grid{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.kpi .v{font-family:'Cairo';font-weight:900;font-size:1.7rem;color:var(--teal-d)}
+.kpi .l{color:var(--muted);font-size:.88rem}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
+@media(max-width:860px){.two-col{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.panel h3{margin:0 0 12px;font-size:1.08rem}
+.status{font-size:.78rem;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.status.paid{background:var(--green-soft);color:var(--green)}
+.status.deposit{background:var(--amber-soft);color:var(--amber)}
+.status.pending{background:var(--red-soft);color:var(--red)}
+.rem-item{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px dashed var(--line)}
+.rem-item:last-child{border:0}
+.rem-item .info{flex:1;font-size:.9rem}
+.rem-item .info span{color:var(--muted);display:block;font-size:.83rem}
+.rem-item.sent{opacity:.55}
+.rem-item.sent .btn{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.table-scroll{overflow-x:auto}
+@media(max-width:620px){
+  .enrol-table thead{display:none}
+  .enrol-table,.enrol-table tbody,.enrol-table tr,.enrol-table td{display:block;width:100%}
+  .enrol-table tr{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:10px 12px}
+  .enrol-table td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:10px}
+  .enrol-table td::before{content:attr(data-l);font-weight:700;color:var(--muted);font-size:.83rem}
+}
+footer{margin-top:44px;border-top:1px solid var(--line);background:var(--surface);padding:22px 0 30px;color:var(--muted);font-size:.88rem}
+.note{background:var(--amber-soft);border:1px solid var(--amber);border-radius:12px;padding:10px 14px;font-size:.88rem;margin-top:14px}
+</style>
+</head>
+<body>
+
+<div class="demo-banner" role="note">
+  <div class="wrap">
+    <span class="tag">نموذج تجريبي — DEMO</span>
+    <span>ده نموذج توضيحي مستقل من <b>Lenu</b> لعرض فكرة نظام تسجيل ومتابعة لأكاديمية تعليمية. <b>مش الموقع الرسمي لأي أكاديمية حقيقية</b> — الاسم والأسعار والبيانات كلها تجريبية وافتراضية لأغراض العرض فقط.</span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap hero-in">
+    <div class="brand">
+      <div class="logo-mark" aria-hidden="true">ب</div>
+      <div>
+        <h1>أكاديمية البوصلة التعليمية — سوهاج</h1>
+        <p class="sub">اسم وهمي لأغراض العرض التجريبي · كورسات للأطفال والشباب من ٤ لـ ١٨ سنة</p>
+      </div>
+    </div>
+    <p class="lead">احجز مكان ابنك أو بنتك في كورسات الإنجليزي والحساب الذهني والبرمجة واللغات، وتابع كل حاجة من موبايلك: المواعيد، المصروفات، ورسايل التذكير على واتساب — من غير ما تيجي الأكاديمية ولا تقف في طابور.</p>
+    <div class="hero-stats">
+      <div class="hstat"><b>١٢</b> كورس متاح دلوقتي</div>
+      <div class="hstat"><b>٤</b> أقسام رئيسية</div>
+      <div class="hstat"><b>من ٣٥٠ ج</b> أسعار تجريبية / شهر</div>
+      <div class="hstat"><b>واتساب</b> تأكيد وتذكير فوري</div>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="أقسام الصفحة">
+  <div class="wrap" id="navBtns">
+    <button class="active" data-view="catalogue">📚 الكورسات والتسجيل</button>
+    <button data-view="schedule">🗓️ جدول الحصص</button>
+    <button data-view="fees">💰 المصروفات والتقسيط</button>
+    <button data-view="staff">🧑‍💼 لوحة الموظفين</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ CATALOGUE + WIZARD ============ -->
+<div class="view active" id="view-catalogue">
+  <section aria-labelledby="cat-h">
+    <div class="sec-head">
+      <h2 id="cat-h">اختار الكورس المناسب</h2>
+      <p>كل الأسعار المعروضة <b>أسعار تجريبية (Demo)</b> بالجنيه المصري لأغراض العرض فقط.</p>
+    </div>
+
+    <div class="filters">
+      <div class="row" id="catChips" role="group" aria-label="تصنيف حسب القسم">
+        <button class="chip active" data-cat="all">الكل</button>
+        <button class="chip" data-cat="english">إنجليزي</button>
+        <button class="chip" data-cat="maths">حساب ذهني</button>
+        <button class="chip" data-cat="coding">برمجة وروبوتات</button>
+        <button class="chip" data-cat="languages">لغات</button>
+      </div>
+      <div class="grid2">
+        <div>
+          <label for="ageFilter">الفئة العمرية</label>
+          <select id="ageFilter">
+            <option value="all">كل الأعمار</option>
+            <option value="4-6">٤ – ٦ سنين (تمهيدي)</option>
+            <option value="7-9">٧ – ٩ سنين</option>
+            <option value="10-12">١٠ – ١٢ سنة</option>
+            <option value="13-15">١٣ – ١٥ سنة</option>
+            <option value="16-18">١٦ – ١٨ سنة</option>
+          </select>
+        </div>
+        <div>
+          <label for="searchBox">دَوَّر باسم الكورس</label>
+          <input type="search" id="searchBox" placeholder="مثال: فونكس، روبوتات، ألماني…">
+        </div>
+        <div>
+          <label for="sortSel">ترتيب حسب السعر</label>
+          <select id="sortSel">
+            <option value="none">الافتراضي</option>
+            <option value="asc">السعر: من الأقل للأعلى</option>
+            <option value="desc">السعر: من الأعلى للأقل</option>
+          </select>
+        </div>
+      </div>
+      <p style="margin:0;color:var(--muted);font-size:.88rem" id="resultCount"></p>
+    </div>
+
+    <div class="courses" id="courseGrid"></div>
+    <div class="empty" id="emptyState">مفيش كورسات مطابقة للبحث ده. جرّب تغيّر القسم أو الفئة العمرية.</div>
+  </section>
+
+  <section aria-labelledby="wiz-h" id="enrolSection">
+    <div class="sec-head">
+      <h2 id="wiz-h">التسجيل في ٤ خطوات</h2>
+      <p>بعد التأكيد هتوصلك رسالة واتساب فيها كل التفاصيل.</p>
+    </div>
+
+    <div class="wizard" id="wizard">
+      <div class="steps" id="stepsBar">
+        <div class="step active" data-s="1"><span class="n">١</span>الكورس</div>
+        <div class="step" data-s="2"><span class="n">٢</span>المجموعة والميعاد</div>
+        <div class="step" data-s="3"><span class="n">٣</span>بيانات الطالب</div>
+        <div class="step" data-s="4"><span class="n">٤</span>المراجعة والتأكيد</div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="wpanel active" data-p="1">
+        <p style="margin-top:0">اختار الكورس اللي عايز تسجّل فيه:</p>
+        <div class="field">
+          <label for="wizCourse">الكورس</label>
+          <select id="wizCourse"></select>
+        </div>
+        <div class="summary-box" id="wizCourseInfo" style="margin-top:14px"></div>
+        <div class="wiz-nav"><button class="btn" id="toStep2">التالي: اختيار المجموعة ←</button></div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="wpanel" data-p="2">
+        <p style="margin-top:0">اختار المجموعة والميعاد المناسب. المجموعات الكاملة مكتوب عليها «اكتملت» ومش هتقدر تختارها.</p>
+        <div class="slot-list" id="slotList"></div>
+        <p class="err" id="slotErr" style="display:none;color:var(--red);font-weight:700;font-size:.88rem">لازم تختار مجموعة الأول قبل ما تكمّل.</p>
+        <div class="wiz-nav">
+          <button class="btn ghost" data-back="1">→ رجوع</button>
+          <button class="btn" id="toStep3">التالي: بيانات الطالب ←</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="wpanel" data-p="3">
+        <div class="form-grid">
+          <div class="field" id="f-student">
+            <label for="inStudent">اسم الطالب (ثلاثي)</label>
+            <input id="inStudent" type="text" placeholder="مثال: يوسف أحمد محمد" autocomplete="name">
+            <p class="err">من فضلك اكتب اسم الطالب.</p>
+          </div>
+          <div class="field" id="f-age">
+            <label for="inAge">سن الطالب</label>
+            <input id="inAge" type="number" min="4" max="18" inputmode="numeric" placeholder="من ٤ لـ ١٨">
+            <p class="err">السن لازم يكون بين ٤ و ١٨ سنة.</p>
+          </div>
+          <div class="field" id="f-parent">
+            <label for="inParent">اسم ولي الأمر</label>
+            <input id="inParent" type="text" placeholder="مثال: أحمد محمد علي">
+            <p class="err">من فضلك اكتب اسم ولي الأمر.</p>
+          </div>
+          <div class="field" id="f-phone">
+            <label for="inPhone">رقم موبايل ولي الأمر (واتساب)</label>
+            <input id="inPhone" type="tel" inputmode="tel" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx" maxlength="11">
+            <p class="hint">رقم مصري من ١١ رقم بيبدأ بـ 010 أو 011 أو 012 أو 015 — عليه هتوصل رسالة التأكيد.</p>
+            <p class="err">الرقم مش مظبوط. اتأكد إنه ١١ رقم وبيبدأ بـ 010 / 011 / 012 / 015.</p>
+          </div>
+        </div>
+        <div class="wiz-nav">
+          <button class="btn ghost" data-back="2">→ رجوع</button>
+          <button class="btn" id="toStep4">التالي: مراجعة البيانات ←</button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="wpanel" data-p="4">
+        <p style="margin-top:0">راجع البيانات كويس قبل التأكيد:</p>
+        <div class="summary-box" id="summaryBox"></div>
+        <div class="note">💡 <b>ملحوظة تجريبية:</b> الضغط على «تأكيد التسجيل» هنا بيولّد رقم تسجيل ورسالة واتساب توضيحية بس — مفيش حجز حقيقي ولا دفع فعلي في النموذج ده.</div>
+        <div class="wiz-nav">
+          <button class="btn ghost" data-back="3">→ رجوع</button>
+          <button class="btn amber" id="submitBtn">✔ تأكيد التسجيل</button>
+        </div>
+      </div>
+
+      <!-- Confirmation -->
+      <div class="confirm" id="confirmBox">
+        <div class="check" aria-hidden="true">✓</div>
+        <h3 style="margin:0;font-size:1.3rem">تم التسجيل بنجاح! 🎉</h3>
+        <p style="margin:6px 0 0;color:var(--muted)">رقم التسجيل بتاعك هو</p>
+        <div class="refnum" id="refNum">—</div>
+        <p style="color:var(--muted);max-width:520px;margin:8px auto 0" id="confirmLine"></p>
+
+        <div class="wa-preview" aria-label="معاينة رسالة الواتساب">
+          <div class="wa-head">
+            <div class="wa-avatar" aria-hidden="true">ب</div>
+            <div><b>أكاديمية البوصلة (تجريبي)</b><br><span style="color:var(--muted);font-size:.8rem">متصل الآن · حساب واتساب تجريبي</span></div>
+          </div>
+          <div class="wa-bubble" id="waText"></div>
+          <div class="wa-time">الآن ✓✓</div>
+          <div class="copy-row">
+            <button class="btn small" id="copyBtn">📋 نسخ نص الرسالة</button>
+            <button class="btn small ghost" id="againBtn">تسجيل طالب تاني</button>
+          </div>
+          <span class="toast" id="copyToast">اتنسخت الرسالة ✔ تقدر تلزقها في أي مكان.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ SCHEDULE ============ -->
+<div class="view" id="view-schedule">
+  <section aria-labelledby="sch-h">
+    <div class="sec-head">
+      <h2 id="sch-h">جدول الحصص الأسبوعي</h2>
+      <p>أسماء المدرسين والقاعات وهمية لأغراض العرض. اليوم المظلَّل هو النهارده في الجدول التجريبي (السبت).</p>
+    </div>
+    <div class="sched-wrap" id="schedWrap"></div>
+    <div class="note">📌 الحصص بتتلغي أو تتعوض في الأجازات الرسمية، وأي تغيير في الميعاد بيتبعت لولي الأمر على واتساب قبلها بيوم على الأقل (في النموذج التجريبي ده الرسايل توضيحية بس).</div>
+  </section>
+</div>
+
+<!-- ============ FEES ============ -->
+<div class="view" id="view-fees">
+  <section aria-labelledby="fee-h">
+    <div class="sec-head">
+      <h2 id="fee-h">المصروفات وخيارات التقسيط</h2>
+      <p>كل الأرقام <b>أسعار تجريبية (Demo)</b> بالجنيه المصري.</p>
+    </div>
+    <div class="fees-grid">
+      <div class="table-scroll">
+        <table aria-label="جدول مصروفات الكورسات التجريبية">
+          <thead><tr><th>الكورس</th><th>إجمالي الكورس</th><th>مقدم الحجز</th><th>القسط الشهري</th></tr></thead>
+          <tbody id="feesBody"></tbody>
+        </table>
+        <div class="note">طريقة الدفع التجريبية: مقدم حجز عند التسجيل + باقي المبلغ على أقساط شهرية متساوية طول مدة الكورس. مفيش فوايد ولا رسوم إدارية في النموذج ده.</div>
+      </div>
+      <div class="calc" aria-labelledby="calc-h">
+        <h3 id="calc-h">🧮 حاسبة التقسيط</h3>
+        <div class="field">
+          <label for="calcCourse">اختار الكورس</label>
+          <select id="calcCourse"></select>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="calcMonths">عدد شهور التقسيط: <b id="monthsLbl">٣ شهور</b></label>
+          <input type="range" id="calcMonths" min="1" max="6" value="3" step="1">
+        </div>
+        <div class="field" style="margin-top:8px">
+          <label for="calcDeposit">مقدم الحجز (جنيه)</label>
+          <input type="number" id="calcDeposit" min="0" step="50" value="500" inputmode="numeric">
+        </div>
+        <div class="out" id="calcOut"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ STAFF ============ -->
+<div class="view" id="view-staff">
+  <section aria-labelledby="staff-h">
+    <div class="sec-head">
+      <h2 id="staff-h">لوحة الموظفين — نظرة النهارده</h2>
+      <p>بيانات تجريبية للعرض على إدارة الأكاديمية: الحصص، التسجيلات، التحصيل، وتذكيرات الواتساب.</p>
+    </div>
+
+    <div class="staff-grid">
+      <div class="kpi"><div class="v" id="kpiCollected">—</div><div class="l">اتحصّل النهارده (تجريبي)</div></div>
+      <div class="kpi"><div class="v" id="kpiPending">—</div><div class="l">لسه مستحق التحصيل</div></div>
+      <div class="kpi"><div class="v" id="kpiEnrol">—</div><div class="l">إجمالي التسجيلات</div></div>
+      <div class="kpi"><div class="v" id="kpiRemain">—</div><div class="l">تذكيرات واتساب لسه متبعتتش</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3>🗓️ مجموعات النهارده (السبت)</h3>
+        <div id="todayGroups"></div>
+      </div>
+      <div class="panel">
+        <h3>💬 تذكيرات واتساب <span style="color:var(--muted);font-size:.85rem" id="remCountLbl"></span></h3>
+        <div id="remList"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h3>📝 قايمة التسجيلات وحالة الدفع</h3>
+      <div class="table-scroll">
+        <table class="enrol-table" aria-label="قائمة التسجيلات التجريبية">
+          <thead><tr><th>رقم التسجيل</th><th>الطالب</th><th>الكورس / المجموعة</th><th>موبايل ولي الأمر</th><th>المبلغ</th><th>حالة الدفع</th></tr></thead>
+          <tbody id="enrolBody"></tbody>
+        </table>
+      </div>
+      <p style="color:var(--muted);font-size:.86rem;margin-bottom:0">أي تسجيل جديد من نموذج التسجيل في صفحة الكورسات بيظهر هنا على طول في نفس الجلسة (بيانات جلسة تجريبية، مش بتتحفظ بعد قفل الصفحة).</p>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0 0 6px"><b>أكاديمية البوصلة التعليمية</b> — اسم وهمي. الصفحة دي <b>نموذج تجريبي مستقل من Lenu</b> لعرض فكرة نظام تسجيل ومتابعة بالواتساب لمراكز التعليم في سوهاج، ومش الموقع الرسمي لأي أكاديمية أو مركز حقيقي.</p>
+    <p style="margin:0">كل الكورسات والأسعار وأسماء المدرسين والقاعات وأرقام التسجيل بيانات افتراضية مولّدة للعرض فقط، وأي تشابه مع بيانات حقيقية محض صدفة. لا يتم جمع أو حفظ أي بيانات شخصية حقيقية من النموذج ده.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ---------- Synthetic demo data ---------- */
+var CATS = { english:"إنجليزي", maths:"حساب ذهني", coding:"برمجة وروبوتات", languages:"لغات" };
+var COURSES = [
+ {id:"eng1", cat:"english", name:"إنجليزي تأسيسي — فونكس وقراءة", desc:"تأسيس قوي في النطق والقراءة من الصفر بأسلوب لعب وأنشطة.", age:"4-6", ageLbl:"٤ – ٦ سنين", level:"مبتدئ", months:3, sched:"السبت والتلات · ٤ – ٥:٣٠ م", price:350, seats:6},
+ {id:"eng2", cat:"english", name:"إنجليزي ابتدائي — محادثة وقواعد", desc:"محادثة يومية وقواعد مبسطة مع تدريب على الكتابة والاستماع.", age:"7-9", ageLbl:"٧ – ٩ سنين", level:"مستوى ٢", months:4, sched:"الأحد والأربع · ٥ – ٦:٣٠ م", price:450, seats:3},
+ {id:"eng3", cat:"english", name:"إنجليزي إعدادي — تأهيل للامتحانات", desc:"شرح منهج الإعدادي + تدريب مكثف على أسئلة الامتحانات.", age:"13-15", ageLbl:"١٣ – ١٥ سنة", level:"متوسط", months:4, sched:"الاتنين والخميس · ٦ – ٨ م", price:600, seats:9},
+ {id:"eng4", cat:"english", name:"محادثة إنجليزي للشباب", desc:"نوادي محادثة ومناقشات لتكسير حاجز الخوف من الكلام.", age:"16-18", ageLbl:"١٦ – ١٨ سنة", level:"متقدم", months:3, sched:"الجمعة · ٥ – ٧:٣٠ م", price:650, seats:12},
+ {id:"mat1", cat:"maths", name:"حساب ذهني (يوسي ماس) — مستوى أول", desc:"جمع وطرح سريع بالأباكوس وتنمية التركيز والذاكرة البصرية.", age:"7-9", ageLbl:"٧ – ٩ سنين", level:"مستوى ١", months:4, sched:"السبت والخميس · ٣ – ٤:٣٠ م", price:400, seats:2},
+ {id:"mat2", cat:"maths", name:"حساب ذهني — مستوى متقدم وضرب وقسمة", desc:"عمليات أسرع ومسابقات داخلية وتدريب على السرعة والدقة.", age:"10-12", ageLbl:"١٠ – ١٢ سنة", level:"مستوى ٣", months:4, sched:"الأحد والتلات · ٤ – ٥:٣٠ م", price:500, seats:7},
+ {id:"cod1", cat:"coding", name:"برمجة للأطفال — سكراتش وألعاب", desc:"أول خطوات البرمجة بصناعة ألعاب وقصص تفاعلية.", age:"7-9", ageLbl:"٧ – ٩ سنين", level:"مبتدئ", months:3, sched:"الأربع والسبت · ٥ – ٦:٣٠ م", price:550, seats:5},
+ {id:"cod2", cat:"coding", name:"روبوتات LEGO — بناء وبرمجة", desc:"بناء روبوتات حقيقية وبرمجتها لحل تحديات ومسابقات.", age:"10-12", ageLbl:"١٠ – ١٢ سنة", level:"متوسط", months:4, sched:"الاتنين والخميس · ٤ – ٦ م", price:750, seats:0},
+ {id:"cod3", cat:"coding", name:"بايثون للشباب — من الصفر", desc:"أساسيات بايثون ومشاريع عملية صغيرة وتأهيل لمسابقات البرمجة.", age:"13-15", ageLbl:"١٣ – ١٥ سنة", level:"مبتدئ → متوسط", months:5, sched:"الجمعة والسبت · ٦ – ٨ م", price:800, seats:8},
+ {id:"lan1", cat:"languages", name:"ألماني للأطفال — تأسيس", desc:"حروف وكلمات ومواقف يومية بأغاني وأنشطة حركية.", age:"10-12", ageLbl:"١٠ – ١٢ سنة", level:"A1", months:4, sched:"التلات والجمعة · ٤ – ٥:٣٠ م", price:500, seats:10},
+ {id:"lan2", cat:"languages", name:"فرنساوي إعدادي وثانوي", desc:"تأسيس ومراجعة منهج + تدريب على النطق والاستماع.", age:"13-15", ageLbl:"١٣ – ١٥ سنة", level:"A2", months:4, sched:"الأحد والأربع · ٦ – ٧:٣٠ م", price:550, seats:4},
+ {id:"lan3", cat:"languages", name:"ألماني للشباب — تأهيل سفر ودراسة", desc:"محادثة ومواقف حياتية وتأهيل لامتحانات معتمدة (محتوى تجريبي).", age:"16-18", ageLbl:"١٦ – ١٨ سنة", level:"A1 → A2", months:6, sched:"السبت والاتنين · ٧ – ٨:٣٠ م", price:900, seats:11}
+];
+var SLOTS = {
+ eng1:[["أ","السبت والتلات · ٤ م","أ/ سارة محمود","قاعة ١",4],["ب","الأحد والأربع · ١٢ ظ","أ/ سارة محمود","قاعة ١",0]],
+ eng2:[["أ","الأحد والأربع · ٥ م","مستر كريم عادل","قاعة ٢",3],["ب","السبت والاتنين · ٥ م","مستر كريم عادل","قاعة ٢",6]],
+ eng3:[["أ","الاتنين والخميس · ٦ م","مستر أحمد سمير","قاعة ٣",9],["ب","التلات والجمعة · ٦ م","مستر أحمد سمير","قاعة ٣",0]],
+ eng4:[["أ","الجمعة · ٥ م","مس نادين فؤاد","قاعة المؤتمرات",12]],
+ mat1:[["أ","السبت والخميس · ٣ م","أ/ منى خالد","قاعة ٢",2],["ب","الأحد والتلات · ٣ م","أ/ منى خالد","قاعة ٢",5]],
+ mat2:[["أ","الأحد والتلات · ٤ م","أ/ منى خالد","قاعة ١",7]],
+ cod1:[["أ","الأربع والسبت · ٥ م","م/ عمر الشريف","معمل الحاسب",5],["ب","الخميس والجمعة · ٥ م","م/ عمر الشريف","معمل الحاسب",0]],
+ cod2:[["أ","الاتنين والخميس · ٤ م","م/ عمر الشريف","معمل الروبوتات",0],["ب","السبت والتلات · ٤ م","م/ ليلى حسن","معمل الروبوتات",3]],
+ cod3:[["أ","الجمعة والسبت · ٦ م","م/ ليلى حسن","معمل الحاسب",8]],
+ lan1:[["أ","التلات والجمعة · ٤ م","فراو هبة رشاد","قاعة ٣",10]],
+ lan2:[["أ","الأحد والأربع · ٦ م","مدام دينا سامي","قاعة ١",4]],
+ lan3:[["أ","السبت والاتنين · ٧ م","فراو هبة رشاد","قاعة ٢",11]]
+};
+var SCHEDULE = [
+ {day:"السبت", today:true, items:[["٤:٠٠ م","حساب ذهني — مجموعة أ","أ/ منى خالد","قاعة ٢"],["٤:٠٠ م","ألماني للشباب — مجموعة أ","فراو هبة رشاد","قاعة ٢"],["٥:٠٠ م","برمجة سكراتش — مجموعة أ","م/ عمر الشريف","معمل الحاسب"],["٦:٠٠ م","بايثون للشباب — مجموعة أ","م/ ليلى حسن","معمل الحاسب"]]},
+ {day:"الأحد", items:[["٣:٠٠ م","حساب ذهني — مجموعة ب","أ/ منى خالد","قاعة ٢"],["٥:٠٠ م","إنجليزي ابتدائي — مجموعة أ","مستر كريم عادل","قاعة ٢"],["٦:٠٠ م","فرنساوي — مجموعة أ","مدام دينا سامي","قاعة ١"]]},
+ {day:"الاتنين", items:[["٤:٠٠ م","روبوتات LEGO — مجموعة أ","م/ عمر الشريف","معمل الروبوتات"],["٦:٠٠ م","إنجليزي إعدادي — مجموعة أ","مستر أحمد سمير","قاعة ٣"],["٧:٠٠ م","ألماني للشباب — مجموعة أ","فراو هبة رشاد","قاعة ٢"]]},
+ {day:"التلات", items:[["٤:٠٠ م","إنجليزي تأسيسي — مجموعة أ","أ/ سارة محمود","قاعة ١"],["٤:٠٠ م","ألماني أطفال — مجموعة أ","فراو هبة رشاد","قاعة ٣"],["٤:٠٠ م","حساب ذهني متقدم — مجموعة أ","أ/ منى خالد","قاعة ١"]]},
+ {day:"الأربع", items:[["٥:٠٠ م","برمجة سكراتش — مجموعة أ","م/ عمر الشريف","معمل الحاسب"],["٥:٠٠ م","إنجليزي ابتدائي — مجموعة أ","مستر كريم عادل","قاعة ٢"],["٦:٠٠ م","فرنساوي — مجموعة أ","مدام دينا سامي","قاعة ١"]]},
+ {day:"الخميس", items:[["٣:٠٠ م","حساب ذهني — مجموعة أ","أ/ منى خالد","قاعة ٢"],["٤:٠٠ م","روبوتات LEGO — مجموعة أ","م/ عمر الشريف","معمل الروبوتات"],["٦:٠٠ م","إنجليزي إعدادي — مجموعة أ","مستر أحمد سمير","قاعة ٣"]]},
+ {day:"الجمعة", items:[["٤:٠٠ م","ألماني أطفال — مجموعة أ","فراو هبة رشاد","قاعة ٣"],["٥:٠٠ م","محادثة إنجليزي للشباب","مس نادين فؤاد","قاعة المؤتمرات"],["٦:٠٠ م","بايثون للشباب — مجموعة أ","م/ ليلى حسن","معمل الحاسب"]]}
+];
+var enrolments = [
+ {ref:"ENR-2026-1041", student:"مريم خالد حسن", course:"إنجليزي ابتدائي — محادثة وقواعد", group:"مجموعة أ", phone:"01012345678", amount:1800, status:"paid"},
+ {ref:"ENR-2026-1042", student:"عمر مصطفى علي", course:"حساب ذهني (يوسي ماس) — مستوى أول", group:"مجموعة أ", phone:"01123456789", amount:1600, status:"deposit"},
+ {ref:"ENR-2026-1043", student:"حبيبة سامح رضوان", course:"برمجة للأطفال — سكراتش وألعاب", group:"مجموعة أ", phone:"01234567890", amount:1650, status:"paid"},
+ {ref:"ENR-2026-1044", student:"ياسين طارق محمود", course:"روبوتات LEGO — بناء وبرمجة", group:"مجموعة ب", phone:"01534567891", amount:3000, status:"pending"},
+ {ref:"ENR-2026-1045", student:"نور الدين وليد", course:"ألماني للأطفال — تأسيس", group:"مجموعة أ", phone:"01098765432", amount:2000, status:"deposit"},
+ {ref:"ENR-2026-1046", student:"سلمى إبراهيم حسن", course:"إنجليزي إعدادي — تأهيل للامتحانات", group:"مجموعة أ", phone:"01198765432", amount:2400, status:"paid"}
+];
+var reminders = [
+ {id:1, name:"والد ياسين طارق", phone:"01534567891", msg:"تذكير بموعد دفع مقدم حجز كورس الروبوتات (٧٥٠ ج تجريبي) — آخر ميعاد بكرة.", sent:false},
+ {id:2, name:"والدة عمر مصطفى", phone:"01123456789", msg:"تذكير بالحصة التعويضية لحساب ذهني يوم الخميس ٣ م بدل السبت.", sent:false},
+ {id:3, name:"والد نور الدين وليد", phone:"01098765432", msg:"تذكير بالاجتماع الشهري لأولياء أمور مجموعة الألماني يوم الجمعة ٦ م.", sent:false},
+ {id:4, name:"والدة مريم خالد", phone:"01012345678", msg:"رسالة شكر: تم استلام مصروفات كورس الإنجليزي بالكامل ✔", sent:true}
+];
+var STATUS_LBL = {paid:"مدفوع بالكامل", deposit:"مدفوع مقدم", pending:"لسه مستني الدفع"};
+var fmt = function(n){ return n.toLocaleString("ar-EG") + " ج"; };
+function $(id){ return document.getElementById(id); }
+function courseById(id){ for(var i=0;i<COURSES.length;i++) if(COURSES[i].id===id) return COURSES[i]; return null; }
+function totalOf(c){ return c.price * c.months; }
+function depositOf(c){ return Math.round(totalOf(c)*0.25/50)*50; }
+
+/* ---------- Nav ---------- */
+var navBtns = $("navBtns").querySelectorAll("button");
+navBtns.forEach(function(b){ b.addEventListener("click", function(){
+  navBtns.forEach(function(x){ x.classList.remove("active"); }); b.classList.add("active");
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+  $("view-"+b.getAttribute("data-view")).classList.add("active");
+  window.scrollTo({top:0, behavior:"smooth"});
+});});
+
+/* ---------- Catalogue ---------- */
+var state = { cat:"all", age:"all", q:"", sort:"none" };
+function seatsCls(s){ return s===0 ? "full" : (s<=3 ? "low" : "ok"); }
+function seatsLbl(s){ return s===0 ? "اكتملت المجموعات" : (s<=3 ? "فاضل " + s + " أماكن بس!" : "فاضل " + s + " مكان"); }
+function renderCourses(){
+  var list = COURSES.filter(function(c){
+    return (state.cat==="all"||c.cat===state.cat) && (state.age==="all"||c.age===state.age) && (!state.q || c.name.indexOf(state.q)>-1 || c.desc.indexOf(state.q)>-1);
+  });
+  if(state.sort==="asc") list = list.slice().sort(function(a,b){return a.price-b.price;});
+  if(state.sort==="desc") list = list.slice().sort(function(a,b){return b.price-a.price;});
+  $("courseGrid").innerHTML = list.map(function(c){
+    return '<article class="card"><div class="card-top"><span class="cat-badge">'+CATS[c.cat]+'</span><h3>'+c.name+'</h3><p class="desc">'+c.desc+'</p></div>'
+    + '<div class="meta"><div><span>الفئة العمرية</span><br><b>'+c.ageLbl+'</b></div><div><span>المستوى</span><br><b>'+c.level+'</b></div>'
+    + '<div><span>المدة</span><br><b>'+c.months+' شهور</b></div><div><span>المواعيد</span><br><b>'+c.sched+'</b></div></div>'
+    + '<div class="card-foot"><div class="price">'+c.price.toLocaleString("ar-EG")+' ج<small>سعر تجريبي / شهر · الإجمالي '+fmt(totalOf(c))+'</small></div>'
+    + '<span class="seats '+seatsCls(c.seats)+'">'+seatsLbl(c.seats)+'</span></div>'
+    + '<div style="padding:0 16px 16px"><button class="btn" style="width:100%" data-enrol="'+c.id+'" '+(c.seats===0?'disabled':'')+'>'+(c.seats===0?'المجموعات كاملة دلوقتي':'سجّل في الكورس ده')+'</button></div></article>';
+  }).join("");
+  $("emptyState").style.display = list.length ? "none" : "block";
+  $("resultCount").textContent = "بنعرض " + list.length + " من " + COURSES.length + " كورس.";
+  $("courseGrid").querySelectorAll("[data-enrol]").forEach(function(btn){
+    btn.addEventListener("click", function(){ startEnrol(btn.getAttribute("data-enrol")); });
+  });
+}
+$("catChips").querySelectorAll(".chip").forEach(function(ch){ ch.addEventListener("click", function(){
+  $("catChips").querySelectorAll(".chip").forEach(function(x){x.classList.remove("active");}); ch.classList.add("active");
+  state.cat = ch.getAttribute("data-cat"); renderCourses();
+});});
+$("ageFilter").addEventListener("change", function(){ state.age = this.value; renderCourses(); });
+$("searchBox").addEventListener("input", function(){ state.q = this.value.trim(); renderCourses(); });
+$("sortSel").addEventListener("change", function(){ state.sort = this.value; renderCourses(); });
+
+/* ---------- Wizard ---------- */
+var wiz = { step:1, courseId:COURSES[0].id, slot:null };
+var wizCourseSel = $("wizCourse");
+wizCourseSel.innerHTML = COURSES.map(function(c){ return '<option value="'+c.id+'">'+c.name+' — '+c.price.toLocaleString("ar-EG")+' ج/شهر (تجريبي)</option>'; }).join("");
+function renderWizCourse(){
+  var c = courseById(wiz.courseId);
+  $("wizCourseInfo").innerHTML =
+    '<div class="r"><span>القسم</span><b>'+CATS[c.cat]+'</b></div>'
+    + '<div class="r"><span>الفئة العمرية / المستوى</span><b>'+c.ageLbl+' · '+c.level+'</b></div>'
+    + '<div class="r"><span>المدة والمواعيد</span><b>'+c.months+' شهور · '+c.sched+'</b></div>'
+    + '<div class="r"><span>السعر التجريبي</span><b>'+c.price.toLocaleString("ar-EG")+' ج/شهر — الإجمالي '+fmt(totalOf(c))+'</b></div>';
+  renderSlots();
+}
+function renderSlots(){
+  var slots = SLOTS[wiz.courseId] || [];
+  wiz.slot = null;
+  $("slotList").innerHTML = slots.map(function(s,i){
+    var full = s[4]===0;
+    return '<button type="button" class="slot'+(full?' full':'')+'" data-slot="'+i+'" '+(full?'disabled':'')+'><b>مجموعة '+s[0]+(full?' — اكتملت ⛔':'')+'</b>'+s[1]+'<br>المدرس: '+s[2]+' · '+s[3]+'<br>'+(full?'مفيش أماكن فاضية في المجموعة دي':('فاضل '+s[4]+' أماكن'))+'</button>';
+  }).join("");
+  $("slotList").querySelectorAll(".slot:not(.full)").forEach(function(el){
+    el.addEventListener("click", function(){
+      $("slotList").querySelectorAll(".slot").forEach(function(x){x.classList.remove("sel");});
+      el.classList.add("sel"); wiz.slot = parseInt(el.getAttribute("data-slot"),10); $("slotErr").style.display="none";
+    });
+  });
+}
+wizCourseSel.addEventListener("change", function(){ wiz.courseId = this.value; renderWizCourse(); });
+function goStep(n){
+  wiz.step = n;
+  document.querySelectorAll(".wpanel").forEach(function(p){ p.classList.toggle("active", parseInt(p.getAttribute("data-p"),10)===n); });
+  document.querySelectorAll("#stepsBar .step").forEach(function(s){
+    var sn = parseInt(s.getAttribute("data-s"),10);
+    s.classList.toggle("active", sn===n); s.classList.toggle("done", sn<n);
+  });
+  $("confirmBox").style.display = "none";
+  document.querySelectorAll(".wpanel").forEach(function(p){ if(parseInt(p.getAttribute("data-p"),10)===n) p.style.display=""; });
+  if(n===4) renderSummary();
+  $("wizard").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function startEnrol(courseId){
+  wiz.courseId = courseId; wizCourseSel.value = courseId; renderWizCourse();
+  document.querySelectorAll(".wpanel").forEach(function(p){ p.style.display=""; });
+  goStep(1);
+  $("enrolSection").scrollIntoView({behavior:"smooth"});
+}
+$("toStep2").addEventListener("click", function(){ goStep(2); });
+$("toStep3").addEventListener("click", function(){
+  if(wiz.slot===null){ $("slotErr").style.display="block"; return; } goStep(3);
+});
+document.querySelectorAll("[data-back]").forEach(function(b){ b.addEventListener("click", function(){ goStep(parseInt(b.getAttribute("data-back"),10)); }); });
+function setInvalid(id, bad){ $(id).classList.toggle("invalid", bad); return !bad; }
+$("toStep4").addEventListener("click", function(){
+  var ok = true;
+  ok = setInvalid("f-student", $("inStudent").value.trim().length < 3) && ok;
+  var age = parseInt($("inAge").value,10);
+  ok = setInvalid("f-age", !(age>=4 && age<=18)) && ok;
+  ok = setInvalid("f-parent", $("inParent").value.trim().length < 3) && ok;
+  ok = setInvalid("f-phone", !/^01[0125][0-9]{8}$/.test($("inPhone").value.trim())) && ok;
+  if(ok) goStep(4);
+});
+function slotData(){ return (SLOTS[wiz.courseId]||[])[wiz.slot]; }
+function renderSummary(){
+  var c = courseById(wiz.courseId), s = slotData();
+  $("summaryBox").innerHTML =
+    '<div class="r"><span>الكورس</span><b>'+c.name+'</b></div>'
+    + '<div class="r"><span>المجموعة والميعاد</span><b>مجموعة '+s[0]+' · '+s[1]+'</b></div>'
+    + '<div class="r"><span>المدرس / القاعة</span><b>'+s[2]+' · '+s[3]+'</b></div>'
+    + '<div class="r"><span>اسم الطالب</span><b>'+$("inStudent").value.trim()+' ('+$("inAge").value.trim()+' سنين)</b></div>'
+    + '<div class="r"><span>ولي الأمر</span><b>'+$("inParent").value.trim()+'</b></div>'
+    + '<div class="r"><span>موبايل الواتساب</span><b dir="ltr">'+$("inPhone").value.trim()+'</b></div>'
+    + '<div class="r"><span>إجمالي الكورس (تجريبي)</span><b>'+fmt(totalOf(c))+' — مقدم حجز '+fmt(depositOf(c))+'</b></div>';
+}
+var lastWaMsg = "";
+$("submitBtn").addEventListener("click", function(){
+  var c = courseById(wiz.courseId), s = slotData();
+  var ref = "ENR-2026-" + (1047 + Math.floor(Math.random()*400));
+  var student = $("inStudent").value.trim(), parent = $("inParent").value.trim(), phone = $("inPhone").value.trim();
+  $("refNum").textContent = ref;
+  $("confirmLine").textContent = "شكرًا يا " + parent + "! حجزنا مكان " + student + " في " + c.name + ". هتوصلك رسالة التأكيد دي على واتساب رقم " + phone + ".";
+  lastWaMsg = "أهلًا " + parent + " 🌟\nتم تأكيد تسجيل " + student + " في أكاديمية البوصلة التعليمية (نموذج تجريبي).\n\n📚 الكورس: " + c.name + "\n👥 المجموعة: مجموعة " + s[0] + " — " + s[1] + "\n🧑‍🏫 المدرس: " + s[2] + " · " + s[3] + "\n🔖 رقم التسجيل: " + ref + "\n💰 إجمالي الكورس (سعر تجريبي): " + totalOf(c).toLocaleString("ar-EG") + " جنيه — مقدم الحجز: " + depositOf(c).toLocaleString("ar-EG") + " جنيه.\n\nمن فضلك احتفظ برقم التسجيل، ولو حصل أي تغيير في الميعاد هنبلغك هنا على واتساب. بالتوفيق لـ " + student + "! 🎉";
+  $("waText").textContent = lastWaMsg;
+  document.querySelectorAll(".wpanel").forEach(function(p){ p.style.display="none"; });
+  document.querySelectorAll("#stepsBar .step").forEach(function(x){ x.classList.remove("active"); x.classList.add("done"); });
+  $("confirmBox").style.display = "block";
+  enrolments.unshift({ref:ref, student:student, course:c.name, group:"مجموعة "+s[0], phone:phone, amount:totalOf(c), status:"pending"});
+  renderStaff();
+  $("confirmBox").scrollIntoView({behavior:"smooth", block:"center"});
+});
+$("copyBtn").addEventListener("click", function(){
+  function done(){ $("copyToast").classList.add("show"); setTimeout(function(){ $("copyToast").classList.remove("show"); }, 2600); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(lastWaMsg).then(done, function(){ fallback(); }); } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement("textarea"); ta.value = lastWaMsg; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} document.body.removeChild(ta); done();
+  }
+});
+$("againBtn").addEventListener("click", function(){
+  $("inStudent").value=""; $("inAge").value=""; $("inParent").value=""; $("inPhone").value="";
+  document.querySelectorAll(".wpanel").forEach(function(p){ p.style.display=""; });
+  goStep(1);
+});
+
+/* ---------- Schedule ---------- */
+$("schedWrap").innerHTML = SCHEDULE.map(function(d){
+  return '<div class="day-card"><h3>'+d.day+(d.today?' <span class="today-pill">النهارده</span>':'')+'</h3>'
+   + d.items.map(function(it){ return '<div class="sess"><b>'+it[1]+'</b>'+it[0]+' · '+it[2]+'<br><span>'+it[3]+'</span></div>'; }).join("") + '</div>';
+}).join("");
+$("todayGroups").innerHTML = SCHEDULE[0].items.map(function(it){
+  return '<div class="sess"><b>'+it[1]+'</b>'+it[0]+' · '+it[2]+'<br><span>'+it[3]+'</span></div>';
+}).join("");
+
+/* ---------- Fees + calculator ---------- */
+$("feesBody").innerHTML = COURSES.map(function(c){
+  var rest = totalOf(c)-depositOf(c), monthly = Math.round(rest/c.months);
+  return '<tr><td><b>'+c.name+'</b><br><span style="color:var(--muted);font-size:.83rem">'+c.months+' شهور × '+c.price.toLocaleString("ar-EG")+' ج</span></td><td>'+fmt(totalOf(c))+'</td><td>'+fmt(depositOf(c))+'</td><td>'+fmt(monthly)+' × '+c.months+'</td></tr>';
+}).join("");
+var calcSel = $("calcCourse");
+calcSel.innerHTML = COURSES.map(function(c){ return '<option value="'+c.id+'">'+c.name+'</option>'; }).join("");
+function renderCalc(){
+  var c = courseById(calcSel.value), months = parseInt($("calcMonths").value,10);
+  var dep = Math.max(0, Math.min(parseInt($("calcDeposit").value,10)||0, totalOf(c)));
+  var rest = totalOf(c)-dep, monthly = months>0 ? Math.ceil(rest/months) : rest;
+  $("monthsLbl").textContent = months + (months===1 ? " شهر" : " شهور");
+  $("calcOut").innerHTML = '<div>إجمالي الكورس (تجريبي): <b>'+fmt(totalOf(c))+'</b></div>'
+    + '<div>مقدم الحجز عند التسجيل: <b>'+fmt(dep)+'</b></div>'
+    + '<div>الباقي: <b>'+fmt(rest)+'</b> على '+months+' قسط</div>'
+    + '<div class="big">القسط الشهري: '+fmt(monthly)+'</div>'
+    + '<div style="color:var(--muted);font-size:.83rem">حساب توضيحي من غير فوايد أو رسوم — الأرقام النهائية بتتأكد عند التسجيل الفعلي.</div>';
+}
+calcSel.addEventListener("change", renderCalc);
+$("calcMonths").addEventListener("input", renderCalc);
+$("calcDeposit").addEventListener("input", renderCalc);
+
+/* ---------- Staff ---------- */
+function renderStaff(){
+  var collected = 0, pending = 0;
+  enrolments.forEach(function(e){
+    if(e.status==="paid") collected += e.amount;
+    else if(e.status==="deposit") collected += Math.round(e.amount*0.25);
+    if(e.status!=="paid") pending += (e.status==="deposit" ? Math.round(e.amount*0.75) : e.amount);
+  });
+  $("kpiCollected").textContent = fmt(collected);
+  $("kpiPending").textContent = fmt(pending);
+  $("kpiEnrol").textContent = enrolments.length.toLocaleString("ar-EG") + " طالب";
+  var remain = reminders.filter(function(r){ return !r.sent; }).length;
+  $("kpiRemain").textContent = remain.toLocaleString("ar-EG") + " تذكير";
+  $("remCountLbl").textContent = "— اتبعت " + (reminders.length-remain) + " من " + reminders.length;
+  $("enrolBody").innerHTML = enrolments.map(function(e){
+    return '<tr><td data-l="رقم التسجيل"><b>'+e.ref+'</b></td><td data-l="الطالب">'+e.student+'</td><td data-l="الكورس">'+e.course+'<br><span style="color:var(--muted);font-size:.83rem">'+e.group+'</span></td><td data-l="الموبايل"><span dir="ltr">'+e.phone+'</span></td><td data-l="المبلغ">'+fmt(e.amount)+'</td><td data-l="حالة الدفع"><span class="status '+e.status+'">'+STATUS_LBL[e.status]+'</span></td></tr>';
+  }).join("");
+  $("remList").innerHTML = reminders.map(function(r){
+    return '<div class="rem-item'+(r.sent?' sent':'')+'"><div class="info"><b>'+r.name+'</b> · <span dir="ltr" style="display:inline">'+r.phone+'</span><span>'+r.msg+'</span></div>'
+     + '<button class="btn small" data-rem="'+r.id+'" '+(r.sent?'disabled':'')+'>'+(r.sent?'اتبعت ✔':'تحديد كمُرسَل')+'</button></div>';
+  }).join("");
+  $("remList").querySelectorAll("[data-rem]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = parseInt(b.getAttribute("data-rem"),10);
+      reminders.forEach(function(r){ if(r.id===id) r.sent = true; });
+      renderStaff();
+    });
+  });
+}
+
+/* ---------- Init ---------- */
+renderCourses();
+renderWizCourse();
+renderCalc();
+renderStaff();
+</script>
+</body>
+</html>

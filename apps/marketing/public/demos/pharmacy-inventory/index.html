@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>صيدليات النيل التجريبية — مخزون وتوصيل | Lenu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f7f5; --surface:#ffffff; --surface2:#eef4f1; --ink:#14231e; --muted:#5b6f67;
+  --line:#d8e3de; --teal:#0e7a5f; --teal-dark:#0a5c48; --teal-soft:#e2f2ec;
+  --amber:#b45309; --amber-bg:#fdf3e0; --red:#b3261e; --red-bg:#fdecea;
+  --green-wa:#e7f6ec; --wa-head:#075e54; --wa-bubble:#dcf8c6;
+  --shadow:0 2px 10px rgba(10,40,30,.08); --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1714; --surface:#182420; --surface2:#1e2d28; --ink:#e8f0ec; --muted:#9db3aa;
+    --line:#2c4038; --teal:#2fbf9a; --teal-dark:#25a583; --teal-soft:#173a30;
+    --amber:#f0b35c; --amber-bg:#3a2c12; --red:#ff9d94; --red-bg:#3d1d1a;
+    --green-wa:#12291e; --wa-head:#0b3d35; --wa-bubble:#1d3a2a;
+    --shadow:0 2px 10px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:1rem}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 48px}
+
+/* ===== Demo banner ===== */
+.demo-banner{background:var(--wa-head);color:#fff;padding:10px 16px;font-size:.92rem}
+.demo-banner .inner{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
+.demo-banner b{font-weight:700}
+.demo-banner .tag{background:#fff;color:#075e54;border-radius:999px;padding:1px 10px;font-size:.8rem;font-weight:700}
+
+/* ===== Header ===== */
+header.site{padding:22px 0 6px}
+header.site h1{font-size:1.65rem;margin:0 0 4px;line-height:1.35}
+header.site h1 .plus{color:var(--teal)}
+header.site p.sub{margin:0;color:var(--muted);font-size:.98rem;max-width:640px}
+.chain-note{margin-top:8px;font-size:.85rem;color:var(--muted)}
+
+/* ===== View tabs ===== */
+.view-tabs{display:flex;gap:8px;margin:18px 0 6px;flex-wrap:wrap}
+.view-tabs button{flex:1 1 160px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:1.02rem;font-weight:600;min-height:48px}
+.view-tabs button[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.view-tabs button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* ===== Generic ===== */
+section.block{margin-top:26px}
+section.block>h2{font-size:1.25rem;margin:0 0 4px}
+section.block>p.lead{margin:0 0 14px;color:var(--muted);font-size:.95rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.btn{border:none;border-radius:10px;padding:8px 16px;font-size:.95rem;font-weight:600;background:var(--teal);color:#fff;min-height:44px}
+.btn:hover{background:var(--teal-dark)}
+.btn.ghost{background:var(--surface);color:var(--teal);border:2px solid var(--teal)}
+.btn.small{min-height:40px;padding:6px 12px;font-size:.88rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.8rem;font-weight:600}
+.pill.ok{background:var(--teal-soft);color:var(--teal-dark)}
+@media (prefers-color-scheme: dark){.pill.ok{color:var(--teal)}}
+.pill.low{background:var(--amber-bg);color:var(--amber)}
+.pill.out{background:var(--red-bg);color:var(--red)}
+.pill.new{background:var(--teal-soft);color:var(--teal-dark)}
+.pill.prep{background:var(--amber-bg);color:var(--amber)}
+.pill.outd{background:#e3ecfd;color:#1d4ed8}
+.pill.done{background:var(--teal-soft);color:var(--teal-dark)}
+@media (prefers-color-scheme: dark){.pill.outd{background:#1c2c4a;color:#9db9f5}.pill.new,.pill.done{color:var(--teal)}}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+
+/* ===== Catalogue controls ===== */
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.controls .search{flex:1 1 240px}
+.controls input[type="search"],.controls select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.chips button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:.92rem;font-weight:500;min-height:40px}
+.chips button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* ===== Product grid ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.prod{padding:16px;display:flex;flex-direction:column;gap:8px}
+.prod h3{margin:0;font-size:1.05rem;line-height:1.45}
+.prod .desc{margin:0;color:var(--muted);font-size:.88rem;flex:0}
+.prod .price{font-size:1.2rem;font-weight:700;color:var(--teal-dark)}
+@media (prefers-color-scheme: dark){.prod .price{color:var(--teal)}}
+.prod .price .cur{font-size:.85rem;font-weight:500;color:var(--muted)}
+.stock-list{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:.86rem}
+.stock-list li{display:flex;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding-top:4px}
+.prod .add{margin-top:auto}
+.empty-note{padding:22px;text-align:center;color:var(--muted)}
+
+/* ===== Cart / checkout ===== */
+.layout2{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start}
+@media (max-width:860px){.layout2{grid-template-columns:1fr}}
+.cart-card{padding:18px;position:sticky;top:12px}
+@media (max-width:860px){.cart-card{position:static}}
+.cart-card h3{margin:0 0 10px;font-size:1.1rem}
+.cart-items{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}
+.cart-items li{display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:8px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:38px;height:38px;min-height:38px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font-size:1.05rem;font-weight:700}
+.qty .n{min-width:22px;text-align:center;font-weight:700}
+.cart-total{display:flex;justify-content:space-between;font-weight:700;font-size:1.05rem;margin:10px 0}
+.field{margin-top:12px}
+.field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.field .err{color:var(--red);font-size:.85rem;margin-top:3px;display:none}
+.field.invalid input{border-color:var(--red)}
+.field.invalid .err{display:block}
+.fee-note{font-size:.85rem;color:var(--muted);margin-top:6px}
+
+/* ===== WhatsApp summary ===== */
+.wa-box{margin-top:16px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:none}
+.wa-box.show{display:block}
+.wa-head{background:var(--wa-head);color:#fff;padding:10px 14px;font-weight:600;font-size:.95rem}
+.wa-body{background:var(--green-wa);padding:14px}
+.wa-bubble{background:var(--wa-bubble);border-radius:10px;padding:12px 14px;white-space:pre-wrap;font-size:.93rem;line-height:1.7;box-shadow:var(--shadow)}
+html[dir="rtl"] .wa-bubble{border-top-right-radius:2px}
+.wa-actions{padding:12px 14px;background:var(--surface);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.notice{border:2px dashed var(--amber);background:var(--amber-bg);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:12px}
+.notice b{color:var(--amber)}
+.copied-msg{color:var(--teal-dark);font-weight:600;font-size:.88rem}
+@media (prefers-color-scheme: dark){.copied-msg{color:var(--teal)}}
+
+/* ===== Refills (customer) ===== */
+.refill-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.refill-card{padding:16px;display:flex;flex-direction:column;gap:6px}
+.refill-card h3{margin:0;font-size:1rem}
+.due{font-weight:700}
+.due.soon{color:var(--amber)}
+.due.over{color:var(--red)}
+
+/* ===== Staff KPIs ===== */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{padding:16px;text-align:center}
+.kpi .num{font-size:2rem;font-weight:700;line-height:1.2;color:var(--teal-dark)}
+@media (prefers-color-scheme: dark){.kpi .num{color:var(--teal)}}
+.kpi .lbl{color:var(--muted);font-size:.9rem}
+.kpi.warn .num{color:var(--amber)}
+.kpi.danger .num{color:var(--red)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.93rem}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface2);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.near-expiry td{background:var(--amber-bg)}
+tr.critical td{background:var(--red-bg)}
+td .qty-low{color:var(--red);font-weight:700}
+td .qty-mid{color:var(--amber);font-weight:700}
+.alert-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.alert-list li{padding:12px 14px;border-radius:10px;background:var(--amber-bg);border:1px solid var(--line);font-size:.93rem}
+.alert-list li.crit{background:var(--red-bg)}
+
+/* ===== Orders (staff) ===== */
+.order-card{padding:16px;margin-bottom:12px}
+.order-card .top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.order-card .ref{font-weight:700;font-size:1.02rem}
+.order-card ul{margin:8px 0;padding-inline-start:20px}
+.order-card .meta{color:var(--muted);font-size:.88rem}
+
+/* ===== Footer / reset ===== */
+footer.site{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.88rem}
+.reset-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.toast{position:fixed;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));inset-inline-start:50%;transform:translateX(50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.92rem;font-weight:600;box-shadow:var(--shadow);display:none;z-index:50;max-width:92vw;text-align:center}
+html[dir="rtl"] .toast{transform:translateX(-50%)}
+.toast.show{display:block}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+
+<div class="demo-banner" role="note">
+  <div class="inner">
+    <span><b>نموذج تجريبي مستقل من Lenu</b> — مفهوم منتج لقطاع الصيدليات (Lenu Concept Demo). كل الأسماء والأسعار والبيانات وهمية لأغراض العرض فقط.</span>
+    <span class="tag">بيانات تجريبية Demo</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="site">
+    <h1>صيدليات النيل التجريبية <span class="plus">+</span></h1>
+    <p class="sub">سلسلة صيدليات وهمية بالكامل — نظام مخزون متعدد الفروع وطلبات توصيل للمنازل، مع متابعة صرف الأدوية المزمنة. الأسعار بالجنيه المصري وهي أسعار تجريبية للعرض فقط.</p>
+    <p class="chain-note">الفروع التجريبية: الفرع الرئيسي (سوهاج) • فرع أخميم • فرع طهطا — عناوين وأرقام الفروع غير معروضة لأن السلسلة وهمية.</p>
+  </header>
+
+  <nav class="view-tabs" role="tablist" aria-label="تبديل العرض">
+    <button role="tab" id="tab-customer" aria-selected="true" aria-controls="view-customer">واجهة العميل — اطلب دواك</button>
+    <button role="tab" id="tab-staff" aria-selected="false" aria-controls="view-staff">لوحة الموظفين — المخزون والطلبات</button>
+  </nav>
+
+  <!-- ================= CUSTOMER VIEW ================= -->
+  <main id="view-customer">
+    <div class="layout2">
+      <div>
+        <section class="block" style="margin-top:8px" aria-labelledby="cat-h">
+          <h2 id="cat-h">كتالوج الأدوية والمستلزمات</h2>
+          <p class="lead">دوّر على الدوا اللي محتاجه، وشوف متوفر في أنهي فرع قبل ما تطلب.</p>
+          <div class="controls">
+            <div class="search">
+              <label class="small muted" for="searchInput">ابحث بالاسم</label>
+              <input type="search" id="searchInput" placeholder="مثال: باراسيتامول، فيتامين د، شاش…" autocomplete="off">
+            </div>
+            <div>
+              <label class="small muted" for="branchFilter">حالة التوفر في فرع</label>
+              <select id="branchFilter">
+                <option value="all">كل الفروع</option>
+                <option value="b1">الفرع الرئيسي — سوهاج</option>
+                <option value="b2">فرع أخميم</option>
+                <option value="b3">فرع طهطا</option>
+              </select>
+            </div>
+          </div>
+          <div class="chips" id="catChips" role="group" aria-label="التصنيفات"></div>
+          <div class="grid" id="productGrid"></div>
+          <div class="card empty-note" id="noResults" hidden>مفيش نتائج مطابقة لبحثك — جرّب كلمة تانية أو تصنيف تاني.</div>
+        </section>
+
+        <section class="block" aria-labelledby="refill-h">
+          <h2 id="refill-h">تذكير إعادة صرف الدوا المزمن</h2>
+          <p class="lead">لو بتاخد دوا مزمن بانتظام، دي قائمة تجريبية بمواعيد إعادة الصرف اللي قربت. دوس «فكّرني» وهنسجّل طلب تذكير عند الفرع (تجريبيًا بس).</p>
+          <div class="refill-list" id="customerRefills"></div>
+        </section>
+      </div>
+
+      <!-- Cart -->
+      <aside class="card cart-card" aria-labelledby="cart-h">
+        <h3 id="cart-h">سلة الطلب والتوصيل</h3>
+        <ul class="cart-items" id="cartItems"></ul>
+        <p class="muted small" id="cartEmpty">السلة فاضية — ضيف أدوية من الكتالوج.</p>
+        <div class="cart-total"><span>الإجمالي (أسعار تجريبية)</span><span id="cartTotal">٠ جنيه</span></div>
+        <p class="fee-note">رسوم التوصيل التجريبية: ٢٠ جنيه داخل المدينة نفسها — بتتضاف تلقائيًا في ملخص الطلب.</p>
+
+        <form id="checkoutForm" novalidate>
+          <div class="field">
+            <label for="fBranch">الفرع اللي هيوصّل الطلب</label>
+            <select id="fBranch">
+              <option value="b1">الفرع الرئيسي — سوهاج</option>
+              <option value="b2">فرع أخميم</option>
+              <option value="b3">فرع طهطا</option>
+            </select>
+          </div>
+          <div class="field" id="fieldName">
+            <label for="fName">الاسم بالكامل</label>
+            <input type="text" id="fName" placeholder="مثال: عميل تجريبي" autocomplete="name">
+            <p class="err">من فضلك اكتب الاسم.</p>
+          </div>
+          <div class="field" id="fieldPhone">
+            <label for="fPhone">رقم الموبايل المصري</label>
+            <input type="tel" id="fPhone" dir="ltr" style="text-align:left" placeholder="01xxxxxxxxx" inputmode="numeric" autocomplete="tel">
+            <p class="err">الرقم لازم يكون ١١ رقم ويبدأ بـ 01 (مثال: 01012345678).</p>
+          </div>
+          <div class="field" id="fieldAddr">
+            <label for="fAddr">عنوان التوصيل</label>
+            <textarea id="fAddr" rows="2" placeholder="الشارع، علامة مميزة، رقم الشقة…"></textarea>
+            <p class="err">من فضلك اكتب عنوان التوصيل.</p>
+          </div>
+          <div class="field">
+            <label for="fNotes">ملحوظات للصيدلي (اختياري)</label>
+            <input type="text" id="fNotes" placeholder="مثال: الدوا البديل مقبول لو الأصلي خلص">
+          </div>
+          <button type="submit" class="btn" style="width:100%;margin-top:14px">تأكيد الطلب التجريبي</button>
+        </form>
+
+        <div class="wa-box" id="waBox" aria-live="polite">
+          <div class="wa-head">معاينة رسالة واتساب — ملخص الطلب <span id="waRef"></span></div>
+          <div class="wa-body"><div class="wa-bubble" id="waText"></div></div>
+          <div class="wa-actions">
+            <button type="button" class="btn small" id="copyBtn">انسخ ملخص الطلب</button>
+            <span class="copied-msg" id="copiedMsg" hidden>اتنسخ ✓</span>
+          </div>
+        </div>
+        <div class="notice" id="sendNotice" hidden><b>تنبيه مهم:</b> دي معاينة بس — <b>مفيش أي رسالة اتبعتت فعليًا</b>، ومفيش واتساب حقيقي اتفتح. الطلب اتسجّل في لوحة الموظفين هنا في النموذج التجريبي فقط.</div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ================= STAFF VIEW ================= -->
+  <main id="view-staff" hidden>
+    <section class="block" style="margin-top:8px" aria-labelledby="kpi-h">
+      <h2 id="kpi-h">مؤشرات النهاردة</h2>
+      <p class="lead">أرقام حية من بيانات النموذج التجريبي — بتتحدّث مع كل طلب أو إجراء.</p>
+      <div class="kpis">
+        <div class="card kpi"><div class="num" id="kpiOrders">٠</div><div class="lbl">طلبات توصيل النهاردة</div></div>
+        <div class="card kpi warn"><div class="num" id="kpiLow">٠</div><div class="lbl">أصناف مخزونها قليل</div></div>
+        <div class="card kpi danger"><div class="num" id="kpiExp">٠</div><div class="lbl">تشغيلات قربت تنتهي صلاحيتها (≤ ٦٠ يوم)</div></div>
+        <div class="card kpi"><div class="num" id="kpiRefill">٠</div><div class="lbl">حالات إعادة صرف مستنية متابعة</div></div>
+        <div class="card kpi"><div class="num" id="kpiReminded">٠</div><div class="lbl">تذكيرات اتبعتت (تجريبيًا) النهاردة</div></div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="alerts-h">
+      <h2 id="alerts-h">تنبيهات المخزون القليل</h2>
+      <p class="lead">أي صنف وصل لحد إعادة الطلب أو أقل منه في أي فرع.</p>
+      <ul class="alert-list" id="alertList"></ul>
+    </section>
+
+    <section class="block" aria-labelledby="stock-h">
+      <h2 id="stock-h">لوحة المخزون — كل الفروع</h2>
+      <p class="lead">الكمية المتاحة لكل صنف في كل فرع. الأحمر يعني عند حد إعادة الطلب أو أقل، والأصفر يعني قرب منه.</p>
+      <div class="table-wrap">
+        <table id="stockTable">
+          <thead><tr><th>الصنف</th><th>التصنيف</th><th>الرئيسي — سوهاج</th><th>أخميم</th><th>طهطا</th><th>الإجمالي</th><th>حد إعادة الطلب</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="batch-h">
+      <h2 id="batch-h">متابعة الصلاحية والتشغيلات (Batch)</h2>
+      <p class="lead">رقم التشغيلة وتاريخ انتهاء الصلاحية والأيام المتبقية. الصفوف الصفرا قربت تنتهي (≤ ٦٠ يوم) والحمرا حرجة (≤ ٣٠ يوم).</p>
+      <div class="table-wrap">
+        <table id="batchTable">
+          <thead><tr><th>الصنف</th><th>الفرع</th><th>رقم التشغيلة</th><th>تاريخ الانتهاء</th><th>الأيام المتبقية</th><th>الكمية</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="orders-h">
+      <h2 id="orders-h">طلبات التوصيل</h2>
+      <p class="lead">حرّك حالة كل طلب: جديد ← بيتحضّر ← طالع للتوصيل ← اتسلّم.</p>
+      <div id="staffOrders"></div>
+    </section>
+
+    <section class="block" aria-labelledby="follow-h">
+      <h2 id="follow-h">متابعة إعادة صرف الأدوية المزمنة</h2>
+      <p class="lead">حالات مستحقّة إعادة الصرف. دوس «تم التذكير» بعد مكالمة المتابعة التجريبية — العدّاد فوق بيتحدّث فورًا.</p>
+      <div class="refill-list" id="staffRefills" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))"></div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <p><b>عن النموذج:</b> «صيدليات النيل التجريبية» سلسلة وهمية اخترعها Lenu للعرض فقط — ليست صيدلية حقيقية، ولا تمثّل أي منشأة قائمة. كل الأدوية والأسعار (بالجنيه المصري) والعملاء وأرقام التليفونات بيانات تجريبية مختلقة، وأي تشابه مع بيانات حقيقية مصادفة. مفيش أي رسالة واتساب أو مكالمة بتتبعت فعليًا من الصفحة دي.</p>
+    <p>بيانات النموذج (الطلبات، حالة التذكيرات، وعدّاد أرقام الطلبات) بتتحفظ في متصفحك (localStorage) عشان تفضل موجودة بعد تحديث الصفحة، ورقم الطلب مش بيتكرر أبدًا.</p>
+    <div class="reset-row">
+      <button type="button" class="btn ghost" id="resetBtn">إعادة ضبط بيانات النموذج التجريبي</button>
+      <span class="small">بيرجع كل حاجة للبيانات الافتراضية الوهمية ويمسح الطلبات والتذكيرات المسجّلة.</span>
+    </div>
+    <p style="margin-top:16px">Lenu — lenu.me • مفهوم منتج تجريبي لقطاع الصيدليات في مصر.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var LS_KEY = "lenu-pharmacy-demo-v1";
+var BRANCHES = { b1:"الفرع الرئيسي — سوهاج", b2:"فرع أخميم", b3:"فرع طهطا" };
+var DELIVERY_FEE = 20;
+
+var CATEGORIES = [
+  {id:"all", label:"الكل"},
+  {id:"chronic", label:"أدوية مزمنة"},
+  {id:"antibiotics", label:"مضادات حيوية"},
+  {id:"pain", label:"مسكنات وخافض حرارة"},
+  {id:"vitamins", label:"فيتامينات ومكملات"},
+  {id:"baby", label:"العناية بالطفل"},
+  {id:"firstaid", label:"إسعافات أولية"},
+  {id:"cosmetics", label:"تجميل وعناية بالبشرة"}
+];
+var CAT_LABEL = {};
+CATEGORIES.forEach(function(c){ CAT_LABEL[c.id]=c.label; });
+
+var PRODUCTS = [
+  {id:"p1", name:"أقراص ضغط — أملوديبين ٥ مجم", desc:"علبة ٣٠ قرص • دوا مزمن للضغط (بيتصرف بمتابعة الصيدلي)", cat:"chronic", price:68, unit:"علبة", reorder:10, stock:{b1:24,b2:8,b3:14}},
+  {id:"p2", name:"أقراص سكر — ميتفورمين ٨٥٠ مجم", desc:"علبة ٣٠ قرص • دوا مزمن للسكر من النوع التاني", cat:"chronic", price:42, unit:"علبة", reorder:10, stock:{b1:31,b2:19,b3:6}},
+  {id:"p3", name:"كبسولات كولسترول — أتورفاستاتين ٢٠ مجم", desc:"علبة ٢٨ كبسولة • دوا مزمن لخفض الكولسترول", cat:"chronic", price:96, unit:"علبة", reorder:8, stock:{b1:12,b2:5,b3:9}},
+  {id:"p4", name:"بخاخ ربو — سالبوتامول ١٠٠ ميكروجرام", desc:"بخاخ استنشاق ٢٠٠ جرعة • دوا مزمن للصدر", cat:"chronic", price:115, unit:"بخاخ", reorder:6, stock:{b1:7,b2:3,b3:0}},
+  {id:"p5", name:"كبسولات أموكسيسيلين ٥٠٠ مجم", desc:"علبة ١٦ كبسولة • مضاد حيوي — بيتصرف بروشتة فقط", cat:"antibiotics", price:58, unit:"علبة", reorder:10, stock:{b1:20,b2:11,b3:13}},
+  {id:"p6", name:"شراب مضاد حيوي للأطفال — أزيثروميسين", desc:"زجاجة ١٥ مل بعد التحضير • بروشتة فقط", cat:"antibiotics", price:74, unit:"زجاجة", reorder:8, stock:{b1:9,b2:4,b3:7}},
+  {id:"p7", name:"أقراص باراسيتامول ٥٠٠ مجم", desc:"شريط ١٠ أقراص • خافض حرارة ومسكن", cat:"pain", price:18, unit:"شريط", reorder:20, stock:{b1:64,b2:38,b3:45}},
+  {id:"p8", name:"أقراص إيبوبروفين ٤٠٠ مجم", desc:"علبة ٢٠ قرص • مسكن ومضاد التهاب", cat:"pain", price:36, unit:"علبة", reorder:12, stock:{b1:18,b2:22,b3:10}},
+  {id:"p9", name:"جل مسكن للعضلات — ديكلوفيناك", desc:"أنبوبة ٥٠ جم • للاستعمال الخارجي", cat:"pain", price:49, unit:"أنبوبة", reorder:8, stock:{b1:15,b2:6,b3:11}},
+  {id:"p10", name:"فيتامين د ١٠٠٠ وحدة — كبسولات", desc:"علبة ٣٠ كبسولة • مكمل غذائي", cat:"vitamins", price:88, unit:"علبة", reorder:10, stock:{b1:27,b2:16,b3:21}},
+  {id:"p11", name:"فيتامين سي فوار — ٢٠ قرص", desc:"أنبوبة أقراص فوارة • مكمل غذائي", cat:"vitamins", price:65, unit:"أنبوبة", reorder:10, stock:{b1:33,b2:9,b3:17}},
+  {id:"p12", name:"أوميجا ٣ — كبسولات زيت سمك", desc:"علبة ٣٠ كبسولة • مكمل غذائي", cat:"vitamins", price:132, unit:"علبة", reorder:8, stock:{b1:11,b2:13,b3:5}},
+  {id:"p13", name:"حفاضات أطفال مقاس ٤ — ٤٠ قطعة", desc:"عبوة اقتصادية • عناية بالطفل", cat:"baby", price:285, unit:"عبوة", reorder:6, stock:{b1:14,b2:10,b3:8}},
+  {id:"p14", name:"كريم التهابات الحفاض — أكسيد زنك", desc:"أنبوبة ٥٠ جم • عناية ببشرة الطفل", cat:"baby", price:54, unit:"أنبوبة", reorder:8, stock:{b1:19,b2:7,b3:12}},
+  {id:"p15", name:"خافض حرارة شراب للأطفال — باراسيتامول", desc:"زجاجة ١٢٠ مل بنكهة الفراولة", cat:"baby", price:32, unit:"زجاجة", reorder:10, stock:{b1:25,b2:14,b3:4}},
+  {id:"p16", name:"علبة إسعافات أولية منزلية — ٤٢ قطعة", desc:"شاش، بلاستر، مطهر، مقص وملقاط", cat:"firstaid", price:160, unit:"علبة", reorder:5, stock:{b1:9,b2:6,b3:7}},
+  {id:"p17", name:"محلول مطهر للجروح — ٢٥٠ مل", desc:"زجاجة مطهر للاستعمال الخارجي", cat:"firstaid", price:28, unit:"زجاجة", reorder:10, stock:{b1:22,b2:18,b3:3}},
+  {id:"p18", name:"شاش طبي معقم + بلاستر — مجموعة", desc:"١٠ أكياس شاش و٢٠ بلاستر", cat:"firstaid", price:24, unit:"مجموعة", reorder:12, stock:{b1:40,b2:26,b3:19}},
+  {id:"p19", name:"كريم واقي شمس SPF 50 — ٥٠ مل", desc:"حماية عالية • مناسب للبشرة المختلطة", cat:"cosmetics", price:210, unit:"أنبوبة", reorder:6, stock:{b1:13,b2:8,b3:10}},
+  {id:"p20", name:"غسول وجه للبشرة الدهنية — ٢٠٠ مل", desc:"تنظيف يومي لطيف", cat:"cosmetics", price:145, unit:"زجاجة", reorder:6, stock:{b1:10,b2:4,b3:12}}
+];
+
+var BATCHES = [
+  {pid:"p1", branch:"b1", batch:"B-26041", expiry:"2027-06-30", qty:24},
+  {pid:"p4", branch:"b2", batch:"B-25987", expiry:"2027-01-18", qty:3},
+  {pid:"p6", branch:"b1", batch:"B-26012", expiry:"2027-01-05", qty:9},
+  {pid:"p7", branch:"b3", batch:"B-25890", expiry:"2027-02-09", qty:45},
+  {pid:"p15", branch:"b3", batch:"B-26055", expiry:"2027-03-22", qty:4},
+  {pid:"p5", branch:"b2", batch:"B-25771", expiry:"2027-04-14", qty:11},
+  {pid:"p10", branch:"b1", batch:"B-26102", expiry:"2027-09-30", qty:27},
+  {pid:"p17", branch:"b3", batch:"B-25660", expiry:"2026-12-28", qty:3},
+  {pid:"p19", branch:"b2", batch:"B-26078", expiry:"2027-05-19", qty:8},
+  {pid:"p2", branch:"b3", batch:"B-25933", expiry:"2027-02-25", qty:6}
+];
+
+function prodName(id){ for(var i=0;i<PRODUCTS.length;i++){ if(PRODUCTS[i].id===id) return PRODUCTS[i].name; } return id; }
+function prodById(id){ for(var i=0;i<PRODUCTS.length;i++){ if(PRODUCTS[i].id===id) return PRODUCTS[i]; } return null; }
+function daysLeft(iso){ var now=new Date(); now.setHours(0,0,0,0); var d=new Date(iso+"T00:00:00"); return Math.round((d-now)/86400000); }
+function fmtDate(iso){ var p=iso.split("-"); return p[2]+"/"+p[1]+"/"+p[0]; }
+function arNum(n){ return String(n); } // keep Latin digits for clarity in tables/refs
+
+/* ---------- Seed state ---------- */
+function seedState(){
+  return {
+    orderSeq: 1042, // next ref = ORD-2026-(1042+1)... we store last issued
+    lastRefNum: 1041,
+    orders: [
+      {ref:"ORD-2026-1040", name:"عميلة تجريبية أ", phone:"01000001111", branch:"b1", address:"شارع تجريبي ١ — سوهاج (عنوان وهمي)", items:[{pid:"p7",qty:2},{pid:"p10",qty:1}], total:144, status:"preparing", today:true},
+      {ref:"ORD-2026-1041", name:"عميل تجريبي ب", phone:"01110002222", branch:"b2", address:"حي تجريبي — أخميم (عنوان وهمي)", items:[{pid:"p13",qty:1}], total:305, status:"new", today:true}
+    ],
+    refills: [
+      {id:"r1", patient:"حالة مزمنة تجريبية ١", pid:"p1", branch:"b1", dueInDays:-2, reminded:false, customerRemind:false},
+      {id:"r2", patient:"حالة مزمنة تجريبية ٢", pid:"p2", branch:"b1", dueInDays:1, reminded:false, customerRemind:false},
+      {id:"r3", patient:"حالة مزمنة تجريبية ٣", pid:"p3", branch:"b2", dueInDays:3, reminded:false, customerRemind:false},
+      {id:"r4", patient:"حالة مزمنة تجريبية ٤", pid:"p4", branch:"b3", dueInDays:0, reminded:false, customerRemind:false},
+      {id:"r5", patient:"حالة مزمنة تجريبية ٥", pid:"p1", branch:"b2", dueInDays:6, reminded:true, customerRemind:false}
+    ],
+    remindedCount: 1
+  };
+}
+var state;
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ var s = JSON.parse(raw); if(s && typeof s.lastRefNum==="number" && Array.isArray(s.orders) && Array.isArray(s.refills)) return s; }
+  }catch(e){}
+  return seedState();
+}
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+state = loadState(); saveState();
+
+/* ---------- Toast ---------- */
+var toastEl = document.getElementById("toast"), toastTimer=null;
+function toast(msg){ toastEl.textContent=msg; toastEl.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){toastEl.classList.remove("show");},2600); }
+
+/* ---------- Tabs ---------- */
+var tabC=document.getElementById("tab-customer"), tabS=document.getElementById("tab-staff");
+var viewC=document.getElementById("view-customer"), viewS=document.getElementById("view-staff");
+function showView(staff){
+  tabC.setAttribute("aria-selected", staff?"false":"true");
+  tabS.setAttribute("aria-selected", staff?"true":"false");
+  viewC.hidden = staff; viewS.hidden = !staff;
+  if(staff) renderStaff();
+}
+tabC.addEventListener("click", function(){ showView(false); });
+tabS.addEventListener("click", function(){ showView(true); });
+
+/* ---------- Catalogue ---------- */
+var activeCat="all";
+var chipsEl=document.getElementById("catChips");
+CATEGORIES.forEach(function(c){
+  var b=document.createElement("button");
+  b.type="button"; b.textContent=c.label; b.setAttribute("aria-pressed", c.id==="all"?"true":"false");
+  b.addEventListener("click", function(){
+    activeCat=c.id;
+    var btns=chipsEl.querySelectorAll("button");
+    for(var i=0;i<btns.length;i++) btns[i].setAttribute("aria-pressed","false");
+    b.setAttribute("aria-pressed","true");
+    renderCatalogue();
+  });
+  chipsEl.appendChild(b);
+});
+document.getElementById("searchInput").addEventListener("input", renderCatalogue);
+document.getElementById("branchFilter").addEventListener("change", renderCatalogue);
+
+function stockPill(qty, reorder){
+  if(qty<=0) return '<span class="pill out">غير متوفر</span>';
+  if(qty<=reorder) return '<span class="pill low">كمية قليلة — '+qty+'</span>';
+  return '<span class="pill ok">متوفر — '+qty+'</span>';
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function renderCatalogue(){
+  var q = document.getElementById("searchInput").value.trim();
+  var bf = document.getElementById("branchFilter").value;
+  var grid = document.getElementById("productGrid");
+  grid.innerHTML=""; var shown=0;
+  PRODUCTS.forEach(function(p){
+    if(activeCat!=="all" && p.cat!==activeCat) return;
+    if(q && p.name.indexOf(q)===-1 && p.desc.indexOf(q)===-1) return;
+    shown++;
+    var card=document.createElement("article"); card.className="card prod";
+    var stockHtml = Object.keys(BRANCHES).map(function(b){
+      if(bf!=="all" && b!==bf) return "";
+      return "<li><span>"+esc(BRANCHES[b].replace("الفرع الرئيسي — ","الرئيسي — "))+"</span>"+stockPill(p.stock[b], p.reorder)+"</li>";
+    }).join("");
+    var totalQty = p.stock.b1+p.stock.b2+p.stock.b3;
+    card.innerHTML =
+      '<span class="pill ok" style="align-self:flex-start">'+esc(CAT_LABEL[p.cat])+'</span>'+
+      "<h3>"+esc(p.name)+"</h3>"+
+      '<p class="desc">'+esc(p.desc)+"</p>"+
+      '<div class="price">'+p.price+' <span class="cur">جنيه / '+esc(p.unit)+' (سعر تجريبي)</span></div>'+
+      '<ul class="stock-list">'+stockHtml+"</ul>"+
+      '<button type="button" class="btn add" '+(totalQty<=0?"disabled":"")+'>'+(totalQty<=0?"غير متوفر حاليًا":"ضيف للسلة")+"</button>";
+    var btn=card.querySelector(".add");
+    if(btn) btn.addEventListener("click", function(){ addToCart(p.id); });
+    grid.appendChild(card);
+  });
+  document.getElementById("noResults").hidden = shown>0;
+}
+
+/* ---------- Cart ---------- */
+var cart = {}; // pid -> qty
+function addToCart(pid){
+  cart[pid]=(cart[pid]||0)+1; renderCart();
+  toast("اتضاف «"+prodName(pid)+"» للسلة");
+}
+function cartTotalCalc(){
+  var t=0; Object.keys(cart).forEach(function(pid){ t += prodById(pid).price*cart[pid]; }); return t;
+}
+function renderCart(){
+  var ul=document.getElementById("cartItems"); ul.innerHTML="";
+  var keys=Object.keys(cart);
+  document.getElementById("cartEmpty").style.display = keys.length? "none":"block";
+  keys.forEach(function(pid){
+    var p=prodById(pid);
+    var li=document.createElement("li");
+    li.innerHTML = "<span>"+esc(p.name)+'<br><span class="muted small">'+p.price+" جنيه × "+cart[pid]+" = "+(p.price*cart[pid])+" جنيه</span></span>";
+    var qty=document.createElement("span"); qty.className="qty";
+    var minus=document.createElement("button"); minus.type="button"; minus.textContent="−"; minus.setAttribute("aria-label","إنقاص الكمية");
+    var n=document.createElement("span"); n.className="n"; n.textContent=cart[pid];
+    var plus=document.createElement("button"); plus.type="button"; plus.textContent="+"; plus.setAttribute("aria-label","زيادة الكمية");
+    minus.addEventListener("click", function(){ cart[pid]--; if(cart[pid]<=0) delete cart[pid]; renderCart(); });
+    plus.addEventListener("click", function(){ cart[pid]++; renderCart(); });
+    qty.appendChild(minus); qty.appendChild(n); qty.appendChild(plus);
+    li.appendChild(qty); ul.appendChild(li);
+  });
+  document.getElementById("cartTotal").textContent = cartTotalCalc()+" جنيه";
+}
+
+/* ---------- Checkout ---------- */
+var lastOrderText="";
+function setInvalid(fieldId, bad){ document.getElementById(fieldId).classList.toggle("invalid", bad); return !bad; }
+document.getElementById("checkoutForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var keys=Object.keys(cart);
+  if(!keys.length){ toast("السلة فاضية — ضيف دوا الأول"); return; }
+  var name=document.getElementById("fName").value.trim();
+  var phone=document.getElementById("fPhone").value.trim();
+  var addr=document.getElementById("fAddr").value.trim();
+  var notes=document.getElementById("fNotes").value.trim();
+  var branch=document.getElementById("fBranch").value;
+  var ok=true;
+  ok = setInvalid("fieldName", !name) && ok;
+  ok = setInvalid("fieldPhone", !/^01[0-9]{9}$/.test(phone)) && ok;
+  ok = setInvalid("fieldAddr", !addr) && ok;
+  if(!ok){ toast("راجع البيانات المطلوبة"); return; }
+
+  state.lastRefNum += 1;
+  var ref = "ORD-2026-" + state.lastRefNum;
+  var items = keys.map(function(pid){ return {pid:pid, qty:cart[pid]}; });
+  var total = cartTotalCalc() + DELIVERY_FEE;
+  var order = {ref:ref, name:name, phone:phone, branch:branch, address:addr, notes:notes, items:items, total:total, status:"new", today:true};
+  state.orders.unshift(order);
+  saveState();
+
+  var lines = ["طلب توصيل جديد — صيدليات النيل التجريبية (نموذج تجريبي)",
+    "رقم الطلب: "+ref,
+    "الاسم: "+name,
+    "الموبايل: "+phone,
+    "الفرع: "+BRANCHES[branch],
+    "العنوان: "+addr, "———————"];
+  items.forEach(function(it){ var p=prodById(it.pid); lines.push("• "+p.name+" × "+it.qty+" = "+(p.price*it.qty)+" جنيه"); });
+  lines.push("———————");
+  lines.push("الإجمالي + توصيل "+DELIVERY_FEE+" جنيه = "+total+" جنيه (أسعار تجريبية)");
+  if(notes) lines.push("ملحوظات: "+notes);
+  lines.push("دي رسالة معاينة من نموذج Lenu التجريبي — لم تُرسل فعليًا.");
+  lastOrderText = lines.join("\n");
+
+  document.getElementById("waText").textContent = lastOrderText;
+  document.getElementById("waRef").textContent = "— "+ref;
+  document.getElementById("waBox").classList.add("show");
+  document.getElementById("sendNotice").hidden = false;
+  document.getElementById("copiedMsg").hidden = true;
+  cart = {}; renderCart();
+  toast("اتسجّل الطلب التجريبي برقم "+ref);
+});
+document.getElementById("copyBtn").addEventListener("click", function(){
+  function done(){ document.getElementById("copiedMsg").hidden=false; toast("اتنسخ ملخص الطلب"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastOrderText).then(done, function(){ fallbackCopy(); done(); });
+  } else { fallbackCopy(); done(); }
+  function fallbackCopy(){
+    var ta=document.createElement("textarea"); ta.value=lastOrderText; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+  }
+});
+
+/* ---------- Refills ---------- */
+function dueText(d){
+  if(d<0) return {t:"متأخر "+Math.abs(d)+" يوم عن ميعاد الصرف", cls:"over"};
+  if(d===0) return {t:"مستحق النهاردة", cls:"over"};
+  if(d<=3) return {t:"مستحق بعد "+d+" يوم", cls:"soon"};
+  return {t:"مستحق بعد "+d+" يوم", cls:""};
+}
+function renderRefills(){
+  var cust=document.getElementById("customerRefills"); cust.innerHTML="";
+  var staff=document.getElementById("staffRefills"); staff.innerHTML="";
+  state.refills.forEach(function(r){
+    var due=dueText(r.dueInDays);
+    var c=document.createElement("article"); c.className="card refill-card";
+    c.innerHTML = "<h3>"+esc(prodName(r.pid))+"</h3>"+
+      '<div class="small muted">'+esc(BRANCHES[r.branch])+"</div>"+
+      '<div class="due '+due.cls+'">'+due.t+"</div>"+
+      (r.customerRemind ? '<span class="pill ok">طلبت تذكير ✓ — الفرع هيتابع معاك (تجريبي)</span>'
+        : '<button type="button" class="btn small ghost">فكّرني قبل ما يخلص</button>');
+    var b=c.querySelector("button");
+    if(b) b.addEventListener("click", function(){ r.customerRemind=true; saveState(); renderRefills(); toast("اتسجّل طلب التذكير التجريبي"); });
+    cust.appendChild(c);
+
+    var s=document.createElement("article"); s.className="card refill-card";
+    s.innerHTML = "<h3>"+esc(r.patient)+"</h3>"+
+      '<div>'+esc(prodName(r.pid))+"</div>"+
+      '<div class="small muted">'+esc(BRANCHES[r.branch])+"</div>"+
+      '<div class="due '+due.cls+'">'+due.t+"</div>"+
+      (r.reminded ? '<span class="pill done">تم التذكير ✓</span>'
+        : '<button type="button" class="btn small">تم التذكير — تأكيد المتابعة</button>');
+    var sb=s.querySelector("button");
+    if(sb) sb.addEventListener("click", function(){
+      r.reminded=true; state.remindedCount+=1; saveState(); renderRefills(); renderStaff();
+      toast("اتسجّل التذكير — عدّاد التذكيرات اتحدّث");
+    });
+    staff.appendChild(s);
+  });
+}
+
+/* ---------- Staff ---------- */
+var STATUS_FLOW = ["new","preparing","out","delivered"];
+var STATUS_LABEL = {new:"جديد", preparing:"بيتحضّر", out:"طالع للتوصيل", delivered:"اتسلّم"};
+var STATUS_PILL = {new:"new", preparing:"prep", out:"outd", delivered:"done"};
+var NEXT_LABEL = {new:"ابدأ التحضير", preparing:"طالع للتوصيل", out:"تأكيد التسليم"};
+
+function lowStockEntries(){
+  var out=[];
+  PRODUCTS.forEach(function(p){ Object.keys(BRANCHES).forEach(function(b){ if(p.stock[b]<=p.reorder) out.push({p:p,b:b,qty:p.stock[b]}); }); });
+  return out;
+}
+function expiringBatches(){ return BATCHES.filter(function(x){ return daysLeft(x.expiry)<=60; }); }
+
+function renderStaff(){
+  var todayOrders = state.orders.filter(function(o){ return o.today; }).length;
+  document.getElementById("kpiOrders").textContent = todayOrders;
+  document.getElementById("kpiLow").textContent = lowStockEntries().length;
+  document.getElementById("kpiExp").textContent = expiringBatches().length;
+  document.getElementById("kpiRefill").textContent = state.refills.filter(function(r){ return !r.reminded; }).length;
+  document.getElementById("kpiReminded").textContent = state.remindedCount;
+
+  var al=document.getElementById("alertList"); al.innerHTML="";
+  var lows=lowStockEntries();
+  if(!lows.length){ al.innerHTML='<li>مفيش تنبيهات — كل الأصناف فوق حد إعادة الطلب.</li>'; }
+  lows.forEach(function(e){
+    var li=document.createElement("li"); if(e.qty<=2) li.className="crit";
+    li.innerHTML = "<b>"+esc(e.p.name)+"</b> — "+esc(BRANCHES[e.b])+": باقي <b>"+e.qty+"</b> بس (حد إعادة الطلب "+e.p.reorder+"). "+(e.qty===0?"<b>نفد من الفرع ده.</b>":"لازم طلب توريد قريب.");
+    al.appendChild(li);
+  });
+
+  var st=document.querySelector("#stockTable tbody"); st.innerHTML="";
+  PRODUCTS.forEach(function(p){
+    function cell(q){ var cls = q<=p.reorder ? ' class="qty-low"' : (q<=p.reorder+5 ? ' class="qty-mid"' : ""); return "<td"+cls+">"+q+"</td>"; }
+    var tr=document.createElement("tr");
+    tr.innerHTML = "<td><b>"+esc(p.name)+"</b></td><td>"+esc(CAT_LABEL[p.cat])+"</td>"+cell(p.stock.b1)+cell(p.stock.b2)+cell(p.stock.b3)+"<td><b>"+(p.stock.b1+p.stock.b2+p.stock.b3)+"</b></td><td>"+p.reorder+"</td>";
+    st.appendChild(tr);
+  });
+
+  var bt=document.querySelector("#batchTable tbody"); bt.innerHTML="";
+  var sorted=BATCHES.slice().sort(function(a,b){ return daysLeft(a.expiry)-daysLeft(b.expiry); });
+  sorted.forEach(function(x){
+    var d=daysLeft(x.expiry);
+    var tr=document.createElement("tr");
+    if(d<=30) tr.className="critical"; else if(d<=60) tr.className="near-expiry";
+    tr.innerHTML = "<td><b>"+esc(prodName(x.pid))+"</b></td><td>"+esc(BRANCHES[x.branch])+"</td><td dir='ltr' style='text-align:left'>"+esc(x.batch)+"</td><td>"+fmtDate(x.expiry)+"</td><td><b>"+d+" يوم</b>"+(d<=60?" — قربت تنتهي":"")+"</td><td>"+x.qty+"</td>";
+    bt.appendChild(tr);
+  });
+
+  var oc=document.getElementById("staffOrders"); oc.innerHTML="";
+  if(!state.orders.length){ oc.innerHTML='<div class="card empty-note">مفيش طلبات لسه.</div>'; }
+  state.orders.forEach(function(o){
+    var card=document.createElement("article"); card.className="card order-card";
+    var itemsHtml=o.items.map(function(it){ var p=prodById(it.pid); return "<li>"+esc(p.name)+" × "+it.qty+" — "+(p.price*it.qty)+" جنيه</li>"; }).join("");
+    var next = STATUS_FLOW[STATUS_FLOW.indexOf(o.status)+1];
+    card.innerHTML =
+      '<div class="top"><span class="ref" dir="ltr">'+esc(o.ref)+'</span><span class="pill '+STATUS_PILL[o.status]+'">'+STATUS_LABEL[o.status]+"</span></div>"+
+      '<div class="meta">'+esc(o.name)+" • <span dir='ltr'>"+esc(o.phone)+"</span> • "+esc(BRANCHES[o.branch])+"<br>"+esc(o.address)+(o.notes? "<br>ملحوظات: "+esc(o.notes):"")+"</div>"+
+      "<ul>"+itemsHtml+"</ul>"+
+      '<div class="meta">الإجمالي شامل التوصيل: <b>'+o.total+' جنيه</b> (تجريبي)</div>'+
+      (next ? '<button type="button" class="btn small" style="margin-top:10px">'+NEXT_LABEL[o.status]+" ← "+STATUS_LABEL[next]+"</button>" : '<p class="small muted" style="margin-top:8px">الطلب اكتمل ✓</p>');
+    var btn=card.querySelector("button");
+    if(btn) btn.addEventListener("click", function(){ o.status=next; saveState(); renderStaff(); toast("حالة "+o.ref+" بقت: "+STATUS_LABEL[next]); });
+    oc.appendChild(card);
+  });
+}
+
+/* ---------- Reset ---------- */
+document.getElementById("resetBtn").addEventListener("click", function(){
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  state = seedState(); saveState();
+  cart={}; renderCart(); renderRefills(); renderStaff(); renderCatalogue();
+  document.getElementById("waBox").classList.remove("show");
+  document.getElementById("sendNotice").hidden = true;
+  toast("اتعادت بيانات النموذج التجريبي للوضع الافتراضي");
+});
+
+/* ---------- Init ---------- */
+renderCatalogue();
+renderCart();
+renderRefills();
+renderStaff();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "@lenu/api",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=.env.local local.mjs",
+    "test": "node --test ../../tests/*.test.mjs"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "firebase-admin": "13.4.0",
+    "helmet": "8.1.0",
+    "cors": "2.8.5",
+    "zod": "3.25.76"
+  }
+}

@@ -1,0 +1,17 @@
+# Architecture & scope
+## Topology
+Three independent workspace packages: marketing (Vite), portal (Vite), API (Express). Firebase Auth issues ID tokens; portal sends bearer token over HTTPS; API verifies token and revocation, verified email and role; Firestore Admin writes under server-side checks. Firestore rules deny ALL direct client access deliberately. No Firebase server key in browser. Tenant model: one customer UID owns a record; staff/admin are internal roles. Staff can see all records. Client creates leads and support messages only, sees its own visible records, responds to a sent quote. No arbitrary deletion or status jumps. Staff creates customer-facing records using verified existing Firebase UID. Status transitions are transactional with append-only audit events (no audit API). Quotes and invoices use integer piastres. This is a studio workspace, not a multi-organization SaaS tenancy model.
+
+## API
+GET /health; GET /v1/me; GET/POST /v1/{leads,projects,quotes,invoices,tasks,messages}; PATCH /v1/{kind}/{id}/status. Body: title, description, dueDate, optional ownerUid/visible/amountMinor for staff. Status body: {status}. All v1 calls require verified Firebase ID token. Responses use safe error messages; limit 200 per collection, truncated flag. Authenticated customer submissions limited to 10/day across leads/messages via transaction. Date input validates shape; refine calendar semantics and timezone during integration. No serverless in-memory queues or background work. Use Cloud Firestore documents for state, not process memory.
+
+## Data & security decisions
+Record ID, title, description, ownerUid, visible, amountMinor, dueDate, status, createdBy, createdAt, updatedAt. Separate audit and limits collections. No card numbers, passwords, medical records, confidential raw datasets or document attachments. Do not use this simple schema for regulated customer data. Quote responses are nonbinding interest signals; actual contract is separate. Invoice rows are internal billing records, not ETA-certified invoices. Manual confirmation of payments only. No automatic collection or subscriptions. Marking paid is staff-only; actual receipt proof requires reconciliation.
+
+## Production hardening backlog (mandatory)
+1. Firebase emulator/integration tests including token expiry, claims revocation, cross-tenant isolation, role change, race conditions, concurrent rate limit, duplicate request handling, data export/deletion.
+2. Pagination and indexed queries; search backend; customer organization/seat membership if needed; record editing/versioning and robust line-item tax/discount logic; verified audit export.
+3. Idempotency keys, request tracing, abuse protection (App Check or equivalent), restrictive CSP, incident logging and alerting, secret rotation, threat modeling, independent penetration test.
+4. Retention and account-deletion procedures; documented controller details; production backup and restore rehearsals within approved service capabilities. Spark managed backups require billing; arrange safe encrypted exports with approved storage, do not pretend backup is automated.
+5. Customer-approved scope, accessibility testing, legal and accounting review, print validation, brand clearance, production support rota and recovery objectives. Payment/e-signature/tax integrations only with authorized provider and jurisdiction-specific review.
+6. Real content, service prices, DNS, SPF/DKIM/DMARC, email deliverability, actual communication consent, analytics consent where needed. Test customer discovery in Sohag.

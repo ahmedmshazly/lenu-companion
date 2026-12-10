@@ -1,0 +1,5 @@
+import {initializeApp} from 'firebase/app';import {getAuth} from 'firebase/auth';
+export const demo=import.meta.env.DEV&&import.meta.env.VITE_DEMO_MODE==='true';
+const config={apiKey:import.meta.env.VITE_FIREBASE_API_KEY,authDomain:import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,projectId:import.meta.env.VITE_FIREBASE_PROJECT_ID,appId:import.meta.env.VITE_FIREBASE_APP_ID};
+export const auth=(!demo&&Object.values(config).every(Boolean))?getAuth(initializeApp(config)):null;
+export async function api<T>(path:string,method='GET',body?:unknown):Promise<T>{if(!auth?.currentUser)throw Error('Sign in required');const base=import.meta.env.VITE_API_URL;if(!base)throw Error('API URL not configured');const token=await auth.currentUser.getIdToken();const r=await fetch(base.replace(/\/$/,'')+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});const data=await r.json();if(!r.ok)throw Error(data.error||'Request failed');return data as T}

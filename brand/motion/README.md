@@ -1,0 +1,2 @@
+# HELLO, HUMAN — signature motion
+Six seconds, 30 fps, full HD-ready design at 1280×720. A signal line wakes the Companion, whose face resolves, pivots into place, then draws the custom wordmark. The small three-note sonic identity is synthesized from sine and softened harmonic tones, not sampled from music. Use sound only after intentional playback; silent autoplay is the default. Respect reduced motion. The final 1.3 seconds holds the lockup.

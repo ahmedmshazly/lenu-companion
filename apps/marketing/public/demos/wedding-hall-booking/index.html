@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>قاعة الياسمين للمناسبات — نموذج حجز تجريبي | Lenu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        color-scheme: light dark;
+        --bg: #f5f2f7;
+        --surface: #ffffff;
+        --surface-2: #efe9f2;
+        --ink: #2b2130;
+        --ink-soft: #5d5266;
+        --line: #ddd2e2;
+        --plum: #671c47;
+        --plum-deep: #47102f;
+        --plum-soft: #f3e3ee;
+        --gold: #a97e22;
+        --gold-soft: #f7ecd2;
+        --green: #1e7d46;
+        --green-soft: #e0f2e6;
+        --amber: #9a6206;
+        --amber-soft: #fbeed3;
+        --rose: #b03050;
+        --rose-soft: #f9e2e8;
+        --wa-head: #075e54;
+        --wa-bubble: #e2f6cf;
+        --wa-bg: #ece5dd;
+        --shadow: 0 10px 30px rgba(71, 16, 47, .10);
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17101c;
+          --surface: #221829;
+          --surface-2: #2b1e35;
+          --ink: #f0e9f4;
+          --ink-soft: #bfaecb;
+          --line: #3d2c4b;
+          --plum: #d98bb8;
+          --plum-deep: #f0c6dd;
+          --plum-soft: #3a2140;
+          --gold: #dbb45c;
+          --gold-soft: #3d3117;
+          --green: #6fce97;
+          --green-soft: #173626;
+          --amber: #eec27a;
+          --amber-soft: #3d2f12;
+          --rose: #f093ac;
+          --rose-soft: #3d1d28;
+          --wa-head: #1f3d38;
+          --wa-bubble: #14443a;
+          --wa-bg: #241a2c;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif;
+        line-height: 1.7;
+        overflow-x: hidden;
+      }
+      h1, h2, h3, .serif { font-family: "Amiri", "Tajawal", serif; }
+      a { color: var(--plum); }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+      .num { font-variant-numeric: tabular-nums; }
+
+      /* ---------- demo strip ---------- */
+      .demo-strip {
+        background: var(--plum-deep);
+        color: #f7e8f1;
+        text-align: center;
+        font-size: .86rem;
+        font-weight: 500;
+        padding: 9px 14px;
+      }
+      @media (prefers-color-scheme: dark) { .demo-strip { background: #0d0812; color: #e9c9dc; } }
+      .demo-strip strong { color: #f2c14e; }
+
+      /* ---------- hero ---------- */
+      .hero {
+        background:
+          radial-gradient(600px 300px at 85% -10%, rgba(242, 193, 78, .25), transparent 60%),
+          linear-gradient(160deg, #57163c 0%, #47102f 55%, #33091f 100%);
+        color: #fdf6fa;
+        padding: 44px 0 40px;
+        text-align: center;
+      }
+      .hero .ornament { color: #f2c14e; font-size: 1.3rem; letter-spacing: .6em; margin: 0 0 6px; }
+      .hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 0 0 8px; line-height: 1.3; }
+      .hero .sub { font-size: clamp(1rem, 2.6vw, 1.2rem); color: #eed7e6; margin: 0 auto 6px; max-width: 640px; }
+      .hero .place { color: #f2c14e; font-weight: 700; margin: 0 0 20px; }
+      .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        border: 0; cursor: pointer; text-decoration: none;
+        font-family: inherit; font-weight: 700; font-size: 1rem;
+        padding: 10px 22px; border-radius: 999px; min-height: 2.75rem;
+        transition: transform .12s ease, background .12s ease;
+      }
+      .btn:active { transform: scale(.98); }
+      .btn-gold { background: #f2c14e; color: #3a0d26; }
+      .btn-gold:hover { background: #ffd873; }
+      .btn-ghost { background: transparent; color: #fdf6fa; border: 1.5px solid rgba(253, 246, 250, .55); }
+      .btn-ghost:hover { border-color: #fdf6fa; }
+      .btn-plum { background: var(--plum); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-plum { color: #2b0a1e; } }
+      .btn-plum:hover { filter: brightness(1.12); }
+      .btn-soft { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+      .hero .demo-note {
+        margin: 22px auto 0; max-width: 620px; font-size: .88rem; color: #e5c9da;
+        border: 1px dashed rgba(242, 193, 78, .5); border-radius: 12px; padding: 8px 14px;
+      }
+
+      /* ---------- view switch ---------- */
+      .view-switch {
+        display: flex; gap: 8px; justify-content: center; padding: 18px 16px 4px; flex-wrap: wrap;
+      }
+      .view-switch button {
+        font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
+        padding: 9px 26px; border-radius: 999px; min-height: 2.75rem;
+        background: var(--surface); color: var(--ink-soft); border: 1.5px solid var(--line);
+      }
+      .view-switch button.active { background: var(--plum); border-color: var(--plum); color: #fff; }
+      @media (prefers-color-scheme: dark) { .view-switch button.active { color: #2b0a1e; } }
+
+      /* ---------- sections ---------- */
+      section { padding: 34px 0 8px; }
+      .sec-head { text-align: center; margin-bottom: 20px; }
+      .sec-head h2 { font-size: clamp(1.5rem, 4vw, 2.1rem); margin: 0 0 4px; color: var(--plum-deep); }
+      .sec-head p { margin: 0; color: var(--ink-soft); }
+      .sec-head .rule { width: 64px; height: 3px; background: var(--gold); border-radius: 3px; margin: 10px auto 0; }
+
+      /* ---------- hall cards ---------- */
+      .halls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+      .hall-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+      }
+      .hall-card .band {
+        padding: 18px 20px 12px; color: #fff;
+        background: linear-gradient(140deg, var(--band1), var(--band2));
+      }
+      .hall-card h3 { margin: 0; font-size: 1.55rem; }
+      .hall-card .cap { font-weight: 700; font-size: .95rem; opacity: .92; }
+      .hall-card .body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+      .hall-card .desc { margin: 0; color: var(--ink-soft); font-size: .95rem; }
+      .price-list { list-style: none; margin: 0; padding: 0; font-size: .95rem; }
+      .price-list li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+      .price-list li:last-child { border-bottom: 0; }
+      .price-list .lbl { color: var(--ink-soft); }
+      .price-list .val { font-weight: 800; white-space: nowrap; }
+      .price-list .main .val { color: var(--plum); font-size: 1.05rem; }
+      .hall-card .foot { margin-top: auto; }
+      .hall-card .foot .btn { width: 100%; }
+      .tag-demo { display: inline-block; font-size: .72rem; font-weight: 700; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.45); padding: 1px 9px; border-radius: 999px; vertical-align: middle; }
+
+      /* ---------- calendar ---------- */
+      .cal-tools { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+      .cal-tools button {
+        font-family: inherit; font-weight: 700; font-size: .95rem; cursor: pointer;
+        padding: 8px 18px; border-radius: 999px; min-height: 2.5rem;
+        background: var(--surface); border: 1.5px solid var(--line); color: var(--ink-soft);
+      }
+      .cal-tools button.active { background: var(--plum); border-color: var(--plum); color: #fff; }
+      @media (prefers-color-scheme: dark) { .cal-tools button.active { color: #2b0a1e; } }
+      .legend { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; font-size: .88rem; color: var(--ink-soft); margin-bottom: 16px; }
+      .legend span { display: inline-flex; align-items: center; gap: 6px; }
+      .dot { width: 14px; height: 14px; border-radius: 5px; display: inline-block; flex: none; }
+      .dot.av { background: var(--green-soft); border: 1.5px solid var(--green); }
+      .dot.pa { background: var(--amber-soft); border: 1.5px solid var(--amber); }
+      .dot.bo { background: var(--rose-soft); border: 1.5px solid var(--rose); }
+      .dot.wk { background: var(--gold-soft); border: 1.5px solid var(--gold); }
+      .months-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+      .month {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 16px 14px 14px;
+      }
+      .month h3 { margin: 0 0 10px; text-align: center; font-size: 1.25rem; color: var(--plum-deep); }
+      .dow, .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+      .dow span { text-align: center; font-size: .74rem; font-weight: 700; color: var(--ink-soft); padding: 2px 0; }
+      .dow span.wknd { color: var(--gold); }
+      .day {
+        position: relative; text-align: center; border-radius: 10px; padding: 6px 0 5px;
+        font-size: .92rem; font-weight: 700; line-height: 1.25; border: 1.5px solid transparent;
+        min-height: 2.6rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      }
+      .day .st { font-size: .6rem; font-weight: 700; }
+      .day.av { background: var(--green-soft); color: var(--green); }
+      .day.pa { background: var(--amber-soft); color: var(--amber); }
+      .day.bo { background: var(--rose-soft); color: var(--rose); }
+      .day.past { background: transparent; color: var(--ink-soft); opacity: .38; }
+      .day.empty { background: transparent; min-height: 0; }
+      .day.weekend { box-shadow: inset 0 0 0 1.5px var(--gold); }
+      .day .hot { position: absolute; top: 2px; inset-inline-start: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+      .day.today { outline: 2px solid var(--plum); outline-offset: -2px; }
+
+      /* ---------- wizard ---------- */
+      .wizard {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 22px 20px 24px; max-width: 760px; margin: 0 auto;
+      }
+      .steps { display: flex; gap: 4px; margin-bottom: 22px; }
+      .steps .step {
+        flex: 1; text-align: center; font-size: .8rem; font-weight: 700; color: var(--ink-soft);
+        padding: 8px 2px; border-bottom: 3px solid var(--line);
+      }
+      .steps .step.on { color: var(--plum); border-bottom-color: var(--gold); }
+      .steps .step.done { color: var(--green); border-bottom-color: var(--green); }
+      .wstep h3 { margin: 0 0 14px; font-size: 1.3rem; color: var(--plum-deep); }
+      .pick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+      .pick {
+        text-align: start; font-family: inherit; cursor: pointer; width: 100%;
+        background: var(--surface-2); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; color: var(--ink);
+      }
+      .pick.sel { border-color: var(--plum); background: var(--plum-soft); }
+      .pick .t { font-family: "Amiri", serif; font-size: 1.25rem; font-weight: 700; display: block; }
+      .pick .d { font-size: .88rem; color: var(--ink-soft); display: block; margin-top: 2px; }
+      .pick .p { font-weight: 800; color: var(--plum); display: block; margin-top: 6px; }
+      .month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+      .month-nav .mt { font-family: "Amiri", serif; font-size: 1.25rem; font-weight: 700; color: var(--plum-deep); }
+      .month-nav button {
+        font-family: inherit; font-weight: 700; cursor: pointer; min-width: 2.75rem; min-height: 2.5rem;
+        border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink); padding: 4px 12px;
+      }
+      .month-nav button:disabled { opacity: .35; cursor: not-allowed; }
+      button.day { font-family: inherit; cursor: pointer; width: 100%; }
+      button.day:disabled { cursor: not-allowed; }
+      button.day.sel { background: var(--plum); color: #fff; box-shadow: none; }
+      button.day.sel .st { color: #ffe9a8; }
+      .chosen-date { margin-top: 12px; font-weight: 700; color: var(--plum); text-align: center; min-height: 1.7em; }
+      .field { margin-bottom: 14px; }
+      .field label { display: block; font-weight: 700; margin-bottom: 5px; font-size: .95rem; }
+      .field input, .field textarea, .field select {
+        width: 100%; font-family: inherit; font-size: 1rem; color: var(--ink);
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 12px;
+      }
+      .field input:focus, .field textarea:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+      .field .hint { font-size: .82rem; color: var(--ink-soft); margin-top: 3px; }
+      .field .err { font-size: .85rem; color: var(--rose); font-weight: 700; margin-top: 3px; display: none; }
+      .field.invalid input { border-color: var(--rose); }
+      .field.invalid .err { display: block; }
+      .addons { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+      .addon {
+        display: flex; align-items: center; gap: 10px; cursor: pointer;
+        background: var(--surface-2); border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 3.25rem;
+      }
+      .addon:has(input:checked) { border-color: var(--plum); background: var(--plum-soft); }
+      .addon input { width: 20px; height: 20px; accent-color: var(--plum); flex: none; }
+      .addon .an { font-weight: 700; flex: 1; }
+      .addon .ap { font-weight: 800; color: var(--plum); white-space: nowrap; }
+      .total-box {
+        margin-top: 18px; background: var(--gold-soft); border: 1.5px dashed var(--gold);
+        border-radius: 14px; padding: 14px 18px;
+      }
+      .total-box .row { display: flex; justify-content: space-between; gap: 10px; font-size: .95rem; padding: 3px 0; }
+      .total-box .grand { border-top: 1px solid var(--gold); margin-top: 8px; padding-top: 10px; font-size: 1.15rem; font-weight: 800; color: var(--plum-deep); }
+      .wiz-nav { display: flex; gap: 10px; margin-top: 22px; }
+      .wiz-nav .spacer { flex: 1; }
+
+      /* ---------- whatsapp confirmation ---------- */
+      .confirm-box { max-width: 520px; margin: 0 auto; }
+      .wa-card { border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); }
+      .wa-head { background: var(--wa-head); color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+      .wa-avatar {
+        width: 42px; height: 42px; border-radius: 50%; flex: none;
+        background: #f2c14e; color: #47102f; display: flex; align-items: center; justify-content: center;
+        font-family: "Amiri", serif; font-weight: 700; font-size: 1.25rem;
+      }
+      .wa-head .n { font-weight: 800; line-height: 1.3; }
+      .wa-head .s { font-size: .78rem; opacity: .85; }
+      .wa-body { background: var(--wa-bg); padding: 18px 14px 20px; }
+      .wa-bubble {
+        background: var(--wa-bubble); color: var(--ink); border-radius: 4px 14px 14px 14px;
+        padding: 14px 16px; font-size: .95rem; white-space: pre-wrap; word-break: break-word;
+        box-shadow: 0 1px 2px rgba(0,0,0,.15); max-width: 100%;
+      }
+      @media (prefers-color-scheme: dark) { .wa-bubble { color: #eaf5ee; } }
+      .wa-bubble .tick { color: #34b7f1; font-size: .8rem; }
+      .ref-chip {
+        text-align: center; font-size: 1.3rem; font-weight: 800; color: var(--plum-deep);
+        margin: 4px 0 14px; letter-spacing: .02em;
+      }
+      .ref-chip small { display: block; font-size: .82rem; color: var(--ink-soft); font-weight: 500; }
+      .not-sent {
+        margin-top: 14px; background: var(--amber-soft); border: 1.5px solid var(--amber); color: var(--amber);
+        border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: .92rem; text-align: center;
+      }
+      .confirm-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+      .confirm-actions .btn { flex: 1; min-width: 150px; }
+
+      /* ---------- staff ---------- */
+      .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+      .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; text-align: center; }
+      .kpi .v { font-size: 2.1rem; font-weight: 800; color: var(--plum); line-height: 1.2; }
+      .kpi .l { color: var(--ink-soft); font-weight: 700; font-size: .92rem; }
+      .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 18px 8px; margin-bottom: 18px; }
+      .panel h3 { margin: 0 0 4px; font-size: 1.3rem; color: var(--plum-deep); }
+      .panel .sub { color: var(--ink-soft); font-size: .9rem; margin: 0 0 12px; }
+      .enq { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; background: var(--surface); }
+      .enq .main { flex: 1; min-width: 200px; }
+      .enq .ref { font-weight: 800; color: var(--plum); }
+      .enq .meta { font-size: .88rem; color: var(--ink-soft); }
+      .chip { display: inline-block; font-size: .76rem; font-weight: 800; padding: 2px 11px; border-radius: 999px; }
+      .chip.new { background: var(--rose-soft); color: var(--rose); }
+      .chip.contacted { background: var(--amber-soft); color: var(--amber); }
+      .chip.confirmed { background: var(--green-soft); color: var(--green); }
+      .btn-sm { font-size: .88rem; padding: 6px 16px; min-height: 2.4rem; }
+      .empty-note { color: var(--ink-soft); text-align: center; padding: 14px 0 20px; }
+      .follow-count { font-weight: 800; color: var(--plum); }
+      .board-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; padding-bottom: 12px; }
+      .board-col { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+      .board-col h4 { margin: 0 0 8px; font-family: "Amiri", serif; font-size: 1.15rem; color: var(--plum-deep); }
+      .board-col ul { list-style: none; margin: 0; padding: 0; font-size: .92rem; }
+      .board-col li { padding: 5px 0; border-bottom: 1px dashed var(--line); display: flex; justify-content: space-between; gap: 8px; }
+      .board-col li:last-child { border-bottom: 0; }
+      .reset-row { text-align: center; padding: 6px 0 20px; }
+      .link-btn { background: none; border: 0; color: var(--rose); font-family: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; font-size: .9rem; min-height: 2.25rem; }
+
+      footer {
+        margin-top: 40px; border-top: 1px solid var(--line); padding: 22px 16px 30px;
+        text-align: center; color: var(--ink-soft); font-size: .9rem;
+      }
+      footer strong { color: var(--plum); }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="demo-strip">
+      <strong>نموذج تجريبي (Demo)</strong> — مفهوم عرض من تطوير <strong>Lenu</strong> لأتمتة حجوزات قاعات الأفراح. جميع الأسماء والأسعار والبيانات هنا وهمية لأغراض العرض فقط، وهذه ليست الصفحة الرسمية لأي قاعة حقيقية.
+    </div>
+
+    <header class="hero">
+      <div class="wrap">
+        <p class="ornament" aria-hidden="true">✦ ✦ ✦</p>
+        <h1>قاعة الياسمين للمناسبات</h1>
+        <p class="sub">ثلاث قاعات بأحجام مختلفة لحفلات الزفاف والخطوبة والمناسبات العائلية — اختر قاعتك وتاريخك، واترك طلب الاستفسار في أقل من دقيقة.</p>
+        <p class="place">سوهاج — صعيد مصر</p>
+        <div class="hero-cta">
+          <a class="btn btn-gold" href="#booking">ابدأ طلب الحجز</a>
+          <a class="btn btn-ghost" href="#calendar">تصفّح التواريخ المتاحة</a>
+        </div>
+        <p class="demo-note">تنبيه: «قاعة الياسمين» اسم افتراضي ضمن نموذج عرض تجريبي من Lenu. لا توجد حجوزات حقيقية ولا يتم إرسال أي رسائل فعلية من هذه الصفحة.</p>
+      </div>
+    </header>
+
+    <div class="view-switch" role="tablist" aria-label="تبديل العرض">
+      <button type="button" id="tabVisitor" class="active">واجهة الزوّار والحجز</button>
+      <button type="button" id="tabStaff">لوحة الموظفين</button>
+    </div>
+
+    <main class="wrap">
+      <!-- ================= VISITOR VIEW ================= -->
+      <div id="visitorView">
+        <section id="halls">
+          <div class="sec-head">
+            <h2>قاعاتنا وباقات الأسعار</h2>
+            <p>أسعار تجريبية بالجنيه المصري — تشمل الإيجار والبوفيه المفتوح، مع إضافات اختيارية.</p>
+            <div class="rule"></div>
+          </div>
+          <div class="halls-grid" id="hallsGrid"></div>
+        </section>
+
+        <section id="calendar">
+          <div class="sec-head">
+            <h2>تقويم التوافر</h2>
+            <p>توافر القاعة المختارة خلال الأشهر الثلاثة القادمة. أيام الخميس والجمعة والسبت هي الأعلى طلباً في موسم الأفراح.</p>
+            <div class="rule"></div>
+          </div>
+          <div class="cal-tools" id="calHallTabs"></div>
+          <div class="legend">
+            <span><i class="dot av"></i> متاح</span>
+            <span><i class="dot pa"></i> محجوز جزئياً</span>
+            <span><i class="dot bo"></i> محجوز بالكامل</span>
+            <span><i class="dot wk"></i> إطار ذهبي + نقطة = طلب مرتفع (خميس/جمعة/سبت)</span>
+          </div>
+          <div class="months-grid" id="monthsGrid"></div>
+        </section>
+
+        <section id="booking">
+          <div class="sec-head">
+            <h2>طلب استفسار حجز</h2>
+            <p>أربع خطوات سريعة — لن يتم إرسال أي رسالة حقيقية، وسيصلك رقم مرجعي لطلبك داخل هذا النموذج فقط.</p>
+            <div class="rule"></div>
+          </div>
+
+          <div class="wizard" id="wizard">
+            <div class="steps" id="stepsBar">
+              <div class="step" data-s="1">١ — القاعة</div>
+              <div class="step" data-s="2">٢ — التاريخ</div>
+              <div class="step" data-s="3">٣ — الباقة والإضافات</div>
+              <div class="step" data-s="4">٤ — بيانات التواصل</div>
+            </div>
+
+            <!-- STEP 1 -->
+            <div class="wstep" data-step="1">
+              <h3>اختر القاعة</h3>
+              <div class="pick-grid" id="wizHalls"></div>
+              <div class="wiz-nav">
+                <span class="spacer"></span>
+                <button type="button" class="btn btn-plum" id="toStep2">التالي: اختيار التاريخ</button>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="wstep" data-step="2" hidden>
+              <h3>اختر التاريخ — <span id="wizHallName2"></span></h3>
+              <div class="month-nav">
+                <button type="button" id="wizPrev">‹ الشهر السابق</button>
+                <span class="mt" id="wizMonthTitle"></span>
+                <button type="button" id="wizNext">الشهر التالي ›</button>
+              </div>
+              <div class="dow" id="wizDow"></div>
+              <div class="days" id="wizDays"></div>
+              <p class="chosen-date" id="chosenDateLabel"></p>
+              <div class="wiz-nav">
+                <button type="button" class="btn btn-soft" data-back="1">رجوع</button>
+                <span class="spacer"></span>
+                <button type="button" class="btn btn-plum" id="toStep3" disabled>التالي: الباقة والإضافات</button>
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="wstep" data-step="3" hidden>
+              <h3>الباقة والإضافات — <span id="wizHallName3"></span></h3>
+              <div class="field">
+                <label for="guestsInput">عدد الضيوف المتوقع</label>
+                <input type="number" id="guestsInput" class="num" min="50" step="10" inputmode="numeric" />
+                <div class="hint" id="guestsHint"></div>
+              </div>
+              <div class="field">
+                <label>إضافات اختيارية</label>
+                <div class="addons" id="wizAddons"></div>
+              </div>
+              <div class="total-box" id="totalBox"></div>
+              <div class="wiz-nav">
+                <button type="button" class="btn btn-soft" data-back="2">رجوع</button>
+                <span class="spacer"></span>
+                <button type="button" class="btn btn-plum" id="toStep4">التالي: بيانات التواصل</button>
+              </div>
+            </div>
+
+            <!-- STEP 4 -->
+            <div class="wstep" data-step="4" hidden>
+              <h3>بيانات التواصل</h3>
+              <div class="field" id="fName">
+                <label for="nameInput">الاسم بالكامل</label>
+                <input type="text" id="nameInput" autocomplete="name" placeholder="مثال: محمد أحمد علي" />
+                <div class="err">من فضلك أدخل الاسم بالكامل (٣ أحرف على الأقل).</div>
+              </div>
+              <div class="field" id="fPhone">
+                <label for="phoneInput">رقم الهاتف المحمول (واتساب)</label>
+                <input type="tel" id="phoneInput" dir="ltr" style="text-align:left" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="11" />
+                <div class="hint">رقم مصري مكوّن من ١١ رقماً يبدأ بـ 01 — مثال: <span class="num">01012345678</span></div>
+                <div class="err">رقم غير صحيح — أدخل رقماً مصرياً من ١١ رقماً يبدأ بـ 01.</div>
+              </div>
+              <div class="field">
+                <label for="notesInput">ملاحظات إضافية (اختياري)</label>
+                <textarea id="notesInput" rows="2" placeholder="أي تفاصيل تريد إخبارنا بها عن المناسبة…"></textarea>
+              </div>
+              <div class="total-box" id="summaryBox"></div>
+              <div class="wiz-nav">
+                <button type="button" class="btn btn-soft" data-back="3">رجوع</button>
+                <span class="spacer"></span>
+                <button type="button" class="btn btn-gold" id="submitBtn" style="background:var(--plum);color:#fff">تأكيد طلب الاستفسار</button>
+              </div>
+            </div>
+
+            <!-- CONFIRMATION -->
+            <div class="wstep" data-step="5" hidden>
+              <div class="confirm-box">
+                <p class="ref-chip"><small>رقم مرجع الطلب</small><span class="num" id="refOut" dir="ltr"></span></p>
+                <div class="wa-card">
+                  <div class="wa-head">
+                    <div class="wa-avatar">ي</div>
+                    <div>
+                      <div class="n">قاعة الياسمين للمناسبات</div>
+                      <div class="s">معاينة شكل رسالة التأكيد — نموذج تجريبي</div>
+                    </div>
+                  </div>
+                  <div class="wa-body">
+                    <div class="wa-bubble" id="waText"></div>
+                  </div>
+                </div>
+                <div class="not-sent">تنبيه: لم يتم إرسال أي رسالة فعلياً — لا إلى واتساب ولا إلى أي جهة. هذا تأكيد داخل النموذج التجريبي فقط، وطلبك محفوظ في متصفحك على هذا الجهاز.</div>
+                <div class="confirm-actions">
+                  <button type="button" class="btn btn-plum" id="copyBtn">نسخ نص التأكيد</button>
+                  <button type="button" class="btn btn-soft" id="againBtn">طلب استفسار جديد</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= STAFF VIEW ================= -->
+      <div id="staffView" hidden>
+        <section>
+          <div class="sec-head">
+            <h2>لوحة متابعة الحجوزات</h2>
+            <p>عرض الموظفين داخل النموذج التجريبي — البيانات محفوظة محلياً في هذا المتصفح.</p>
+            <div class="rule"></div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi"><div class="v num" id="kpiEnq">0</div><div class="l">إجمالي طلبات الاستفسار</div></div>
+            <div class="kpi"><div class="v num" id="kpiConf">0</div><div class="l">حجوزات مؤكدة</div></div>
+            <div class="kpi"><div class="v num" id="kpiUp">0</div><div class="l">تواريخ مؤكدة قادمة</div></div>
+            <div class="kpi"><div class="v num" id="kpiRev">0</div><div class="l">قيمة الحجوزات المؤكدة (ج.م)</div></div>
+          </div>
+
+          <div class="panel">
+            <h3>قائمة المتابعة</h3>
+            <p class="sub">طلبات جديدة لم يتم التواصل مع أصحابها بعد. <span class="follow-count" id="followCount"></span></p>
+            <div id="followList"></div>
+          </div>
+
+          <div class="panel">
+            <h3>كل الطلبات</h3>
+            <p class="sub">تقديم حالة الطلب: جديد ← تم التواصل ← مؤكد. تأكيد الطلب يحجز التاريخ تلقائياً في تقويم التوافر.</p>
+            <div id="enqList"></div>
+          </div>
+
+          <div class="panel">
+            <h3>لوحة التواريخ المحجوزة</h3>
+            <p class="sub">التواريخ المؤكدة لكل قاعة.</p>
+            <div class="board-grid" id="datesBoard"></div>
+          </div>
+
+          <div class="reset-row">
+            <button type="button" class="link-btn" id="resetBtn">إعادة تعيين بيانات النموذج التجريبي (حذف كل الطلبات المحلية)</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <strong>قاعة الياسمين للمناسبات</strong> — اسم وبيانات افتراضية بالكامل.<br />
+      نموذج عرض تجريبي (Concept Demo) من تطوير <strong>Lenu</strong> لعرض إمكانيات أنظمة حجز القاعات — ليس موقعاً رسمياً لأي قاعة حقيقية، ولا تُقبل حجوزات فعلية من خلاله.
+    </footer>
+
+    <script>
+      "use strict";
+
+      /* =================== Demo data (all fictional) =================== */
+      var ADDON_DEFS = [
+        { id: "zaffa",     name: "زفة" },
+        { id: "dj",        name: "دي جي" },
+        { id: "bridal",    name: "غرفة العروس" },
+        { id: "generator", name: "مولّد كهرباء احتياطي" }
+      ];
+      var HALLS = [
+        {
+          id: "gold", name: "الصالة الذهبية", capacity: 300,
+          desc: "صالة داخلية مكيفة بثريات كريستال وسقف مرتفع، مناسبة لحفلات الزفاف والخطوبة متوسطة العدد.",
+          band1: "#8a6d1f", band2: "#6d5413",
+          prices: { rental: 12000, buffet: 350, zaffa: 2500, dj: 1800, bridal: 1200, generator: 2000 }
+        },
+        {
+          id: "royal", name: "الصالة الملكية", capacity: 500,
+          desc: "أكبر صالاتنا الداخلية: مسرح مرتفع للزفة، إضاءة مسرحية، وجناح تجهيز خاص بالعروسين.",
+          band1: "#671c47", band2: "#47102f",
+          prices: { rental: 20000, buffet: 420, zaffa: 3500, dj: 2500, bridal: 1800, generator: 2500 }
+        },
+        {
+          id: "open", name: "القاعة المفتوحة", capacity: 800,
+          desc: "مساحة خارجية تحت النجوم بإطلالة خضراء، مثالية للأفراح الكبيرة في أمسيات الصيف والربيع.",
+          band1: "#1e5c46", band2: "#123c2d",
+          prices: { rental: 28000, buffet: 480, zaffa: 4000, dj: 3000, bridal: 2200, generator: 3000 }
+        }
+      ];
+      function hallById(id) { for (var i = 0; i < HALLS.length; i++) if (HALLS[i].id === id) return HALLS[i]; return HALLS[0]; }
+      function fmt(n) { return n.toLocaleString("en-US"); }
+
+      /* =================== Dates =================== */
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function isoOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+      function parseIso(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+      function todayStart() { var t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+      var MONTH_FMT = new Intl.DateTimeFormat("ar-EG", { month: "long", year: "numeric" });
+      var DATE_FMT = new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      var DATE_SHORT = new Intl.DateTimeFormat("ar-EG", { weekday: "short", day: "numeric", month: "short" });
+      var DOW_LABELS = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"]; // week starts Saturday
+      function isHighDemand(d) { var g = d.getDay(); return g === 4 || g === 5 || g === 6; } // Thu/Fri/Sat
+
+      /* Deterministic pseudo-random availability so the calendar is stable per date+hall. */
+      function seededStatus(hallId, iso) {
+        var h = 2166136261;
+        var s = hallId + "|" + iso;
+        for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+        var r = ((h >>> 0) % 100) / 100;
+        var d = parseIso(iso);
+        if (isHighDemand(d)) return r < 0.42 ? "booked" : (r < 0.72 ? "partial" : "available");
+        return r < 0.16 ? "booked" : (r < 0.34 ? "partial" : "available");
+      }
+
+      /* =================== Persistent state (localStorage) =================== */
+      var LS_KEY = "yasmin-hall-demo-v1";
+      var state = null;
+      function relIso(daysFromNow) { var d = todayStart(); d.setDate(d.getDate() + daysFromNow); return isoOf(d); }
+      function seedState() {
+        return {
+          counter: 1005,
+          contactedCount: 1,
+          enquiries: [
+            { ref: "HALL-2026-1001", name: "سارة محمود حسن", phone: "01023456789", hallId: "royal", date: relIso(12), guests: 420, addons: ["zaffa", "dj"], total: 20000 + 420 * 420 + 3500 + 2500, status: "confirmed", notes: "" },
+            { ref: "HALL-2026-1002", name: "كريم عادل منصور", phone: "01134567890", hallId: "gold", date: relIso(19), guests: 250, addons: ["zaffa"], total: 12000 + 350 * 250 + 2500, status: "confirmed", notes: "" },
+            { ref: "HALL-2026-1003", name: "منى خالد إبراهيم", phone: "01245678901", hallId: "open", date: relIso(26), guests: 650, addons: ["generator"], total: 28000 + 480 * 650 + 3000, status: "contacted", notes: "" },
+            { ref: "HALL-2026-1004", name: "عمر سامي رشاد", phone: "01556789012", hallId: "gold", date: relIso(33), guests: 180, addons: [], total: 12000 + 350 * 180, status: "new", notes: "" }
+          ]
+        };
+      }
+      function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ } }
+      function load() {
+        try {
+          var raw = localStorage.getItem(LS_KEY);
+          if (raw) { var p = JSON.parse(raw); if (p && p.enquiries && typeof p.counter === "number") return p; }
+        } catch (e) { /* fall through to seed */ }
+        var s = seedState(); state = s; save(); return s;
+      }
+      state = load();
+
+      function statusOf(hallId, iso) {
+        for (var i = 0; i < state.enquiries.length; i++) {
+          var e = state.enquiries[i];
+          if (e.hallId === hallId && e.date === iso && e.status === "confirmed") return "booked";
+        }
+        return seededStatus(hallId, iso);
+      }
+      var STATUS_AR = { available: "متاح", partial: "جزئي", booked: "محجوز" };
+
+      /* =================== Hall cards =================== */
+      function priceRow(lbl, val, main) {
+        return '<li' + (main ? ' class="main"' : "") + '><span class="lbl">' + lbl + '</span><span class="val num">' + fmt(val) + ' ج.م</span></li>';
+      }
+      function renderHalls() {
+        var html = "";
+        HALLS.forEach(function (h) {
+          html += '<article class="hall-card">'
+            + '<div class="band" style="--band1:' + h.band1 + ';--band2:' + h.band2 + '">'
+            + '<h3>' + h.name + ' <span class="tag-demo">أسعار تجريبية</span></h3>'
+            + '<div class="cap">تسع حتى <span class="num">' + h.capacity + '</span> ضيف</div></div>'
+            + '<div class="body"><p class="desc">' + h.desc + '</p>'
+            + '<ul class="price-list">'
+            + priceRow("إيجار القاعة", h.prices.rental, true)
+            + priceRow("بوفيه مفتوح (للضيف الواحد)", h.prices.buffet, false)
+            + priceRow("زفة (إضافة)", h.prices.zaffa, false)
+            + priceRow("دي جي (إضافة)", h.prices.dj, false)
+            + priceRow("غرفة العروس (إضافة)", h.prices.bridal, false)
+            + priceRow("مولّد كهرباء (إضافة)", h.prices.generator, false)
+            + '</ul>'
+            + '<div class="foot"><button type="button" class="btn btn-plum" data-book-hall="' + h.id + '">احجز ' + h.name + '</button></div>'
+            + '</div></article>';
+        });
+        document.getElementById("hallsGrid").innerHTML = html;
+        var btns = document.querySelectorAll("[data-book-hall]");
+        for (var i = 0; i < btns.length; i++) btns[i].addEventListener("click", function () {
+          wiz.hallId = this.getAttribute("data-book-hall");
+          wiz.date = null; wiz.monthOffset = 0;
+          syncWizard();
+          document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
+        });
+      }
+
+      /* =================== Availability calendar =================== */
+      var calHallId = "royal";
+      function monthCells(year, month, hallId, interactive, selectedIso) {
+        var first = new Date(year, month, 1);
+        var startOffset = (first.getDay() + 1) % 7; // Saturday-first grid
+        var daysInMonth = new Date(year, month + 1, 0).getDate();
+        var todayIso = isoOf(todayStart());
+        var html = "";
+        for (var b = 0; b < startOffset; b++) html += '<div class="day empty"></div>';
+        for (var d = 1; d <= daysInMonth; d++) {
+          var date = new Date(year, month, d);
+          var iso = isoOf(date);
+          var past = iso < todayIso;
+          var st = past ? "past" : statusOf(hallId, iso);
+          var cls = "day " + (past ? "past" : st === "available" ? "av" : st === "partial" ? "pa" : "bo");
+          if (isHighDemand(date) && !past) cls += " weekend";
+          if (iso === todayIso) cls += " today";
+          var inner = (isHighDemand(date) && !past ? '<span class="hot" title="طلب مرتفع"></span>' : "")
+            + '<span class="num">' + d + '</span>'
+            + (past ? "" : '<span class="st">' + STATUS_AR[st] + '</span>');
+          if (interactive) {
+            var selectable = !past && st === "available";
+            html += '<button type="button" class="' + cls + (selectedIso === iso ? " sel" : "") + '" data-date="' + iso + '"' + (selectable ? "" : " disabled") + '>' + inner + '</button>';
+          } else {
+            html += '<div class="' + cls + '">' + inner + '</div>';
+          }
+        }
+        return html;
+      }
+      function dowHeader() {
+        var html = "";
+        DOW_LABELS.forEach(function (l, i) { html += '<span' + (i >= 5 ? ' class="wknd"' : "") + '>' + l + '</span>'; });
+        return html;
+      }
+      function renderCalTabs() {
+        var html = "";
+        HALLS.forEach(function (h) {
+          html += '<button type="button" data-cal-hall="' + h.id + '"' + (h.id === calHallId ? ' class="active"' : "") + '>' + h.name + '</button>';
+        });
+        var box = document.getElementById("calHallTabs");
+        box.innerHTML = html;
+        var btns = box.querySelectorAll("[data-cal-hall]");
+        for (var i = 0; i < btns.length; i++) btns[i].addEventListener("click", function () {
+          calHallId = this.getAttribute("data-cal-hall"); renderCalendar();
+        });
+      }
+      function renderCalendar() {
+        renderCalTabs();
+        var base = todayStart();
+        var html = "";
+        for (var m = 0; m < 3; m++) {
+          var ref = new Date(base.getFullYear(), base.getMonth() + m, 1);
+          html += '<div class="month"><h3>' + MONTH_FMT.format(ref) + '</h3>'
+            + '<div class="dow">' + dowHeader() + '</div>'
+            + '<div class="days">' + monthCells(ref.getFullYear(), ref.getMonth(), calHallId, false, null) + '</div></div>';
+        }
+        document.getElementById("monthsGrid").innerHTML = html;
+      }
+
+      /* =================== Booking wizard =================== */
+      var wiz = { step: 1, hallId: "royal", date: null, monthOffset: 0, addons: {}, lastRef: null };
+      var guestsInput = document.getElementById("guestsInput");
+
+      function renderWizHalls() {
+        var html = "";
+        HALLS.forEach(function (h) {
+          html += '<button type="button" class="pick' + (wiz.hallId === h.id ? " sel" : "") + '" data-wiz-hall="' + h.id + '">'
+            + '<span class="t">' + h.name + '</span>'
+            + '<span class="d">حتى <span class="num">' + h.capacity + '</span> ضيف — ' + h.desc + '</span>'
+            + '<span class="p num">إيجار ' + fmt(h.prices.rental) + ' ج.م + بوفيه ' + fmt(h.prices.buffet) + ' ج.م/ضيف</span>'
+            + '</button>';
+        });
+        var box = document.getElementById("wizHalls");
+        box.innerHTML = html;
+        var btns = box.querySelectorAll("[data-wiz-hall]");
+        for (var i = 0; i < btns.length; i++) btns[i].addEventListener("click", function () {
+          wiz.hallId = this.getAttribute("data-wiz-hall");
+          if (wiz.date && statusOf(wiz.hallId, wiz.date) !== "available") wiz.date = null;
+          syncWizard();
+        });
+      }
+
+      function renderWizCalendar() {
+        var base = todayStart();
+        var ref = new Date(base.getFullYear(), base.getMonth() + wiz.monthOffset, 1);
+        document.getElementById("wizMonthTitle").textContent = MONTH_FMT.format(ref);
+        document.getElementById("wizDow").innerHTML = dowHeader();
+        document.getElementById("wizDays").innerHTML = monthCells(ref.getFullYear(), ref.getMonth(), wiz.hallId, true, wiz.date);
+        document.getElementById("wizPrev").disabled = wiz.monthOffset <= 0;
+        document.getElementById("wizNext").disabled = wiz.monthOffset >= 2;
+        var btns = document.querySelectorAll("#wizDays [data-date]");
+        for (var i = 0; i < btns.length; i++) btns[i].addEventListener("click", function () {
+          wiz.date = this.getAttribute("data-date"); syncWizard();
+        });
+        document.getElementById("chosenDateLabel").textContent = wiz.date
+          ? "التاريخ المختار: " + DATE_FMT.format(parseIso(wiz.date)) : "اختر يوماً متاحاً (باللون الأخضر) للمتابعة.";
+        document.getElementById("toStep3").disabled = !wiz.date;
+        document.getElementById("wizHallName2").textContent = hallById(wiz.hallId).name;
+      }
+
+      function renderWizAddons() {
+        var h = hallById(wiz.hallId);
+        var html = "";
+        ADDON_DEFS.forEach(function (a) {
+          html += '<label class="addon"><input type="checkbox" data-addon="' + a.id + '"' + (wiz.addons[a.id] ? " checked" : "") + ' />'
+            + '<span class="an">' + a.name + '</span><span class="ap num">+ ' + fmt(h.prices[a.id]) + ' ج.م</span></label>';
+        });
+        var box = document.getElementById("wizAddons");
+        box.innerHTML = html;
+        var cbs = box.querySelectorAll("[data-addon]");
+        for (var i = 0; i < cbs.length; i++) cbs[i].addEventListener("change", function () {
+          wiz.addons[this.getAttribute("data-addon")] = this.checked; renderTotals();
+        });
+        document.getElementById("wizHallName3").textContent = h.name;
+        document.getElementById("guestsHint").textContent = "سعة " + h.name + " القصوى " + h.capacity + " ضيف — سعر البوفيه المفتوح " + fmt(h.prices.buffet) + " ج.م للضيف.";
+        guestsInput.max = h.capacity;
+        if (!guestsInput.value) guestsInput.value = Math.min(200, h.capacity);
+        if (+guestsInput.value > h.capacity) guestsInput.value = h.capacity;
+      }
+
+      function calcTotal() {
+        var h = hallById(wiz.hallId);
+        var guests = Math.max(0, parseInt(guestsInput.value, 10) || 0);
+        var lines = [
+          { lbl: "إيجار " + h.name, val: h.prices.rental },
+          { lbl: "بوفيه مفتوح × " + guests + " ضيف", val: h.prices.buffet * guests }
+        ];
+        var total = h.prices.rental + h.prices.buffet * guests;
+        ADDON_DEFS.forEach(function (a) {
+          if (wiz.addons[a.id]) { lines.push({ lbl: a.name, val: h.prices[a.id] }); total += h.prices[a.id]; }
+        });
+        return { lines: lines, total: total, guests: guests };
+      }
+      function totalHtml(boxId) {
+        var c = calcTotal();
+        var html = "";
+        c.lines.forEach(function (l) {
+          html += '<div class="row"><span>' + l.lbl + '</span><span class="num">' + fmt(l.val) + ' ج.م</span></div>';
+        });
+        html += '<div class="row grand"><span>الإجمالي التقديري</span><span class="num">' + fmt(c.total) + ' ج.م</span></div>';
+        document.getElementById(boxId).innerHTML = html;
+      }
+      function renderTotals() { totalHtml("totalBox"); totalHtml("summaryBox"); }
+
+      function goStep(n) {
+        wiz.step = n;
+        var steps = document.querySelectorAll(".wstep");
+        for (var i = 0; i < steps.length; i++) steps[i].hidden = +steps[i].getAttribute("data-step") !== n;
+        var bars = document.querySelectorAll("#stepsBar .step");
+        for (var j = 0; j < bars.length; j++) {
+          var s = +bars[j].getAttribute("data-s");
+          bars[j].classList.toggle("on", s === n);
+          bars[j].classList.toggle("done", s < n || n === 5);
+        }
+        if (n === 3) { renderWizAddons(); renderTotals(); }
+        if (n === 4) renderTotals();
+      }
+      function syncWizard() { renderWizHalls(); renderWizCalendar(); if (wiz.step === 3 || wiz.step === 4) { renderWizAddons(); renderTotals(); } }
+
+      document.getElementById("toStep2").addEventListener("click", function () { goStep(2); });
+      document.getElementById("toStep3").addEventListener("click", function () { if (wiz.date) goStep(3); });
+      document.getElementById("toStep4").addEventListener("click", function () { goStep(4); });
+      var backBtns = document.querySelectorAll("[data-back]");
+      for (var bi = 0; bi < backBtns.length; bi++) backBtns[bi].addEventListener("click", function () { goStep(+this.getAttribute("data-back")); });
+      document.getElementById("wizPrev").addEventListener("click", function () { if (wiz.monthOffset > 0) { wiz.monthOffset--; renderWizCalendar(); } });
+      document.getElementById("wizNext").addEventListener("click", function () { if (wiz.monthOffset < 2) { wiz.monthOffset++; renderWizCalendar(); } });
+      guestsInput.addEventListener("input", renderTotals);
+      guestsInput.addEventListener("change", function () {
+        var h = hallById(wiz.hallId);
+        var v = parseInt(guestsInput.value, 10) || 0;
+        if (v > h.capacity) guestsInput.value = h.capacity;
+        if (v < 0) guestsInput.value = 0;
+        renderTotals();
+      });
+
+      /* ---- submit ---- */
+      function addonNames(ids) {
+        var names = [];
+        ADDON_DEFS.forEach(function (a) { if (ids.indexOf(a.id) >= 0) names.push(a.name); });
+        return names;
+      }
+      document.getElementById("submitBtn").addEventListener("click", function () {
+        var name = document.getElementById("nameInput").value.trim();
+        var phone = document.getElementById("phoneInput").value.replace(/[\s-]/g, "");
+        var nameOk = name.length >= 3;
+        var phoneOk = /^01\d{9}$/.test(phone);
+        document.getElementById("fName").classList.toggle("invalid", !nameOk);
+        document.getElementById("fPhone").classList.toggle("invalid", !phoneOk);
+        if (!nameOk || !phoneOk || !wiz.date) return;
+
+        var c = calcTotal();
+        var chosenAddons = [];
+        ADDON_DEFS.forEach(function (a) { if (wiz.addons[a.id]) chosenAddons.push(a.id); });
+        var ref = "HALL-2026-" + state.counter;
+        state.counter += 1;
+        var enq = {
+          ref: ref, name: name, phone: phone, hallId: wiz.hallId, date: wiz.date,
+          guests: c.guests, addons: chosenAddons, total: c.total, status: "new",
+          notes: document.getElementById("notesInput").value.trim()
+        };
+        state.enquiries.push(enq);
+        save();
+        wiz.lastRef = ref;
+
+        var h = hallById(wiz.hallId);
+        var an = addonNames(chosenAddons);
+        var lines = [
+          "طلب استفسار حجز جديد — قاعة الياسمين للمناسبات (نموذج تجريبي)",
+          "رقم الطلب: " + ref,
+          "الاسم: " + name,
+          "رقم الهاتف: " + phone,
+          "القاعة: " + h.name + " (حتى " + h.capacity + " ضيف)",
+          "التاريخ: " + DATE_FMT.format(parseIso(wiz.date)),
+          "عدد الضيوف: " + c.guests,
+          "الإضافات: " + (an.length ? an.join("، ") : "لا يوجد"),
+          "الإجمالي التقديري: " + fmt(c.total) + " ج.م"
+        ];
+        if (enq.notes) lines.push("ملاحظات: " + enq.notes);
+        lines.push("سيتواصل معك فريق القاعة للتأكيد النهائي. (رسالة معاينة داخل نموذج تجريبي — لم تُرسل فعلياً)");
+        document.getElementById("waText").textContent = lines.join("\n");
+        document.getElementById("refOut").textContent = ref;
+        goStep(5);
+        renderCalendar();
+        renderStaff();
+        document.getElementById("wizard").scrollIntoView({ behavior: "smooth" });
+      });
+
+      document.getElementById("copyBtn").addEventListener("click", function () {
+        var btn = this;
+        var text = document.getElementById("waText").textContent;
+        function done() { btn.textContent = "تم النسخ ✓"; setTimeout(function () { btn.textContent = "نسخ نص التأكيد"; }, 2200); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+        } else fallback();
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+          document.body.removeChild(ta); done();
+        }
+      });
+      document.getElementById("againBtn").addEventListener("click", function () {
+        wiz.date = null; wiz.monthOffset = 0; wiz.addons = {};
+        document.getElementById("nameInput").value = "";
+        document.getElementById("phoneInput").value = "";
+        document.getElementById("notesInput").value = "";
+        syncWizard(); goStep(1);
+      });
+
+      /* =================== Staff view =================== */
+      var ENQ_STATUS = { new: "جديد", contacted: "تم التواصل", confirmed: "مؤكد" };
+      var NEXT_STATUS = { new: "contacted", contacted: "confirmed" };
+      var NEXT_LABEL = { new: "تحديد: تم التواصل", contacted: "تأكيد الحجز" };
+
+      function enqRow(e, showAdvance) {
+        var h = hallById(e.hallId);
+        var an = addonNames(e.addons || []);
+        var html = '<div class="enq"><div class="main">'
+          + '<span class="ref num" dir="ltr">' + e.ref + '</span> — <strong>' + e.name + '</strong> '
+          + '<span class="chip ' + e.status + '">' + ENQ_STATUS[e.status] + '</span><br />'
+          + '<span class="meta">' + h.name + ' • ' + DATE_SHORT.format(parseIso(e.date))
+          + ' • <span class="num">' + e.guests + '</span> ضيف • <span class="num">' + fmt(e.total) + '</span> ج.م'
+          + ' • <span class="num" dir="ltr">' + e.phone + '</span>'
+          + (an.length ? ' • إضافات: ' + an.join("، ") : "") + '</span></div>';
+        if (showAdvance && NEXT_STATUS[e.status]) {
+          html += '<button type="button" class="btn btn-plum btn-sm" data-advance="' + e.ref + '">' + NEXT_LABEL[e.status] + '</button>';
+        }
+        html += '</div>';
+        return html;
+      }
+      function renderStaff() {
+        var todayIso = isoOf(todayStart());
+        var confirmed = state.enquiries.filter(function (e) { return e.status === "confirmed"; });
+        var upcomingDates = {};
+        confirmed.forEach(function (e) { if (e.date >= todayIso) upcomingDates[e.hallId + "|" + e.date] = true; });
+        document.getElementById("kpiEnq").textContent = state.enquiries.length;
+        document.getElementById("kpiConf").textContent = confirmed.length;
+        document.getElementById("kpiUp").textContent = Object.keys(upcomingDates).length;
+        document.getElementById("kpiRev").textContent = fmt(confirmed.reduce(function (s, e) { return s + e.total; }, 0));
+
+        var fresh = state.enquiries.filter(function (e) { return e.status === "new"; });
+        document.getElementById("followCount").textContent =
+          "تم التواصل مع " + state.contactedCount + " عميل حتى الآن" + (fresh.length ? " — وهناك " + fresh.length + " طلب بانتظار أول تواصل." : " — لا توجد طلبات بانتظار التواصل.");
+        document.getElementById("followList").innerHTML = fresh.length
+          ? fresh.map(function (e) { return enqRow(e, true); }).join("")
+          : '<p class="empty-note">لا توجد طلبات جديدة بانتظار المتابعة.</p>';
+
+        document.getElementById("enqList").innerHTML = state.enquiries.length
+          ? state.enquiries.slice().reverse().map(function (e) { return enqRow(e, true); }).join("")
+          : '<p class="empty-note">لا توجد طلبات بعد.</p>';
+
+        var board = "";
+        HALLS.forEach(function (h) {
+          var dates = confirmed.filter(function (e) { return e.hallId === h.id; })
+            .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+          board += '<div class="board-col"><h4>' + h.name + '</h4><ul>';
+          if (!dates.length) board += '<li><span>لا تواريخ مؤكدة بعد</span></li>';
+          dates.forEach(function (e) {
+            board += '<li><span>' + DATE_SHORT.format(parseIso(e.date)) + '</span><span class="num" dir="ltr">' + e.ref.replace("HALL-2026-", "#") + '</span></li>';
+          });
+          board += '</ul></div>';
+        });
+        document.getElementById("datesBoard").innerHTML = board;
+
+        var adv = document.querySelectorAll("[data-advance]");
+        for (var i = 0; i < adv.length; i++) adv[i].addEventListener("click", function () {
+          advanceEnquiry(this.getAttribute("data-advance"));
+        });
+      }
+      function advanceEnquiry(ref) {
+        for (var i = 0; i < state.enquiries.length; i++) {
+          var e = state.enquiries[i];
+          if (e.ref === ref && NEXT_STATUS[e.status]) {
+            if (e.status === "new") state.contactedCount += 1;
+            e.status = NEXT_STATUS[e.status];
+            save(); renderStaff(); renderCalendar();
+            return;
+          }
+        }
+      }
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        try { localStorage.removeItem(LS_KEY); } catch (e) { /* ignore */ }
+        state = seedState(); save();
+        wiz.date = null; wiz.addons = {};
+        syncWizard(); goStep(1); renderCalendar(); renderStaff();
+      });
+
+      /* =================== View switching =================== */
+      var tabV = document.getElementById("tabVisitor"), tabS = document.getElementById("tabStaff");
+      function showView(staff) {
+        document.getElementById("visitorView").hidden = staff;
+        document.getElementById("staffView").hidden = !staff;
+        tabV.classList.toggle("active", !staff);
+        tabS.classList.toggle("active", staff);
+        if (staff) renderStaff();
+      }
+      tabV.addEventListener("click", function () { showView(false); });
+      tabS.addEventListener("click", function () { showView(true); });
+
+      /* =================== Init =================== */
+      renderHalls();
+      renderCalendar();
+      syncWizard();
+      goStep(1);
+      renderStaff();
+    </script>
+  </body>
+</html>
