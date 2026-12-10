@@ -1,4 +1,5 @@
 import CompanionGuide, { Character } from './CompanionGuide';
+import { useLanguage } from './useLanguage';
 import { useEffect, useState, type FormEvent } from 'react';
 
 const portal = import.meta.env.VITE_PORTAL_URL || 'https://app.lenu.me';
@@ -266,7 +267,6 @@ const copy = {
   },
 };
 
-type Lang = 'ar' | 'en';
 type Copy = (typeof copy)['en'];
 type Post = { id: string; slug: string; title: string; body: string; lang: string; publishedAt: string | null };
 type Comment = { id: string; authorName: string; authorBusiness: string; body: string; createdAt: string };
@@ -283,7 +283,9 @@ function statusText(c: Copy, status: string) {
 }
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>(() => (new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ar'));
+  // Language is resolved before first paint by the inline script in
+  // index.html; useLanguage reads that value and applies switches in place.
+  const [lang, setLang] = useLanguage();
   const c = copy[lang];
   const [legal, setLegal] = useState(location.hash === '#privacy' ? 'privacy' : location.hash === '#terms' ? 'terms' : '');
   const [posts, setPosts] = useState<Post[] | null>(null);
@@ -293,7 +295,6 @@ export default function App() {
   const [enquiry, setEnquiry] = useState<{ sending: boolean; reference: string; error: string; noApi: boolean }>({ sending: false, reference: '', error: '', noApi: false });
   const [lookup, setLookup] = useState<{ checking: boolean; result: string; error: string }>({ checking: false, result: '', error: '' });
 
-  useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; }, [lang]);
   useEffect(() => {
     const f = () => setLegal(location.hash === '#privacy' ? 'privacy' : location.hash === '#terms' ? 'terms' : '');
     window.addEventListener('hashchange', f);
@@ -372,7 +373,7 @@ export default function App() {
         <a href="#home" aria-label="Lenu"><img src="/brand/logo.svg" alt="Lenu" width="136" /></a>
         <nav>{c.nav.map((n, i) => <a key={n} href={'#' + sectionIds[i]}>{n}</a>)}</nav>
         <div className="nav-actions">
-          <button className="ghost" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'EN' : 'عربي'}</button>
+          <button className="ghost" type="button" lang={lang === 'ar' ? 'en' : 'ar'} aria-label={lang === 'ar' ? 'Switch to English — التبديل إلى الإنجليزية' : 'التبديل إلى العربية — Switch to Arabic'} onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'EN' : 'عربي'}</button>
           <a className="small-button" href={link}>{c.sign}</a>
         </div>
       </header>
