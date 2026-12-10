@@ -1,8 +1,582 @@
-import CompanionGuide,{Character} from './CompanionGuide';
-import {useEffect,useState} from 'react';
-const portal=import.meta.env.VITE_PORTAL_URL||'https://app.lenu.me';
-const copy={en:{nav:['Services','Process','Pricing','Questions'],eyebrow:'INDEPENDENT TECHNOLOGY STUDIO · SOHAG, EGYPT',title:'Technology on your side.',sub:'Practical software for the way your business actually works. From your first website to the systems that keep your team moving.',cta:'Discuss your project',second:'Explore our services',note:'Clear scope. Thoughtful design. Human support.',headline:'Less friction. More possibility.',intro:'Start with the problem, not the technology.',services:[['01','Web experiences','Clear, fast websites that help customers understand your offer and take the next step.'],['02','Business systems','Manage requests, appointments, inventory and teams in one thoughtful workflow.'],['03','Data & insight','Bring scattered data together into useful reports and decision tools.'],['04','Automation','Reduce repetitive work with reliable integrations and carefully designed workflows.']],process:['Understand your work','Show a practical solution','Agree scope and price','Build, test and support'],processTitle:'A partnership, not a black box.',pricingTitle:'A clear starting point.',pricingNote:'Illustrative planning estimates in EGP, not binding offers. Final scope, taxes and external costs are confirmed in writing.',prices:[['Presence','6,000–12,000','A focused business website'],['Operations','15,000–40,000','A tailored workflow or dashboard'],['Partnership','By scope','Integrations, custom systems and ongoing support']],faqTitle:'Good questions deserve clear answers.',faq:[['Do I need technical knowledge?','No. We explain the options in practical terms and provide handover guidance.'],['Can I see an example first?','When appropriate, we can prepare an independent concept using sample data.'],['How much does it cost?','We agree scope and a written quotation before work begins. External costs are identified separately.'],['Who owns the work?','Ownership, source access and any third-party licenses are specified in the contract.'],['Can you help after launch?','Support arrangements are agreed separately with a clear scope.'],['Where do you work?','Our starting market is Sohag and Upper Egypt; remote collaboration is also possible.']],contact:'Let’s make the next step simpler.',contactText:'Tell us what you want to improve. We’ll explore the practical options together.',sign:'Client workspace',privacy:'Privacy',terms:'Terms',home:'Home',demo:'Illustrative workspace · sample data',caseLabel:'A clearer working day',stats:['Requests','In progress','Completed'],contactLabel:'Request a consultation',foot:'Technology on your side.'},ar:{nav:['خدماتنا','طريقة العمل','الأسعار','الأسئلة'],eyebrow:'استوديو تقني مستقل · سوهاج، مصر',title:'التقنية في صفّك.',sub:'برمجيات عملية تناسب طبيعة شغلك. من أول موقع إلكتروني إلى الأنظمة التي تساعد فريقك على إدارة أعماله بسهولة.',cta:'ناقش مشروعك',second:'اكتشف خدماتنا',note:'نطاق واضح. تصميم مدروس. دعم إنساني.',headline:'تعقيد أقل. فرص أكثر.',intro:'نبدأ بالمشكلة، وليس بالتقنية.',services:[['01','المواقع والتجارب الرقمية','مواقع سريعة وواضحة تساعد عملاءك على فهم خدماتك واتخاذ الخطوة التالية.'],['02','أنظمة إدارة الأعمال','نظّم الطلبات والمواعيد والمخزون والفرق في نظام عملي متكامل.'],['03','البيانات والتحليلات','حوّل البيانات المتفرقة إلى تقارير وأدوات مفيدة لاتخاذ القرار.'],['04','أتمتة الأعمال','قلّل العمل المتكرر من خلال ربط الأنظمة وتصميم إجراءات أكثر كفاءة.']],process:['نفهم طبيعة عملك','نعرض حلاً عملياً','نتفق على النطاق والسعر','نطوّر ونختبر وندعم'],processTitle:'شراكة واضحة في كل خطوة.',pricingTitle:'بداية بتكلفة واضحة.',pricingNote:'تقديرات استرشادية بالجنيه المصري وليست عروضاً ملزمة. يتم تحديد النطاق والضرائب والتكاليف الخارجية كتابةً.',prices:[['الحضور الرقمي','6,000–12,000','موقع إلكتروني لنشاطك'],['إدارة العمليات','15,000–40,000','نظام عمل أو لوحة متابعة مخصصة'],['شراكة تقنية','حسب النطاق','أنظمة متخصصة وربط ودعم مستمر']],faqTitle:'أسئلة مهمة وإجابات واضحة.',faq:[['هل أحتاج إلى خبرة تقنية؟','لا. نشرح الخيارات بشكل عملي ونساعدك في استلام النظام.'],['هل يمكن رؤية نموذج أولاً؟','عند الحاجة يمكن إعداد تصور مستقل باستخدام بيانات تجريبية.'],['ما تكلفة المشروع؟','نتفق على النطاق وعرض سعر مكتوب قبل بدء العمل. ونوضح التكاليف الخارجية بشكل منفصل.'],['من يمتلك المشروع؟','يحدد العقد الملكية وإتاحة الكود وتراخيص المكونات الخارجية.'],['هل يوجد دعم بعد الإطلاق؟','نتفق على نطاق الدعم بشكل منفصل وواضح.'],['أين تعملون؟','نبدأ من سوهاج وصعيد مصر، ويمكن التعاون عن بعد.']],contact:'خلّينا نسهّل الخطوة الجاية.',contactText:'احكِ لنا عن العمل الذي تريد تطويره، ونستكشف الحلول العملية معاً.',sign:'مساحة العملاء',privacy:'الخصوصية',terms:'الشروط',home:'الرئيسية',demo:'نموذج توضيحي · بيانات افتراضية',caseLabel:'يوم عمل أكثر تنظيماً',stats:['الطلبات','قيد التنفيذ','مكتمل'],contactLabel:'اطلب استشارة',foot:'التقنية في صفّك.'}};
-export default function App(){const [lang,setLang]=useState<'ar'|'en'>(()=>new URLSearchParams(location.search).get('lang')==='en'?'en':'ar');const c=copy[lang];const [legal,setLegal]=useState(location.hash==='#privacy'?'privacy':location.hash==='#terms'?'terms':'');useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';},[lang]);useEffect(()=>{const f=()=>setLegal(location.hash==='#privacy'?'privacy':location.hash==='#terms'?'terms':'');window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f)},[]);const link=portal+'/?lang='+lang;
-return <><a className="skip" href="#main">{lang==='ar'?'انتقل إلى المحتوى':'Skip to content'}</a><header className="nav wrap"><a href="#home" aria-label="Lenu"><img src="/brand/logo.svg" alt="Lenu" width="136"/></a><nav>{c.nav.map((n,i)=><a key={n} href={'#'+['services','process','pricing','faq'][i]}>{n}</a>)}</nav><div className="nav-actions"><button className="ghost" onClick={()=>setLang(lang==='ar'?'en':'ar')}>{lang==='ar'?'EN':'عربي'}</button><a className="small-button" href={link}>{c.sign}</a></div></header>
-{legal?<main className="wrap legal" id="main"><a href="#home">{c.home}</a><h1>{legal==='privacy'?c.privacy:c.terms}</h1>{legal==='privacy'?(lang==='ar'?<><p>نجمع معلومات الحساب وطلبات المشروع التي تقدمها لتقديم الخدمة والتواصل بشأنها. لا تستخدم مساحة العملاء لإرسال معلومات طبية أو مالية حساسة.</p><p>تُخزّن بيانات الحساب والمشروع عبر خدمات Firebase. يمكنك طلب الوصول أو التصحيح أو حذف البيانات من خلال مساحة العملاء. يجب اعتماد سياسة الاحتفاظ وبيانات المسؤول قبل النشر التجاري.</p></>:<><p>We process account and project-request information to provide and communicate about our services. Do not submit sensitive medical or financial data.</p><p>Account and project records use Firebase. Request access, correction or deletion through your workspace. Retention periods, legal controller details and applicable rights must be finalized before commercial launch.</p></>):(lang==='ar'?<p>المعلومات والأسعار استرشادية. يبدأ العمل بعد الاتفاق المكتوب على النطاق والتكلفة والملكية والدعم. النسخة النهائية من الشروط تخضع للمراجعة القانونية قبل النشر.</p>:<p>Information and prices are indicative. Work begins after written agreement on scope, fees, ownership and support. Final terms require legal review before launch.</p>)}</main>:<main id="main"><section id="home" className="hero wrap"><div className="hero-copy"><span className="eyebrow">{c.eyebrow}</span><h1>{c.title}</h1><p className="lede">{c.sub}</p><div className="actions"><a className="primary" href={link}>{c.cta}<span aria-hidden>↗</span></a><a className="secondary" href="#services">{c.second}</a></div><p className="quiet">{c.note}</p></div><div className="hero-art"><div className="orbit orbit1"/><div className="orbit orbit2"/><div className="float-tag">{c.demo}</div><div className="mascot"><Character/></div><div className="sample"><small>{c.caseLabel}</small><div className="metrics">{c.stats.map((s,i)=><div key={s}><strong>{[24,8,16][i]}</strong><span>{s}</span></div>)}</div><div className="progress"><i/></div></div></div></section><section id="services" className="wrap section"><div className="section-head"><h2>{c.headline}</h2><p>{c.intro}</p></div><div className="services">{c.services.map(([n,t,d])=><article key={n}><span className="number">{n}</span><h3>{t}</h3><p>{d}</p><span className="arrow" aria-hidden>↗</span></article>)}</div></section><section id="process" className="band"><div className="wrap section"><h2>{c.processTitle}</h2><div className="steps">{c.process.map((s,i)=><div key={s}><span>0{i+1}</span><h3>{s}</h3></div>)}</div></div></section><section id="pricing" className="wrap section"><h2>{c.pricingTitle}</h2><p className="quiet">{c.pricingNote}</p><div className="pricing">{c.prices.map(([name,price,d])=><article key={name}><h3>{name}</h3><strong dir="auto">{price}</strong><p>{d}</p><a href={link}>{c.contactLabel} ↗</a></article>)}</div></section><section id="faq" className="wrap section faq"><h2>{c.faqTitle}</h2><div>{c.faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section><section className="wrap brand-film"><div><span className="eyebrow">{lang==='ar'?'تعرّف على لينو':'MEET YOUR COMPANION'}</span><h2>{lang==='ar'?'وجه قريب لتقنية جادّة.':'The friendly face of serious engineering.'}</h2><p className="quiet">{lang==='ar'?'شاهد هوية لينو المتحركة. الصوت عند تشغيل الفيديو فقط.':'Meet Lenu in motion. Sound plays only when you choose playback.'}</p></div><video controls playsInline preload="none" poster="/brand/film-poster.png" aria-label={lang==='ar'?'فيلم هوية لينو':'Lenu brand film'} src="/brand/hello-human.mp4"/></section><section id="contact" className="wrap"><div className="contact"><img src="/brand/hero-mascot.svg" alt=""/><div><h2>{c.contact}</h2><p>{c.contactText}</p><div className="actions"><a className="primary" href={link}>{c.cta} ↗</a><a className="secondary" href="https://wa.me/201154684553">{lang==='ar'?'واتساب':'WhatsApp'} · <span dir="ltr">+20 115 468 4553</span></a></div></div></div></section></main>}
-<footer className="wrap footer"><img src="/brand/logo.svg" alt="Lenu" width="110"/><span>{c.foot}</span><div><a href="#privacy">{c.privacy}</a> · <a href="#terms">{c.terms}</a> · <a href="https://ahmdmshazly.me">{lang==='ar'?'المؤسس':'Founder'}</a> · <a href="https://wa.me/201154684553">WhatsApp</a></div><small>© {new Date().getFullYear()} Lenu</small></footer><CompanionGuide lang={lang} context={legal?'legal':'home'} portalUrl={link} observe/></>}
+import CompanionGuide, { Character } from './CompanionGuide';
+import { useEffect, useState, type FormEvent } from 'react';
+
+const portal = import.meta.env.VITE_PORTAL_URL || 'https://app.lenu.me';
+const apiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const whatsapp = 'https://wa.me/201154684553';
+const whatsappNumber = '+20 115 468 4553';
+
+// Sectors, shared with the API (apps/api/domain.mjs `sectors`).
+const sectors = ['clinic', 'lab', 'furniture', 'education', 'real-estate', 'automotive', 'hotel', 'retail', 'gym', 'travel', 'pharmacy', 'restaurant', 'wedding', 'car-rental', 'printing', 'other'] as const;
+type Sector = (typeof sectors)[number];
+
+const sectorLabel: Record<'ar' | 'en', Record<Sector, string>> = {
+  ar: { clinic: 'عيادة', lab: 'معمل تحاليل', furniture: 'أثاث', education: 'أكاديمية أو مركز تعليمي', 'real-estate': 'عقارات', automotive: 'سيارات', hotel: 'فندق', retail: 'تجارة وتجزئة', gym: 'جيم أو نادٍ رياضي', travel: 'سفر وسياحة', pharmacy: 'صيدلية', restaurant: 'مطعم أو مقهى', wedding: 'قاعة أفراح', 'car-rental': 'تأجير سيارات', printing: 'مطبعة ودعاية', other: 'نشاط آخر' },
+  en: { clinic: 'Clinic', lab: 'Medical lab', furniture: 'Furniture', education: 'Academy or learning centre', 'real-estate': 'Real estate', automotive: 'Cars', hotel: 'Hotel', retail: 'Retail', gym: 'Gym or sports club', travel: 'Travel', pharmacy: 'Pharmacy', restaurant: 'Restaurant or café', wedding: 'Wedding hall', 'car-rental': 'Car rental', printing: 'Printing & advertising', other: 'Something else' },
+};
+
+const budgets = ['under-10k', '10-25k', '25-50k', 'over-50k', 'not-sure'] as const;
+type Budget = (typeof budgets)[number];
+const budgetLabel: Record<'ar' | 'en', Record<Budget, string>> = {
+  ar: { 'under-10k': 'أقل من 10,000 جنيه', '10-25k': '10,000 – 25,000 جنيه', '25-50k': '25,000 – 50,000 جنيه', 'over-50k': 'أكثر من 50,000 جنيه', 'not-sure': 'لست متأكداً بعد' },
+  en: { 'under-10k': 'Under EGP 10,000', '10-25k': 'EGP 10,000 – 25,000', '25-50k': 'EGP 25,000 – 50,000', 'over-50k': 'Over EGP 50,000', 'not-sure': 'Not sure yet' },
+};
+
+// The 15 sector demos. Links only — the demos themselves are untouched.
+const demos: { slug: string; ar: string; en: string; arLine: string; enLine: string }[] = [
+  { slug: 'clinic-booking', ar: 'عيادة', en: 'Clinic', arLine: 'حجز مواعيد واختيار الخدمة والطبيب', enLine: 'Book appointments, pick the service and the doctor' },
+  { slug: 'lab-booking', ar: 'معمل تحاليل', en: 'Medical lab', arLine: 'حجز تحليل واستلام النتيجة', enLine: 'Book a test and receive the result' },
+  { slug: 'furniture-catalogue', ar: 'أثاث', en: 'Furniture', arLine: 'كتالوج وطلبات ومتابعة', enLine: 'Catalogue, orders and follow-up' },
+  { slug: 'education-enrolment', ar: 'أكاديمية', en: 'Academy', arLine: 'تسجيل الطلاب ومتابعة الكورسات', enLine: 'Student enrolment and course follow-up' },
+  { slug: 'real-estate-lead-crm', ar: 'عقارات', en: 'Real estate', arLine: 'متابعة العملاء والوحدات المتاحة', enLine: 'Lead follow-up and available units' },
+  { slug: 'automotive-inventory', ar: 'سيارات', en: 'Cars', arLine: 'مخزون السيارات وحالة كل سيارة', enLine: 'Vehicle stock and the state of each car' },
+  { slug: 'hotel-direct-booking', ar: 'فندق', en: 'Hotel', arLine: 'حجز مباشر دون وسيط', enLine: 'Direct booking with no intermediary' },
+  { slug: 'retail-hyper-catalogue', ar: 'هايبر ماركت', en: 'Hypermarket', arLine: 'كتالوج المنتجات والعروض', enLine: 'Product catalogue and offers' },
+  { slug: 'gym-membership', ar: 'جيم', en: 'Gym', arLine: 'عضويات واشتراكات', enLine: 'Memberships and subscriptions' },
+  { slug: 'travel-booking', ar: 'سفر', en: 'Travel', arLine: 'حجوزات الرحلات', enLine: 'Trip bookings' },
+  { slug: 'pharmacy-inventory', ar: 'صيدلية', en: 'Pharmacy', arLine: 'مخزون الأدوية والنواقص', enLine: 'Medicine stock and shortages' },
+  { slug: 'restaurant-ordering', ar: 'مطعم', en: 'Restaurant', arLine: 'طلبات من المنيو', enLine: 'Orders from the menu' },
+  { slug: 'wedding-hall-booking', ar: 'قاعة أفراح', en: 'Wedding hall', arLine: 'حجز القاعة والمواعيد المتاحة', enLine: 'Hall booking and available dates' },
+  { slug: 'car-rental-booking', ar: 'تأجير سيارات', en: 'Car rental', arLine: 'حجز سيارة بالتاريخ', enLine: 'Book a car by date' },
+  { slug: 'printing-advertising', ar: 'مطبعة ودعاية', en: 'Printing & advertising', arLine: 'طلبات الطباعة والدعاية', enLine: 'Print and advertising orders' },
+];
+
+const copy = {
+  en: {
+    nav: ['Services', 'Process', 'Demos', 'Work', 'Pricing', 'Notes', 'Questions', 'Founder'],
+    eyebrow: 'INDEPENDENT TECHNOLOGY STUDIO · SOHAG, EGYPT',
+    title: 'Technology on your side.',
+    sub: 'Practical software for the way your business actually works — so enquiries stop disappearing into DMs and phone calls.',
+    cta: 'Discuss your project',
+    second: 'Explore our services',
+    note: 'Clear scope. Thoughtful design. Human support.',
+    demoFirst: 'Demo first',
+    demoFirstText: 'We show you a working demonstration built around your business before asking for a decision.',
+    demoFirstLink: 'See the demos',
+    headline: 'Less friction. More possibility.',
+    intro: 'Start with the problem, not the technology.',
+    services: [['01', 'Web experiences', 'Clear, fast websites that help customers understand your offer and take the next step.'], ['02', 'Business systems', 'Manage requests, appointments, inventory and teams in one thoughtful workflow.'], ['03', 'Data & insight', 'Bring scattered data together into useful reports and decision tools.'], ['04', 'Automation', 'Reduce repetitive work with reliable integrations and carefully designed workflows.']],
+    process: ['Understand your work', 'Show a practical solution', 'Agree scope and price', 'Build, test and support'],
+    processTitle: 'A partnership, not a black box.',
+    processNote: 'The demo comes before the decision: you see a working system built around your business, then decide.',
+    demosTitle: 'See it working.',
+    demosIntro: 'Fifteen working demonstrations, one per kind of business. Each is an independent Lenu concept with sample data — not a real business’s site. Open the one closest to yours.',
+    demoLabel: 'Independent concept · sample data',
+    demoOpen: 'Open the demo',
+    workTitle: 'Work you can check.',
+    workIntro: 'No invented clients, no testimonials we cannot show you. Here is real work, named and checkable. Our first Sohag businesses are being built now — see the demos above.',
+    work: [
+      ['NaserSalem Motors · 2022', 'Sales & inventory system (Django + PostgreSQL) that replaced paper tracking and runs in daily use.', ''],
+      ['Living Archive · hcjohn.com', 'Scholarly portfolio and CMS with a 14-type block editor. The client publishes without touching code. Live since July 2026.', 'https://hcjohn.com'],
+      ['NiaDelta · 2023–2024', 'Data pipeline consolidating 25 products from 17 teams, then a dashboard the monitoring & evaluation reporting ran on.', ''],
+      ['DealerIQ', 'Dealership platform: one ledger for orders and inventory, demand forecasts and anomaly alerts. Built on synthetic demo data.', 'https://github.com/ahmedmshazly/dealeriq-platform'],
+    ],
+    noPublicLink: 'No public link',
+    viewLive: 'View live',
+    viewCode: 'View code',
+    pricingTitle: 'A clear starting point.',
+    pricingNote: 'Illustrative planning estimates in EGP, not binding offers. Final scope, taxes and external costs are confirmed in writing.',
+    vatNote: 'Prices exclude 14% VAT unless stated.',
+    prices: [['Presence', '6,000–12,000', '500–1,200 / month', 'A focused business website'], ['Operations', '15,000–40,000', '1,200–4,000 / month', 'A tailored workflow or dashboard'], ['Partnership', 'By scope', 'By scope', 'Integrations, custom systems and ongoing support']],
+    monthlyLabel: 'Care & updates',
+    faqTitle: 'Good questions deserve clear answers.',
+    faq: [
+      ['Do I need technical knowledge?', 'No. We explain the options in practical terms and provide handover guidance.'],
+      ['Can I see an example first?', 'Yes — that is how we work. We prepare an independent concept using sample data, built around your business, before you decide. See the demos above.'],
+      ['How much does it cost?', 'We agree scope and a written quotation before work begins. External costs are identified separately.'],
+      ['Who owns the work?', 'You do. Ownership, source access and any third-party licenses are specified in the contract — the code and the data are yours from day one.'],
+      ['Can you help after launch?', 'Support arrangements are agreed separately with a clear scope, including 30 days of fixes after launch at no charge.'],
+      ['Where do you work?', 'Our starting market is Sohag and Upper Egypt; remote collaboration is also possible.'],
+      ['Will you still be here in six months?', 'Yes. Lenu works remote-first, and support continues on WhatsApp and in your client workspace. Ahmed’s final semester (January–May 2027) is in Kigali — the work does not depend on one place.'],
+      ['What happens to my data if we stop working together?', 'It stays yours. You receive the code, the data and the documentation at handover, and you can ask for your records to be deleted at any time.'],
+      ['Can my staff use it in Arabic?', 'Yes. Every system we build is Arabic-first, with English as a toggle — screens, records and messages your staff can actually read.'],
+      ['How do I pay?', 'Payment terms are agreed in writing before work begins — usually 50% to start and 50% on delivery.'],
+    ],
+    notesTitle: 'Notes from the work.',
+    notesIntro: 'Short, practical notes — one problem per note, written for a business owner, not a developer.',
+    notesEmpty: 'No notes published yet. The first notes are being written — meanwhile, talk to us on WhatsApp.',
+    notesUnavailable: 'Notes are unavailable right now. Talk to us on WhatsApp instead.',
+    readMore: 'Read',
+    backToNotes: 'Back to notes',
+    commentsTitle: 'Comments',
+    commentsEmpty: 'No comments yet. Ask a question — it will appear after review.',
+    commentName: 'Your name',
+    commentBusiness: 'Business (optional)',
+    commentBody: 'Your comment or question',
+    commentSend: 'Send comment',
+    commentSent: 'Thank you — your comment is awaiting review and will appear once approved.',
+    commentHint: 'Comments are reviewed before they appear. No accounts needed.',
+    founderTitle: 'Who builds this.',
+    founderName: 'Ahmed Elshazlly',
+    founderRole: 'Data engineer',
+    founderText: 'MSc Electrical & Computer Engineering candidate at Carnegie Mellon University Africa, graduating May 2027, with a published peer-reviewed paper on educational data mining. He has built systems that real teams run on — sales and inventory, dashboards, and websites owners update themselves.',
+    founderContinuity: 'Continuity, stated plainly: you own the code and the data from day one. Documentation and handover are part of every delivery, with 30 days of fixes after launch at no charge. The final semester (January–May 2027) is in Kigali — Lenu works remote-first, and support continues on WhatsApp and in your workspace.',
+    founderLinks: 'Portfolio and paper',
+    contact: 'Let’s make the next step simpler.',
+    contactText: 'Tell us what you want to improve. We’ll explore the practical options together — or check an enquiry you already sent.',
+    enquiryTitle: 'Send an enquiry',
+    enquiryName: 'Your name',
+    enquiryBusiness: 'Business name',
+    enquiryPhone: 'Phone / WhatsApp',
+    enquirySector: 'What kind of business?',
+    enquiryMessage: 'What do you want to improve?',
+    enquiryBudget: 'Rough budget (optional)',
+    enquirySend: 'Send enquiry',
+    enquirySending: 'Sending…',
+    enquirySuccess: 'Received. Your reference number is',
+    enquiryReply: 'Ahmed replies within 2 working days. Keep your reference number — you can check your enquiry’s status with it below.',
+    enquiryFailed: 'The form could not send right now. Please message us on WhatsApp instead — mention what you want to improve.',
+    enquiryNoApi: 'The online form needs the workspace connection. For now, please message us on WhatsApp — mention what you want to improve.',
+    lookupTitle: 'Check an enquiry',
+    lookupRef: 'Reference number (e.g. LN-ABC123)',
+    lookupPhone: 'The phone number you used',
+    lookupButton: 'Check status',
+    lookupChecking: 'Checking…',
+    lookupNotFound: 'No enquiry matches that reference and phone number. Check the details, or message us on WhatsApp.',
+    lookupFailed: 'Could not check right now. Try again, or message us on WhatsApp.',
+    statusNew: 'New — received, awaiting review',
+    statusQualified: 'Qualified — we are preparing a proposal',
+    statusProposal: 'Proposal — an offer has been prepared',
+    statusWon: 'Agreed — work is starting',
+    statusLost: 'Closed — no agreement',
+    sign: 'Client workspace',
+    privacy: 'Privacy',
+    terms: 'Terms',
+    home: 'Home',
+    contactLabel: 'Request a consultation',
+    foot: 'Technology on your side.',
+    whatsappLabel: 'WhatsApp',
+    privacyTitle: 'Privacy',
+    privacyText: 'We collect only what you give us to provide the service: your name, contact details and project information. We do not sell your data and we do not share it with third parties except to run the service (Firebase). Do not send sensitive medical or payment-card information through the site. You can ask for a copy of your data, or for it to be deleted, at any time through your client workspace or on WhatsApp.',
+    termsTitle: 'Terms',
+    termsText: 'Information and prices on this site are indicative. Work begins only after a written agreement on scope, fees, ownership and support. You own the code and the data from day one. Payment is usually 50% to start and 50% on delivery, confirmed in writing. Documents issued from the client workspace are indicative; they are not a signed contract or an official tax invoice.',
+  },
+  ar: {
+    nav: ['خدماتنا', 'طريقة العمل', 'النماذج', 'أعمالنا', 'الأسعار', 'ملاحظات', 'الأسئلة', 'المؤسس'],
+    eyebrow: 'استوديو تقني مستقل · سوهاج، مصر',
+    title: 'التقنية في صفّك.',
+    sub: 'برمجيات عملية تناسب طبيعة شغلك — حتى لا تضيع طلبات عملائك بين رسائل فيسبوك وواتساب والمكالمات.',
+    cta: 'ناقش مشروعك',
+    second: 'اكتشف خدماتنا',
+    note: 'نطاق واضح. تصميم مدروس. دعم إنساني.',
+    demoFirst: 'جرّب قبل أن تقرر',
+    demoFirstText: 'نعرض لك نموذجاً يعمل، مبنياً على طبيعة شغلك، قبل أن نطلب منك أي قرار.',
+    demoFirstLink: 'شاهد النماذج',
+    headline: 'تعقيد أقل. فرص أكثر.',
+    intro: 'نبدأ بالمشكلة، وليس بالتقنية.',
+    services: [['01', 'المواقع والتجارب الرقمية', 'مواقع سريعة وواضحة تساعد عملاءك على فهم خدماتك واتخاذ الخطوة التالية.'], ['02', 'أنظمة إدارة الأعمال', 'نظّم الطلبات والمواعيد والمخزون والفرق في نظام عملي متكامل.'], ['03', 'البيانات والتحليلات', 'حوّل البيانات المتفرقة إلى تقارير وأدوات مفيدة لاتخاذ القرار.'], ['04', 'أتمتة الأعمال', 'قلّل العمل المتكرر من خلال ربط الأنظمة وتصميم إجراءات أكثر كفاءة.']],
+    process: ['نفهم طبيعة عملك', 'نعرض حلاً عملياً', 'نتفق على النطاق والسعر', 'نطوّر ونختبر وندعم'],
+    processTitle: 'شراكة واضحة في كل خطوة.',
+    processNote: 'النموذج يأتي قبل القرار: ترى نظاماً يعمل مبنياً على شغلك، ثم تقرر.',
+    demosTitle: 'شاهد بنفسك.',
+    demosIntro: 'خمسة عشر نموذجاً يعمل، نموذج لكل نوع نشاط. كل نموذج تصور مستقل من لينو ببيانات تجريبية — وليس موقعاً حقيقياً لنشاط قائم. افتح الأقرب إلى شغلك.',
+    demoLabel: 'تصور مستقل · بيانات تجريبية',
+    demoOpen: 'افتح النموذج',
+    workTitle: 'أعمال يمكنك التحقق منها.',
+    workIntro: 'لا عملاء مختلَقين ولا شهادات لا نستطيع إثباتها. هذه أعمال حقيقية بأسمائها، يمكنك فتحها والتحقق منها. وأول عملائنا في سوهاج قيد البناء الآن — شاهد النماذج أعلاه.',
+    work: [
+      ['ناصر سالم موتورز · 2022', 'نظام مبيعات ومخزون (Django + PostgreSQL) حلّ محل السجلات الورقية ويعمل يومياً.', ''],
+      ['الأرشيف الحي · hcjohn.com', 'موقع ومحرر محتوى من 14 نوعاً؛ العميل ينشر دون لمس الكود. يعمل منذ يوليو 2026.', 'https://hcjohn.com'],
+      ['نياديلتا · 2023–2024', 'خط بيانات وحّد بيانات 25 منتجاً من 17 فريقاً، ثم لوحة متابعة اعتمدت عليها تقارير المتابعة والتقييم.', ''],
+      ['DealerIQ', 'منصة معارض سيارات: دفتر واحد للطلبات والمخزون، مع تنبؤ بالطلب وتنبيهات عند وجود خلل. مبنية على بيانات تجريبية.', 'https://github.com/ahmedmshazly/dealeriq-platform'],
+    ],
+    noPublicLink: 'لا يوجد رابط عام',
+    viewLive: 'شاهد الموقع',
+    viewCode: 'شاهد الكود',
+    pricingTitle: 'بداية بتكلفة واضحة.',
+    pricingNote: 'تقديرات استرشادية بالجنيه المصري وليست عروضاً ملزمة. يتم تحديد النطاق والضرائب والتكاليف الخارجية كتابةً.',
+    vatNote: 'الأسعار لا تشمل ضريبة القيمة المضافة (14%) ما لم يُذكر خلاف ذلك.',
+    prices: [['الحضور الرقمي', '6,000–12,000', '500–1,200 / شهرياً', 'موقع إلكتروني لنشاطك'], ['إدارة العمليات', '15,000–40,000', '1,200–4,000 / شهرياً', 'نظام عمل أو لوحة متابعة مخصصة'], ['شراكة تقنية', 'حسب النطاق', 'حسب النطاق', 'أنظمة متخصصة وربط ودعم مستمر']],
+    monthlyLabel: 'رعاية وتحديثات',
+    faqTitle: 'أسئلة مهمة وإجابات واضحة.',
+    faq: [
+      ['هل أحتاج إلى خبرة تقنية؟', 'لا. نشرح الخيارات بشكل عملي ونساعدك في استلام النظام.'],
+      ['هل يمكن رؤية نموذج أولاً؟', 'نعم — هذه طريقتنا في العمل. نعدّ تصوراً مستقلاً ببيانات تجريبية، مبنياً على شغلك، قبل أن تقرر. شاهد النماذج أعلاه.'],
+      ['ما تكلفة المشروع؟', 'نتفق على النطاق وعرض سعر مكتوب قبل بدء العمل. ونوضح التكاليف الخارجية بشكل منفصل.'],
+      ['من يمتلك المشروع؟', 'أنت. يحدد العقد الملكية وإتاحة الكود وتراخيص المكونات الخارجية — الكود والبيانات ملكك من اليوم الأول.'],
+      ['هل يوجد دعم بعد الإطلاق؟', 'نتفق على نطاق الدعم بشكل منفصل وواضح، ويشمل 30 يوماً من الإصلاحات بعد الإطلاق دون تكلفة.'],
+      ['أين تعملون؟', 'نبدأ من سوهاج وصعيد مصر، ويمكن التعاون عن بعد.'],
+      ['هل ستكون موجوداً بعد ستة أشهر؟', 'نعم. نعمل عن بعد أصلاً، ويستمر الدعم على واتساب وفي مساحة عملك. الفصل الأخير لأحمد (يناير–مايو 2027) في كيغالي — والعمل لا يعتمد على مكان واحد.'],
+      ['ماذا يحدث لبياناتي إذا توقفنا عن العمل معاً؟', 'تبقى ملكك. تستلم الكود والبيانات والتوثيق عند التسليم، ويمكنك طلب حذف سجلاتك في أي وقت.'],
+      ['هل يستطيع فريقي استخدامه بالعربية؟', 'نعم. كل نظام نبنيه عربي أولاً، والإنجليزية اختيار — شاشات وسجلات ورسائل يستطيع فريقك قراءتها فعلاً.'],
+      ['كيف أدفع؟', 'نتفق على شروط الدفع كتابةً قبل بدء العمل — عادة 50% للبدء و50% عند التسليم.'],
+    ],
+    notesTitle: 'ملاحظات من الشغل.',
+    notesIntro: 'ملاحظات قصيرة وعملية — مشكلة واحدة في كل ملاحظة، مكتوبة لصاحب النشاط وليس للمبرمج.',
+    notesEmpty: 'لا توجد ملاحظات منشورة بعد. أول الملاحظات قيد الكتابة — ويمكنك مراسلتنا على واتساب في الوقت الحالي.',
+    notesUnavailable: 'الملاحظات غير متاحة الآن. راسلنا على واتساب بدلاً من ذلك.',
+    readMore: 'اقرأ',
+    backToNotes: 'عودة إلى الملاحظات',
+    commentsTitle: 'التعليقات',
+    commentsEmpty: 'لا توجد تعليقات بعد. اسأل سؤالاً — سيظهر بعد المراجعة.',
+    commentName: 'اسمك',
+    commentBusiness: 'النشاط (اختياري)',
+    commentBody: 'تعليقك أو سؤالك',
+    commentSend: 'أرسل التعليق',
+    commentSent: 'شكراً — تعليقك بانتظار المراجعة وسيظهر بعد الموافقة عليه.',
+    commentHint: 'تُراجع التعليقات قبل ظهورها. لا حاجة إلى حساب.',
+    founderTitle: 'من يبني هذا؟',
+    founderName: 'أحمد الشاذلي',
+    founderRole: 'مهندس بيانات',
+    founderText: 'طالب ماجستير في الهندسة الكهربائية والحاسبات بجامعة كارنيجي ميلون أفريقيا، يتخرج في مايو 2027، وله بحث محكّم منشور عن تعدين بيانات التعليم. بنى أنظمة تعمل عليها فرق حقيقية — مبيعات ومخزون، ولوحات متابعة، ومواقع يحدّثها أصحابها بأنفسهم.',
+    founderContinuity: 'الاستمرارية بصراحة: الكود والبيانات ملكك من اليوم الأول. التوثيق والتسليم جزء من كل مشروع، مع 30 يوماً من الإصلاحات بعد الإطلاق دون تكلفة. الفصل الأخير (يناير–مايو 2027) في كيغالي — ونعمل عن بعد أصلاً، ويستمر الدعم على واتساب وفي مساحة عملك.',
+    founderLinks: 'الموقع والبحث',
+    contact: 'خلّينا نسهّل الخطوة الجاية.',
+    contactText: 'احكِ لنا عن العمل الذي تريد تطويره، ونستكشف الحلول العملية معاً — أو تابع طلباً أرسلته من قبل.',
+    enquiryTitle: 'أرسل طلبك',
+    enquiryName: 'اسمك',
+    enquiryBusiness: 'اسم النشاط',
+    enquiryPhone: 'الهاتف / واتساب',
+    enquirySector: 'ما نوع النشاط؟',
+    enquiryMessage: 'ماذا تريد أن تطوّر؟',
+    enquiryBudget: 'الميزانية التقريبية (اختياري)',
+    enquirySend: 'أرسل الطلب',
+    enquirySending: 'جارٍ الإرسال…',
+    enquirySuccess: 'تم الاستلام. رقم مرجعك هو',
+    enquiryReply: 'يرد أحمد خلال يومي عمل. احتفظ برقم المرجع — يمكنك به متابعة حالة طلبك أدناه.',
+    enquiryFailed: 'تعذّر إرسال النموذج الآن. راسلنا على واتساب بدلاً من ذلك — واذكر ما تريد تطويره.',
+    enquiryNoApi: 'النموذج الإلكتروني يحتاج اتصال مساحة العمل. في الوقت الحالي، راسلنا على واتساب — واذكر ما تريد تطويره.',
+    lookupTitle: 'تابع طلبك',
+    lookupRef: 'رقم المرجع (مثال: LN-ABC123)',
+    lookupPhone: 'رقم الهاتف الذي استخدمته',
+    lookupButton: 'تحقق من الحالة',
+    lookupChecking: 'جارٍ التحقق…',
+    lookupNotFound: 'لا يوجد طلب يطابق هذا المرجع ورقم الهاتف. راجع البيانات، أو راسلنا على واتساب.',
+    lookupFailed: 'تعذّر التحقق الآن. حاول مرة أخرى، أو راسلنا على واتساب.',
+    statusNew: 'جديد — تم الاستلام وبانتظار المراجعة',
+    statusQualified: 'مؤهل — نجهّز عرضاً',
+    statusProposal: 'عرض — تم إعداد العرض',
+    statusWon: 'تم الاتفاق — بدأ العمل',
+    statusLost: 'مغلق — لم يتم الاتفاق',
+    sign: 'مساحة العملاء',
+    privacy: 'الخصوصية',
+    terms: 'الشروط',
+    home: 'الرئيسية',
+    contactLabel: 'اطلب استشارة',
+    foot: 'التقنية في صفّك.',
+    whatsappLabel: 'واتساب',
+    privacyTitle: 'الخصوصية',
+    privacyText: 'نجمع فقط ما تقدمه لنا لتقديم الخدمة: اسمك وبيانات التواصل وتفاصيل مشروعك. لا نبيع بياناتك ولا نشاركها مع طرف ثالث إلا لتشغيل الخدمة (Firebase). لا ترسل بيانات طبية أو مالية حساسة عبر الموقع. يمكنك طلب نسخة من بياناتك أو حذفها في أي وقت عبر مساحة العملاء أو واتساب.',
+    termsTitle: 'الشروط',
+    termsText: 'المعلومات والأسعار في هذا الموقع استرشادية. يبدأ العمل فقط بعد اتفاق مكتوب على النطاق والتكلفة والملكية والدعم. تمتلك الكود والبيانات من اليوم الأول. الدفع عادة 50% للبدء و50% عند التسليم، ويُحدد كتابةً. المستندات الصادرة من مساحة العملاء استرشادية، وليست عقداً موقعاً أو فاتورة ضريبية رسمية.',
+  },
+};
+
+type Lang = 'ar' | 'en';
+type Copy = (typeof copy)['en'];
+type Post = { id: string; slug: string; title: string; body: string; lang: string; publishedAt: string | null };
+type Comment = { id: string; authorName: string; authorBusiness: string; body: string; createdAt: string };
+
+const sectionIds = ['services', 'process', 'demos', 'work', 'pricing', 'notes', 'faq', 'founder'];
+
+function statusText(c: Copy, status: string) {
+  if (status === 'new') return c.statusNew;
+  if (status === 'qualified') return c.statusQualified;
+  if (status === 'proposal') return c.statusProposal;
+  if (status === 'won') return c.statusWon;
+  if (status === 'lost') return c.statusLost;
+  return status;
+}
+
+export default function App() {
+  const [lang, setLang] = useState<Lang>(() => (new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ar'));
+  const c = copy[lang];
+  const [legal, setLegal] = useState(location.hash === '#privacy' ? 'privacy' : location.hash === '#terms' ? 'terms' : '');
+  const [posts, setPosts] = useState<Post[] | null>(null);
+  const [postsFailed, setPostsFailed] = useState(false);
+  const [openPost, setOpenPost] = useState<{ post: Post; comments: Comment[] } | null>(null);
+  const [commentSent, setCommentSent] = useState(false);
+  const [enquiry, setEnquiry] = useState<{ sending: boolean; reference: string; error: string; noApi: boolean }>({ sending: false, reference: '', error: '', noApi: false });
+  const [lookup, setLookup] = useState<{ checking: boolean; result: string; error: string }>({ checking: false, result: '', error: '' });
+
+  useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; }, [lang]);
+  useEffect(() => {
+    const f = () => setLegal(location.hash === '#privacy' ? 'privacy' : location.hash === '#terms' ? 'terms' : '');
+    window.addEventListener('hashchange', f);
+    return () => window.removeEventListener('hashchange', f);
+  }, []);
+  useEffect(() => {
+    if (!apiUrl) return;
+    fetch(apiUrl + '/v1/public/posts').then((r) => {
+      if (!r.ok) throw Error('posts failed');
+      return r.json();
+    }).then((d) => setPosts(d.items || [])).catch(() => setPostsFailed(true));
+  }, []);
+
+  const link = portal + '/?lang=' + lang;
+
+  async function openPostDetail(slug: string) {
+    if (!apiUrl) return;
+    try {
+      const r = await fetch(apiUrl + '/v1/public/posts/' + slug);
+      if (!r.ok) throw Error('post failed');
+      const d = await r.json();
+      setOpenPost({ post: d.post, comments: d.comments || [] });
+      setCommentSent(false);
+      window.scrollTo(0, 0);
+    } catch { setPostsFailed(true); }
+  }
+
+  async function submitComment(e: FormEvent<HTMLFormElement>, slug: string) {
+    e.preventDefault();
+    if (!apiUrl || !openPost) return;
+    const fd = new FormData(e.currentTarget);
+    const body = { authorName: String(fd.get('authorName') || ''), authorBusiness: String(fd.get('authorBusiness') || ''), body: String(fd.get('body') || ''), website: '' };
+    try {
+      const r = await fetch(apiUrl + '/v1/public/posts/' + slug + '/comments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r.ok) throw Error('comment failed');
+      setCommentSent(true);
+      e.currentTarget.reset();
+    } catch { setCommentSent(false); }
+  }
+
+  async function submitEnquiry(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!apiUrl) { setEnquiry({ sending: false, reference: '', error: '', noApi: true }); return; }
+    const fd = new FormData(e.currentTarget);
+    setEnquiry({ sending: true, reference: '', error: '', noApi: false });
+    const body = { name: String(fd.get('name') || ''), business: String(fd.get('business') || ''), phone: String(fd.get('phone') || ''), sector: String(fd.get('sector') || 'other'), message: String(fd.get('message') || ''), budget: String(fd.get('budget') || '') || undefined, website: '' };
+    try {
+      const r = await fetch(apiUrl + '/v1/public/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r.ok) throw Error('enquiry failed');
+      const d = await r.json();
+      setEnquiry({ sending: false, reference: d.reference || '', error: '', noApi: false });
+      e.currentTarget.reset();
+    } catch { setEnquiry({ sending: false, reference: '', error: 'failed', noApi: false }); }
+  }
+
+  async function submitLookup(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!apiUrl) { setLookup({ checking: false, result: '', error: 'failed' }); return; }
+    const fd = new FormData(e.currentTarget);
+    const reference = String(fd.get('reference') || '').trim().toUpperCase();
+    const phone = String(fd.get('phone') || '').trim();
+    setLookup({ checking: true, result: '', error: '' });
+    try {
+      const r = await fetch(apiUrl + '/v1/public/leads/' + encodeURIComponent(reference) + '?phone=' + encodeURIComponent(phone));
+      if (r.status === 404) { setLookup({ checking: false, result: '', error: 'notfound' }); return; }
+      if (!r.ok) throw Error('lookup failed');
+      const d = await r.json();
+      setLookup({ checking: false, result: statusText(c, d.status), error: '' });
+    } catch { setLookup({ checking: false, result: '', error: 'failed' }); }
+  }
+
+  return (
+    <>
+      <a className="skip" href="#main">{lang === 'ar' ? 'انتقل إلى المحتوى' : 'Skip to content'}</a>
+      <header className="nav wrap">
+        <a href="#home" aria-label="Lenu"><img src="/brand/logo.svg" alt="Lenu" width="136" /></a>
+        <nav>{c.nav.map((n, i) => <a key={n} href={'#' + sectionIds[i]}>{n}</a>)}</nav>
+        <div className="nav-actions">
+          <button className="ghost" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'EN' : 'عربي'}</button>
+          <a className="small-button" href={link}>{c.sign}</a>
+        </div>
+      </header>
+
+      {legal ? (
+        <main className="wrap legal" id="main">
+          <a href="#home">{c.home}</a>
+          <h1>{legal === 'privacy' ? c.privacyTitle : c.termsTitle}</h1>
+          <p>{legal === 'privacy' ? c.privacyText : c.termsText}</p>
+        </main>
+      ) : openPost ? (
+        <main className="wrap legal" id="main">
+          <a href="#notes" onClick={(e) => { e.preventDefault(); setOpenPost(null); }}>{c.backToNotes}</a>
+          <h1>{openPost.post.title}</h1>
+          <p className="pre">{openPost.post.body}</p>
+          <section>
+            <h2>{c.commentsTitle}</h2>
+            {openPost.comments.length === 0 ? <p className="quiet">{c.commentsEmpty}</p> : openPost.comments.map((m) => (
+              <article key={m.id} className="comment"><strong>{m.authorName}</strong>{m.authorBusiness ? <span> · {m.authorBusiness}</span> : null}<p>{m.body}</p></article>
+            ))}
+            {commentSent ? <p role="status">{c.commentSent}</p> : (
+              <form className="comment-form" onSubmit={(e) => void submitComment(e, openPost.post.slug)}>
+                <label>{c.commentName}<input name="authorName" minLength={2} maxLength={80} required /></label>
+                <label>{c.commentBusiness}<input name="authorBusiness" maxLength={120} /></label>
+                <label>{c.commentBody}<textarea name="body" minLength={2} maxLength={1000} rows={4} required /></label>
+                <p className="quiet">{c.commentHint}</p>
+                <button className="primary">{c.commentSend}</button>
+              </form>
+            )}
+          </section>
+        </main>
+      ) : (
+        <main id="main">
+          <section id="home" className="hero wrap">
+            <div className="hero-copy">
+              <span className="eyebrow">{c.eyebrow}</span>
+              <h1>{c.title}</h1>
+              <p className="lede">{c.sub}</p>
+              <div className="actions">
+                <a className="primary" href="#contact">{c.cta}<span aria-hidden>↗</span></a>
+                <a className="secondary" href="#services">{c.second}</a>
+              </div>
+              <p className="quiet">{c.note}</p>
+            </div>
+            <div className="hero-art">
+              <div className="orbit orbit1" />
+              <div className="orbit orbit2" />
+              <div className="mascot"><Character /></div>
+              <div className="sample">
+                <small>{c.demoFirst}</small>
+                <p>{c.demoFirstText}</p>
+                <a href="#demos">{c.demoFirstLink} ↗</a>
+              </div>
+            </div>
+          </section>
+
+          <section id="services" className="wrap section">
+            <div className="section-head"><h2>{c.headline}</h2><p>{c.intro}</p></div>
+            <div className="services">{c.services.map(([n, t, d]) => <article key={n}><span className="number">{n}</span><h3>{t}</h3><p>{d}</p><span className="arrow" aria-hidden>↗</span></article>)}</div>
+          </section>
+
+          <section id="process" className="band">
+            <div className="wrap section">
+              <h2>{c.processTitle}</h2>
+              <div className="steps">{c.process.map((s, i) => <div key={s}><span>0{i + 1}</span><h3>{s}</h3></div>)}</div>
+              <p className="quiet">{c.processNote}</p>
+            </div>
+          </section>
+
+          <section id="demos" className="wrap section">
+            <h2>{c.demosTitle}</h2>
+            <p>{c.demosIntro}</p>
+            <div className="demo-grid">
+              {demos.map((d) => (
+                <article key={d.slug} className="demo-card">
+                  <h3>{lang === 'ar' ? d.ar : d.en}</h3>
+                  <p>{lang === 'ar' ? d.arLine : d.enLine}</p>
+                  <small>{c.demoLabel}</small>
+                  <a href={'/demos/' + d.slug + '/'}>{c.demoOpen} ↗</a>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section id="work" className="wrap section">
+            <h2>{c.workTitle}</h2>
+            <p>{c.workIntro}</p>
+            <div className="case-grid">
+              {c.work.map(([t, d, href]) => (
+                <article key={t}>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
+                  {href ? <a href={href} target="_blank" rel="noreferrer">{href.includes('github') ? c.viewCode : c.viewLive} ↗</a> : <small>{c.noPublicLink}</small>}
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section id="pricing" className="wrap section">
+            <h2>{c.pricingTitle}</h2>
+            <p className="quiet">{c.pricingNote}</p>
+            <p className="quiet">{c.vatNote}</p>
+            <div className="pricing">
+              {c.prices.map(([name, price, monthly, d]) => (
+                <article key={name}>
+                  <h3>{name}</h3>
+                  <strong dir="auto">{price}</strong>
+                  <p>{d}</p>
+                  <p><small>{c.monthlyLabel}: </small><span dir="auto">{monthly}</span></p>
+                  <a href="#contact">{c.contactLabel} ↗</a>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section id="notes" className="wrap section">
+            <h2>{c.notesTitle}</h2>
+            <p>{c.notesIntro}</p>
+            {postsFailed ? <p className="quiet">{c.notesUnavailable}</p>
+              : posts === null ? <p className="quiet">…</p>
+              : posts.length === 0 ? <p className="quiet">{c.notesEmpty}</p>
+              : <div className="post-list">{posts.map((p) => (
+                <article key={p.id}>
+                  <h3>{p.title}</h3>
+                  <p>{p.body.slice(0, 160)}{p.body.length > 160 ? '…' : ''}</p>
+                  <button className="plain" onClick={() => void openPostDetail(p.slug)}>{c.readMore} ↗</button>
+                </article>
+              ))}</div>}
+          </section>
+
+          <section id="faq" className="wrap section faq">
+            <h2>{c.faqTitle}</h2>
+            <div>{c.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+          </section>
+
+          <section id="founder" className="wrap section">
+            <h2>{c.founderTitle}</h2>
+            <h3>{c.founderName} · {c.founderRole}</h3>
+            <p>{c.founderText}</p>
+            <p>{c.founderContinuity}</p>
+            <p><a href="https://ahmdmshazly.me">ahmdmshazly.me</a> · <a href="https://doi.org/10.5281/zenodo.20712838">EduBridge Analytica ↗</a></p>
+          </section>
+
+          <section className="wrap brand-film">
+            <div>
+              <span className="eyebrow">{lang === 'ar' ? 'تعرّف على لينو' : 'MEET YOUR COMPANION'}</span>
+              <h2>{lang === 'ar' ? 'وجه قريب لتقنية جادّة.' : 'The friendly face of serious engineering.'}</h2>
+              <p className="quiet">{lang === 'ar' ? 'شاهد هوية لينو المتحركة. الصوت عند تشغيل الفيديو فقط.' : 'Meet Lenu in motion. Sound plays only when you choose playback.'}</p>
+            </div>
+            <video controls playsInline preload="none" poster="/brand/film-poster.png" aria-label={lang === 'ar' ? 'فيلم هوية لينو' : 'Lenu brand film'} src="/brand/hello-human.mp4" />
+          </section>
+
+          <section id="contact" className="wrap">
+            <div className="contact-block">
+              <img src="/brand/hero-mascot.svg" alt="" />
+              <div>
+                <h2>{c.contact}</h2>
+                <p>{c.contactText}</p>
+                <div className="actions">
+                  <a className="secondary" href={whatsapp}>{c.whatsappLabel} · <span dir="ltr">{whatsappNumber}</span></a>
+                  <a className="secondary" href={link}>{c.sign} ↗</a>
+                </div>
+              </div>
+            </div>
+
+            <div className="enquiry">
+              <h3>{c.enquiryTitle}</h3>
+              {enquiry.reference ? (
+                <p role="status">{c.enquirySuccess} <strong dir="ltr">{enquiry.reference}</strong>. {c.enquiryReply}</p>
+              ) : (
+                <form className="enquiry-form" onSubmit={(e) => void submitEnquiry(e)}>
+                  <label>{c.enquiryName}<input name="name" minLength={2} maxLength={80} required /></label>
+                  <label>{c.enquiryBusiness}<input name="business" minLength={2} maxLength={120} required /></label>
+                  <label>{c.enquiryPhone}<input name="phone" type="tel" minLength={6} maxLength={20} required dir="ltr" /></label>
+                  <label>{c.enquirySector}<select name="sector">{sectors.map((s) => <option key={s} value={s}>{sectorLabel[lang][s]}</option>)}</select></label>
+                  <label className="full">{c.enquiryMessage}<textarea name="message" minLength={10} maxLength={1000} rows={4} required /></label>
+                  <label>{c.enquiryBudget}<select name="budget"><option value="">{lang === 'ar' ? '—' : '—'}</option>{budgets.map((b) => <option key={b} value={b}>{budgetLabel[lang][b]}</option>)}</select></label>
+                  <div className="full">
+                    <button disabled={enquiry.sending} className="primary">{enquiry.sending ? c.enquirySending : c.enquirySend}</button>
+                  </div>
+                  {enquiry.error ? <p role="alert">{c.enquiryFailed}</p> : null}
+                  {enquiry.noApi ? <p role="alert">{c.enquiryNoApi}</p> : null}
+                </form>
+              )}
+
+              <h3>{c.lookupTitle}</h3>
+              <form className="lookup-form" onSubmit={(e) => void submitLookup(e)}>
+                <label>{c.lookupRef}<input name="reference" minLength={9} maxLength={9} required dir="ltr" placeholder="LN-ABC123" /></label>
+                <label>{c.lookupPhone}<input name="phone" type="tel" minLength={6} maxLength={20} required dir="ltr" /></label>
+                <button disabled={lookup.checking} className="secondary">{lookup.checking ? c.lookupChecking : c.lookupButton}</button>
+              </form>
+              {lookup.result ? <p role="status">{lookup.result}</p> : null}
+              {lookup.error === 'notfound' ? <p role="alert">{c.lookupNotFound}</p> : null}
+              {lookup.error === 'failed' ? <p role="alert">{c.lookupFailed}</p> : null}
+            </div>
+          </section>
+        </main>
+      )}
+
+      <footer className="wrap footer">
+        <img src="/brand/logo.svg" alt="Lenu" width="110" />
+        <span>{c.foot}</span>
+        <div>
+          <a href="#privacy">{c.privacy}</a> · <a href="#terms">{c.terms}</a> · <a href="https://ahmdmshazly.me">{lang === 'ar' ? 'المؤسس' : 'Founder'}</a> · <a href={whatsapp}>WhatsApp</a>
+        </div>
+        <small>© {new Date().getFullYear()} Lenu</small>
+      </footer>
+      <CompanionGuide lang={lang} context={legal ? 'legal' : 'home'} portalUrl={link} observe />
+    </>
+  );
+}
