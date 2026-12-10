@@ -168,3 +168,38 @@ details p{color:var(--color-text-muted)}
   .enquiry{padding:25px}
   .enquiry-form,.lookup-form,.comment-form{grid-template-columns:1fr}
 }
+
+/* --- Slice 3: The loss, named (DESIGN.md §4.1.3, §5.3) ---
+ * Editorial composition, not cards: hairline rules separate the section
+ * from hero and services, the three recognitions are a typographic list
+ * (no borders, no backgrounds, no shadows), and the closing turn sits in
+ * the offset support column. Asymmetric by rule (DESIGN.md §2.1): 7/12
+ * main + 4/12 offset support. Section padding is a multiple of the 30px
+ * rhythm unit (tokens.css). The coral mark is a background fill — coral's
+ * sanctioned identity job, never a text colour (see the coral rule in
+ * tokens.css; the guard test fails on any `color:` use of coral). The
+ * antenna-fold glyph (DESIGN.md §2.4) is slice 5's component; until then
+ * the short coral rule is the section marker. Existing 880px / 540px
+ * breakpoints only — no new breakpoint. */
+.pain{border-top:1px solid var(--color-line);border-bottom:1px solid var(--color-line);padding-block:calc(var(--rhythm)*3)}
+.pain-grid{display:grid;grid-template-columns:7fr 4fr;gap:calc(var(--rhythm)*2);align-items:start}
+.pain-main{min-width:0}
+.pain-eyebrow{display:flex;align-items:center;gap:var(--space-3);font-size:11px;font-weight:800;color:var(--color-text-action);margin:0 0 var(--space-5)}
+[dir=rtl] .pain-eyebrow{letter-spacing:0}
+.pain-mark{width:32px;height:2px;background:var(--color-decor-coral);flex:none}
+.pain h2{font-size:var(--font-size-h2);line-height:var(--line-height-h2-lat);margin:0 0 var(--space-7)}
+[dir=rtl] .pain h2{line-height:var(--line-height-h2-ar)}
+.pain-list{list-style:none;margin:0;padding:0}
+.pain-list li{border-top:1px solid var(--color-line);padding-block:var(--space-5)}
+.pain-list li:first-child{border-top:0;padding-top:0}
+.pain-line{font-size:var(--font-size-lede);line-height:var(--line-height-body-tight);margin:0 0 var(--space-2);max-width:560px}
+.pain-turn{font-size:14px;color:var(--color-text-muted);line-height:var(--line-height-caption);margin:0}
+.pain-aside{padding-top:calc(var(--rhythm)*2);min-width:0}
+.pain-close{font-size:var(--font-size-lede);font-weight:700;line-height:var(--line-height-body-tight);margin:0 0 var(--space-5)}
+.pain-demo-first{font-size:var(--font-size-lede);line-height:var(--line-height-body-tight);margin:0 0 var(--space-5)}
+.pain-aside .quiet{margin:var(--space-4) 0 0}
+@media(max-width:880px){
+  .pain{padding-block:calc(var(--rhythm)*2)}
+  .pain-grid{grid-template-columns:1fr}
+  .pain-aside{padding-top:var(--space-6);border-top:1px solid var(--color-line)}
+}

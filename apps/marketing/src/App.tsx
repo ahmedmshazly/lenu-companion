@@ -56,6 +56,14 @@ const copy = {
     demoFirst: 'Demo first',
     demoFirstText: 'We show you a working demonstration built around your business before asking for a decision.',
     demoFirstLink: 'See the demos',
+    painEyebrow: 'THE LOSS, NAMED',
+    painTitle: 'The enquiry reaches you… and then it disappears.',
+    painItems: ['One customer messages on Facebook, another calls on the phone, a third writes on WhatsApp — and the enquiry disappears between the three.', 'Stock and accounts live in a paper register — and if the register gets mixed up or lost, there is nothing to fall back on.', 'Results come by phone, appointments are confirmed by phone, and everything hangs on a call that might never be returned.'],
+    painTurn: 'That’s not your fault — that’s a missing system.',
+    painClose: 'If this is what your work looks like, you’re in the right place.',
+    painDemoFirst: 'Before you pay a pound, see a working system built for a business like yours.',
+    painCta: 'See a demo',
+    painFree: 'The demo is free, and it doesn’t commit you to anything.',
     headline: 'Less friction. More possibility.',
     intro: 'Start with the problem, not the technology.',
     services: [['01', 'Web experiences', 'Clear, fast websites that help customers understand your offer and take the next step.'], ['02', 'Business systems', 'Manage requests, appointments, inventory and teams in one thoughtful workflow.'], ['03', 'Data & insight', 'Bring scattered data together into useful reports and decision tools.'], ['04', 'Automation', 'Reduce repetitive work with reliable integrations and carefully designed workflows.']],
@@ -166,6 +174,14 @@ const copy = {
     demoFirst: 'جرّب قبل أن تقرر',
     demoFirstText: 'نعرض لك نموذجاً يعمل، مبنياً على طبيعة شغلك، قبل أن نطلب منك أي قرار.',
     demoFirstLink: 'شاهد النماذج',
+    painEyebrow: 'الخسارة، بالاسم',
+    painTitle: 'الطلب بيوصلك… وبعدين بيضيع.',
+    painItems: ['عميل بيبعت على فيسبوك، وعميل بيكلّم على التليفون، وعميل تالت على واتساب — والطلب بيضيع بين التلاتة.', 'المخزون والحسابات في دفتر ورق — ولو الدفتر اتلخبط أو ضاع، مفيش حاجة ترجع لها.', 'النتيجة بتتقال بالتليفون، والمواعيد بتتأكد بالتليفون، وكل حاجة معلّقة على مكالمة ممكن ما تتردّش.'],
+    painTurn: 'ده مش ذنبك — ده نظام ناقص.',
+    painClose: 'لو ده شكل شغلك، إنت في المكان الصح.',
+    painDemoFirst: 'قبل ما تدفع جنيه، شوف نظام شغّال معمول لنشاط زي نشاطك.',
+    painCta: 'شوف الديمو',
+    painFree: 'الديمو مجاني، ومش بيُلزمك بحاجة.',
     headline: 'تعقيد أقل. فرص أكثر.',
     intro: 'نبدأ بالمشكلة، وليس بالتقنية.',
     services: [['01', 'المواقع والتجارب الرقمية', 'مواقع سريعة وواضحة تساعد عملاءك على فهم خدماتك واتخاذ الخطوة التالية.'], ['02', 'أنظمة إدارة الأعمال', 'نظّم الطلبات والمواعيد والمخزون والفرق في نظام عملي متكامل.'], ['03', 'البيانات والتحليلات', 'حوّل البيانات المتفرقة إلى تقارير وأدوات مفيدة لاتخاذ القرار.'], ['04', 'أتمتة الأعمال', 'قلّل العمل المتكرر من خلال ربط الأنظمة وتصميم إجراءات أكثر كفاءة.']],
@@ -426,6 +442,37 @@ export default function App() {
                 <small>{c.demoFirst}</small>
                 <p>{c.demoFirstText}</p>
                 <a href="#demos">{c.demoFirstLink} ↗</a>
+              </div>
+            </div>
+          </section>
+
+          {/* Slice 3 — The loss, named (DESIGN.md §4.1.3, §5.3). New section,
+              after the hero and before the demos. The breathing zone that
+              the IA puts between hero and this section is slice 4's job;
+              slice 4 inserts it above this section. Three recognitions in
+              the owner's words, each ending in the same quiet turn, then
+              the hard line and the demo-first turn with a real anchor to
+              #demos. No numbers anywhere in this section — the loss is
+              named in words, never counted. */}
+          <section id="pain" className="wrap pain" aria-labelledby="pain-title">
+            <div className="pain-grid">
+              <div className="pain-main">
+                <p className="pain-eyebrow"><span className="pain-mark" aria-hidden="true" />{c.painEyebrow}</p>
+                <h2 id="pain-title">{c.painTitle}</h2>
+                <ul className="pain-list">
+                  {c.painItems.map((item) => (
+                    <li key={item}>
+                      <p className="pain-line">{item}</p>
+                      <p className="pain-turn">{c.painTurn}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="pain-aside">
+                <p className="pain-close">{c.painClose}</p>
+                <p className="pain-demo-first">{c.painDemoFirst}</p>
+                <a className="primary" href="#demos">{c.painCta}<span aria-hidden>↗</span></a>
+                <p className="quiet">{c.painFree}</p>
               </div>
             </div>
           </section>
