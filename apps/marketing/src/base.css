@@ -39,10 +39,16 @@ button,input{font:inherit}
 button,a,summary{touch-action:manipulation}
 
 /* Focus is always visible: action ring, never outline:none without a
- * replacement (DESIGN.md §6.3). Offset kept at 5px in this slice (the
- * rebuild target is 2px; changing it here would alter the rendered focus
- * ring, so it moves with the section restyles). */
-a:focus-visible,button:focus-visible,summary:focus-visible{
-  outline:3px solid var(--color-text-action);
-  outline-offset:5px;
+ * replacement (DESIGN.md §6.3). Slice 14 applies the design target — 2px
+ * ring, 2px offset, action #B43622 on warm white — and extends the rule
+ * to form controls, which previously fell back to the browser default:
+ * every interactive element (links, buttons, summaries, inputs, selects,
+ * textareas) now shows the same ring. The one outline:none in the file
+ * is on <main> itself: main is only ever focused as a skip-link target
+ * (tabindex="-1"), never an interactive control, so no ring is owed
+ * there (and a ring around the whole page would be noise). */
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--color-text-action);
+  outline-offset:2px;
 }
+main:focus{outline:none}

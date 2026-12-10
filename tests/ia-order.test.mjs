@@ -15,9 +15,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 
-// The home view starts at the bare <main id="main"> (the legal and post
-// views use <main className="wrap legal" id="main"> above it).
-const homeMain = app.indexOf('<main id="main">');
+// The home view starts at the bare <main id="main" tabIndex={-1}> (the
+// legal and post views use <main className="wrap legal" id="main"> above
+// it; tabIndex={-1} makes the main a focusable skip-link target, slice 14).
+const homeMain = app.indexOf('<main id="main"');
 assert.ok(homeMain > 0, 'home <main> not found');
 const home = app.slice(homeMain);
 

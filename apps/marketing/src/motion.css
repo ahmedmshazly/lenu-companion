@@ -106,6 +106,15 @@
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 
+/* Slice 14 — the manual choice (DESIGN.md §3.5). The media query above
+ * cannot see the footer toggle's stored choice, so App.tsx mirrors the
+ * combined (OS + manual) reduced-motion value onto <html> as the
+ * `reduce-motion` class; this rule is the same kill-switch under that
+ * class, so a manual "Pause motion" stills the mascot idle loop, the
+ * demo/case detail fades, the View Transition root fade, the eyes
+ * loader and the guide's animations exactly as the OS setting does. */
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
 /* --- Slice 12: View Transitions for the note list ↔ detail switch
  * (DESIGN.md §3.2, §4.4; RESEARCH_MOTION_ENGINEERING §3). Same-document
  * transition, feature-detected and reduced-motion gated in App.tsx

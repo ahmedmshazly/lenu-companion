@@ -19,7 +19,10 @@
 .nav img{display:block}
 .nav nav,.nav-actions,.actions{display:flex;gap:22px;align-items:center}
 .nav nav{font-size:14px;font-weight:600}
-.small-button,.ghost,.secondary{border:1px solid var(--color-line);border-radius:12px;padding:10px 16px;background:transparent;color:var(--color-text-ink);font-weight:650;cursor:pointer}
+/* Slice 14 — nav items are 44px-tall targets (WCAG 2.2 2.5.8; DESIGN.md
+ * §6.3): the links were bare text (~20px tall) before this slice. */
+.nav nav a{display:inline-flex;align-items:center;min-height:44px}
+.small-button,.ghost,.secondary{border:1px solid var(--color-line);border-radius:12px;padding:10px 16px;background:transparent;color:var(--color-text-ink);font-weight:650;cursor:pointer;min-height:44px;min-width:44px}
 .primary{display:inline-flex;gap:20px;align-items:center;background:var(--color-text-action);color:var(--color-text-on-action);border-radius:14px;padding:16px 23px;font-weight:700}
 .primary:hover{background:var(--color-text-action-hover)}
 .secondary{padding:15px 18px}
@@ -82,8 +85,11 @@
 
 /* --- FAQ --- */
 .faq{display:grid;grid-template-columns:1fr 1.4fr;gap:32px}
-details{border-bottom:1px solid var(--color-line);padding:19px 0}
-summary{cursor:pointer;font-weight:700}
+details{border-bottom:1px solid var(--color-line);padding:9px 0}
+/* Slice 14 — the summary itself is the disclosure target: 10px of
+ * padding each side makes it 44px tall (details padding dropped 19px →
+ * 9px so the row total is unchanged). */
+summary{cursor:pointer;font-weight:700;padding-block:10px}
 details p{color:var(--color-text-muted)}
 
 /* --- Contact block (old .contact rules kept; the live markup uses
@@ -93,6 +99,10 @@ details p{color:var(--color-text-muted)}
 
 /* --- Footer / legal / skip link --- */
 .footer{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;padding-block:36px;font-size:13px;color:var(--color-text-muted)}
+/* Slice 14 — footer links clear the 24px floor for secondary inline
+ * controls (WCAG 2.2 2.5.8): 13px text on a normal line-height is ~16px
+ * tall without this padding. */
+.footer a{display:inline-block;padding-block:6px}
 .legal{min-height:50vh;padding-block:60px;max-width:850px;line-height:var(--line-height-body)}
 /* SLICE 2 NOTE: .pre had no rule in the old CSS although App.tsx renders
  * post bodies with it. DESIGN.md §4.4 keeps "the current .pre white-space
@@ -159,7 +169,7 @@ details p{color:var(--color-text-muted)}
  * This is the site's text-link treatment (action, bold, no background or
  * border) — the same treatment the case-note links use. (Slice 6 deleted
  * .demo-card, the other half of the original reference.) */
-.plain{background:none;border:0;padding:0;color:var(--color-text-action);font:inherit;font-weight:700;cursor:pointer;text-align:start}
+.plain{background:none;border:0;padding:0;color:var(--color-text-action);font:inherit;font-weight:700;cursor:pointer;text-align:start;min-height:44px;display:inline-flex;align-items:center}
 .contact-block{display:grid;grid-template-columns:170px 1fr;gap:40px;align-items:center;background:var(--color-surface-peach);border-radius:30px;padding:40px;margin-bottom:30px}
 .contact-block img{width:100%}
 .enquiry{border:1px solid var(--color-line);border-radius:30px;background:var(--color-surface-card);padding:40px;margin-bottom:60px}
@@ -167,7 +177,11 @@ details p{color:var(--color-text-muted)}
 .enquiry h3:first-child{margin-top:0}
 .enquiry-form,.lookup-form,.comment-form{display:grid;grid-template-columns:1fr 1fr;gap:13px}
 .enquiry-form label,.lookup-form label,.comment-form label{display:grid;gap:7px;font-size:13px;font-weight:650}
-.enquiry-form input,.enquiry-form textarea,.enquiry-form select,.lookup-form input,.comment-form input,.comment-form textarea{width:100%;padding:11px;border:1px solid var(--color-input-border);background:var(--color-text-on-action);border-radius:9px;color:var(--color-text-ink);font:inherit}
+/* Slice 14 — font-size:16px on every input/select/textarea is the iOS
+ * zoom guard (below 16px iOS zooms on focus); the labels set 13px and
+ * font:inherit would have carried 13px into the controls. min-height
+ * 44px is the touch-target minimum (WCAG 2.2 2.5.8; DESIGN.md §6.3). */
+.enquiry-form input,.enquiry-form textarea,.enquiry-form select,.lookup-form input,.comment-form input,.comment-form textarea{width:100%;padding:11px;border:1px solid var(--color-input-border);background:var(--color-text-on-action);border-radius:9px;color:var(--color-text-ink);font:inherit;font-size:16px;min-height:44px}
 .enquiry-form .full,.comment-form .full{grid-column:1/-1}
 .comment{border-bottom:1px solid var(--color-line);padding:14px 0}
 .comment p{margin:6px 0 0}
@@ -266,6 +280,9 @@ details p{color:var(--color-text-muted)}
 .demo-row-inside{margin:0 0 var(--space-4);max-width:640px}
 .demo-row-inside-label{font-weight:700;color:var(--color-text-ink)}
 .demo-row-actions{display:flex;flex-wrap:wrap;gap:var(--space-5);margin:0}
+/* Slice 14 — the demo row's actions are its primary targets: 10px of
+ * padding each side makes them 44px tall. */
+.demo-row-actions a{padding-block:10px}
 .demo-row-open{color:var(--color-text-action);font-weight:700}
 .demo-row-ask{color:var(--color-text-action)}
 /* The expanded detail fades up 200ms (Tier 2 soften, DESIGN.md §3.5).
@@ -314,7 +331,7 @@ details p{color:var(--color-text-muted)}
 .service-get,.service-example{font-size:15px;color:var(--color-text-muted);line-height:var(--line-height-caption);margin:0 0 var(--space-3);max-width:560px}
 .service-get span,.service-example span{font-weight:700;color:var(--color-text-ink)}
 .service-links{display:flex;flex-wrap:wrap;gap:var(--space-5);margin:var(--space-5) 0 0}
-.service-links a{color:var(--color-text-action);font-weight:700}
+.service-links a{color:var(--color-text-action);font-weight:700;padding-block:10px}
 .services-cluster{grid-column:9/13;min-width:0}
 .service-cluster-item{display:grid;grid-template-columns:96px 1fr;gap:var(--space-5);align-items:start;border-top:1px solid var(--color-line);padding-block:var(--space-5)}
 .service-cluster-item:first-child{padding-top:var(--space-6)}
@@ -556,7 +573,18 @@ details p{color:var(--color-text-muted)}
  * eyes half-shut (sleepy); failed is the mascot (oops). Both the empty
  * and the failed state carry the WhatsApp escape hatch in the same view.
  * The mascot is aria-hidden and every state is mirrored by real text. */
-.notes,.founder{scroll-margin-top:var(--space-8)}
+/* Slice 14 — every in-page section target clears the header (DESIGN.md
+ * §4.2): 96px = the 64px rhythm token + 32px, above the 91px desktop
+ * header (72px on phones). This replaces the notes/founder-only rule:
+ * an anchor jump or a menu navigation must never land a focused
+ * heading under the header. (The header itself is not position:sticky
+ * in the shipped CSS — DESIGN.md §4.1.0 says sticky; flagged for
+ * Phase Q — the margin is harmless either way.) */
+main [id]{scroll-margin-top:calc(var(--space-8) + var(--space-6))}
+/* The two section classes keep their own rule (same value) so the
+ * class-coverage test still finds a `.notes` / `.founder` selector —
+ * the sections carry these classes as well as their ids. */
+.notes,.founder{scroll-margin-top:calc(var(--space-8) + var(--space-6))}
 .notes-eyebrow,.faq-eyebrow,.founder-eyebrow{display:flex;align-items:center;gap:var(--space-3);font-size:11px;font-weight:800;color:var(--color-text-action);margin:0 0 var(--space-5)}
 [dir=rtl] .notes-eyebrow,[dir=rtl] .faq-eyebrow,[dir=rtl] .founder-eyebrow{letter-spacing:0}
 .notes-state{display:flex;gap:var(--space-4);align-items:flex-start;margin-top:var(--space-5);padding-block:var(--space-4)}
@@ -586,7 +614,7 @@ details p{color:var(--color-text-muted)}
  * Every answer ends in a quiet WhatsApp link; the three price questions
  * also link to the pricing section, where the fuller answers live. */
 .faq-ask{font-size:14px}
-.faq-ask a{color:var(--color-text-action)}
+.faq-ask a{color:var(--color-text-action);display:inline-block;padding-block:2px}
 .faq details p a{color:var(--color-text-action)}
 
 /* Founder (DESIGN.md §4.1.12, §5.3): editorial pair — text 7/12 at the
@@ -603,3 +631,35 @@ details p{color:var(--color-text-muted)}
 /* Legal (DESIGN.md §4.3): finalised to current practice — short
  * paragraphs, plain language, no "finalise me later" scaffolding. */
 .legal p{margin:0 0 var(--space-4)}
+
+/* --- Slice 14: Mobile menu + footer motion toggle (DESIGN.md §4.2, §3.5,
+ * §7 slice 14) ---
+ * The desktop nav is display:none below 880px (see the 880px block near
+ * the top of this file); the menu button is the reverse — display:none
+ * on desktop, a 44×44 button in the bar on phones. The panel drops down
+ * from the header (which is position:relative below 880px), edge to
+ * edge, with the same horizontal padding as .wrap; its links are
+ * 44px-tall rows in lede size. The workspace link hides from the bar
+ * below 880px (it lives in the menu instead); the language switch stays
+ * visible at all widths. The hamburger is three CSS bars that become an
+ * × while open (aria-expanded); the bars are decoration — the accessible
+ * name is the button's aria-label (Open/Close menu). The footer motion
+ * toggle is a quiet bordered button at the same 44px minimum as the
+ * other bar controls. Existing 880px / 540px breakpoints only — no new
+ * breakpoint. */
+.menu-button{display:none}
+.footer-motion{border:1px solid var(--color-line);border-radius:12px;padding:10px 16px;background:transparent;color:var(--color-text-ink);font-weight:650;cursor:pointer;min-height:44px;min-width:44px}
+@media(max-width:880px){
+  .nav{position:relative}
+  .nav-actions .small-button{display:none}
+  .menu-button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;min-width:44px;padding:0;border:1px solid var(--color-line);border-radius:12px;background:transparent;cursor:pointer}
+  .menu-icon{display:grid;gap:5px;width:20px}
+  .menu-icon span{display:block;height:2px;background:var(--color-text-ink);border-radius:1px;transition:transform var(--motion-fast) var(--ease-calm),opacity var(--motion-micro) var(--ease-enter)}
+  .menu-button[aria-expanded="true"] .menu-icon span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .menu-button[aria-expanded="true"] .menu-icon span:nth-child(2){opacity:0}
+  .menu-button[aria-expanded="true"] .menu-icon span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .mobile-menu{position:absolute;top:100%;inset-inline:0;z-index:20;background:var(--color-surface-warm);border-bottom:1px solid var(--color-line);padding:var(--space-4) clamp(20px,5vw,76px) var(--space-5)}
+  .mobile-menu ul{list-style:none;margin:0;padding:0}
+  .mobile-menu a{display:flex;align-items:center;min-height:44px;padding-block:6px;font-size:var(--font-size-lede);font-weight:700;color:var(--color-text-ink)}
+  .mobile-menu a:hover{color:var(--color-text-action)}
+}

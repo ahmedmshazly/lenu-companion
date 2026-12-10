@@ -26,7 +26,10 @@
  * against the shipped palette — re-verify if any value below changes):
  *   ink #29282D on warm #FFF8F2 ......... 13.90:1 AAA — body and headings
  *   action #B43622 on warm .............. 5.72:1 AA — links, buttons, functional text
- *   warm white on action ................ 5.72:1 AA — white text on primary buttons
+ *   warm white on action ................ 6.01:1 AA — white text on primary buttons
+ *     (slice 14 re-verified: the shipped token is pure white #FFFFFF, not
+ *     warm white — 6.01:1, better than the 5.72:1 warm-white figure the
+ *     research table quoted; see tests/accessibility.test.mjs)
  *   muted #62575A on warm ............... 6.59:1 AA — secondary text only, never for actions
  *   ink on peach #FBE2D7 ................ 11.81:1 AAA — text on the contact block
  *   action on peach ..................... 4.86:1 AA — links on the contact block
@@ -54,7 +57,10 @@
   --color-surface-card:#fffdf9;     /* cards, enquiry form, panels */
   --color-surface-peach:#fbe2d7;    /* quiet separation: contact block, common starting point */
   --color-line:#e5d8d2;             /* hairline rules */
-  --color-input-border:#cfc2bc;     /* form-control borders */
+  --color-input-border:#9a8b84;     /* form-control borders — 3.12:1 on warm,
+                                       3.23:1 on card (WCAG 1.4.11, slice 14:
+                                       the old #cfc2bc was 1.65:1/1.71:1, a
+                                       non-text-contrast failure) */
 
   /* --- Type --- */
   --font-family-base:"Noto Sans Arabic","Noto Sans",Arial,sans-serif;

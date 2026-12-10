@@ -180,7 +180,7 @@ test('nav is the 5-item DESIGN §4.2 nav, in page order, in both languages', () 
   }
   // The nav order mirrors the page order: each section appears later than
   // the previous one in the home view.
-  const homeMain = app.indexOf('<main id="main">');
+  const homeMain = app.indexOf('<main id="main"');
   assert.ok(homeMain > 0, 'home <main> not found');
   const home = app.slice(homeMain);
   const positions = EXPECTED_NAV.map((id) => {
@@ -195,7 +195,7 @@ test('nav is the 5-item DESIGN §4.2 nav, in page order, in both languages', () 
 
 test('brand film is inside contact, after enquiry + lookup, no longer a standalone section', () => {
   assert.ok(!app.includes('<section className="wrap brand-film">'), 'brand film must not be a standalone section');
-  const homeMain = app.indexOf('<main id="main">');
+  const homeMain = app.indexOf('<main id="main"');
   const home = app.slice(homeMain);
   const contactStart = home.indexOf('<section id="contact"');
   assert.ok(contactStart > 0, 'contact section not found');

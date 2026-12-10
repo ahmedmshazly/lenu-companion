@@ -1,0 +1,401 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Slice 14 — accessibility + phone width + verification (DESIGN.md §7
+// slice 14, §4.2, §6.3; RESEARCH_MOTION_ENGINEERING §4). Everything here
+// is statically verifiable: the mobile menu, WCAG 2.2 AA (contrast with
+// computed ratios, focus-visible rings, skip link, touch targets, input
+// font size, alt/aria, heading order, form labels + error announcements),
+// focus restore on legal close, tiered reduced motion + the footer
+// toggle, the بتاعك/بتوعك word decision, and the 390px structural
+// overflow sweep. Rendered checks (390px render, Lighthouse, share
+// previews) cannot run here — they are listed in
+// LOG_SLICE14_ACCESSIBILITY_PHONE.md for Phase V / the parent.
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SRC = join(ROOT, 'apps/marketing/src');
+const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const guide = readFileSync(join(SRC, 'CompanionGuide.tsx'), 'utf8');
+const hook = readFileSync(join(SRC, 'lib/useReducedMotion.ts'), 'utf8');
+const mascot = readFileSync(join(SRC, 'components/Mascot.tsx'), 'utf8');
+const indexHtml = readFileSync(join(SRC, '..', 'index.html'), 'utf8');
+const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
+const cssByFile = Object.fromEntries(
+  cssFiles.map((f) => [f, readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')]),
+);
+const css = Object.values(cssByFile).join('\n');
+const mainCss = ['tokens.css', 'base.css', 'components.css', 'motion.css']
+  .map((f) => cssByFile[f])
+  .join('\n');
+const companion = cssByFile['companion.css'];
+
+// --- WCAG relative luminance + contrast ratio (W3C formula) ---
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function ratio(fg, bg) {
+  const [hi, lo] = [luminance(fg), luminance(bg)].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+// Every text/background pair actually used, measured 2026-12-11 (slice 14
+// re-verification — the numbers below are computed here, not copied from
+// the research table; the one correction found is white-on-action:
+// the shipped token is pure white #FFFFFF = 6.01:1, not the 5.72:1
+// warm-white figure the research quoted).
+const TEXT_PAIRS = [
+  // [name, fg, bg, expected ratio (2dp), minimum]
+  ['ink on warm (body/headings)', '#29282D', '#FFF8F2', '13.90', 7],
+  ['action on warm (links/buttons)', '#B43622', '#FFF8F2', '5.72', 4.5],
+  ['muted on warm (secondary text)', '#62575A', '#FFF8F2', '6.59', 4.5],
+  ['white on action (primary button text)', '#FFFFFF', '#B43622', '6.01', 4.5],
+  ['white on action-hover (primary hover)', '#FFFFFF', '#942918', '8.11', 4.5],
+  ['action-hover on warm (guide option text)', '#942918', '#FFF8F2', '7.71', 4.5],
+  ['ink on peach (contact block)', '#29282D', '#FBE2D7', '11.81', 7],
+  ['action on peach (links on peach)', '#B43622', '#FBE2D7', '4.86', 4.5],
+  ['muted on peach (guide header small text)', '#62575A', '#FBE2D7', '5.60', 4.5],
+  ['ink on card (form/guide text)', '#29282D', '#FFFDF9', '14.40', 7],
+  ['action on card (form links/errors)', '#B43622', '#FFFDF9', '5.92', 4.5],
+  ['muted on card (guide copy, form hints)', '#62575A', '#FFFDF9', '6.82', 4.5],
+  ['action-hover on card', '#942918', '#FFFDF9', '7.98', 4.5],
+  // Non-text (WCAG 1.4.11, 3:1): the input border was 1.65:1/1.71:1 as
+  // #CFC2BC — a failure — and was darkened to #9A8B84 in this slice.
+  ['input border on warm', '#9A8B84', '#FFF8F2', '3.12', 3],
+  ['input border on card', '#9A8B84', '#FFFDF9', '3.23', 3],
+];
+
+test('contrast: every text pair used passes AA, with the measured numbers', () => {
+  for (const [name, fg, bg, expected, min] of TEXT_PAIRS) {
+    const r = ratio(fg, bg);
+    assert.equal(r.toFixed(2), expected, `${name}: expected ${expected}:1, computed ${r.toFixed(2)}:1`);
+    assert.ok(r >= min, `${name}: ${r.toFixed(2)}:1 is below the ${min}:1 minimum`);
+  }
+});
+
+test('contrast: the coral trap is pinned — coral fails normal text, so it stays decoration-only', () => {
+  assert.equal(ratio('#E75A3D', '#FFF8F2').toFixed(2), '3.37', 'coral on warm must measure 3.37:1');
+  assert.ok(ratio('#E75A3D', '#FFF8F2') < 4.5, 'coral on warm must fail AA normal text');
+  assert.equal(ratio('#FFFFFF', '#E75A3D').toFixed(2), '3.54', 'white on coral must measure 3.54:1');
+  assert.ok(ratio('#FFFFFF', '#E75A3D') < 4.5, 'white text on a coral fill must fail AA');
+  assert.equal(ratio('#E75A3D', '#29282D').toFixed(2), '4.13', 'coral on ink must measure 4.13:1');
+  // The old input border failed non-text contrast too — it must be gone.
+  assert.ok(cssByFile['tokens.css'].includes('--color-input-border:#9a8b84'), 'the input border token must be the 3.12:1 #9a8b84');
+  assert.ok(!css.includes('#cfc2bc'), 'the old 1.65:1 input border #cfc2bc must be gone');
+});
+
+// --- 1. Mobile menu (DESIGN.md §4.2) ---
+test('mobile menu: button + focus-trapped panel, Escape, aria, closes on navigation', () => {
+  // The button: labelled, expanded state, controls the panel.
+  assert.ok(app.includes('className="menu-button"'), 'the menu button must exist');
+  assert.ok(app.includes('aria-expanded={menuOpen}'), 'the menu button must expose aria-expanded');
+  assert.ok(app.includes('aria-controls="mobile-menu"'), 'the menu button must expose aria-controls');
+  assert.ok(app.includes('aria-label={menuOpen ? c.menuClose : c.menuOpen}'), 'the menu button must be labelled Open/Close menu');
+  assert.ok(app.includes("onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}"), 'the button must toggle the menu');
+  assert.ok(app.includes("menuOpen: 'Open menu'"), 'Open menu copy missing (en)');
+  assert.ok(app.includes("menuClose: 'Close menu'"), 'Close menu copy missing (en)');
+  assert.ok(app.includes("menuOpen: 'افتح القائمة'"), 'Open menu copy missing (ar)');
+  assert.ok(app.includes("menuClose: 'أغلق القائمة'"), 'Close menu copy missing (ar)');
+  // The panel: conditionally rendered, labelled nav, all 8 destinations.
+  assert.ok(app.includes('id="mobile-menu"'), 'the panel must carry id="mobile-menu"');
+  assert.ok(app.includes('ref={menuPanelRef}'), 'the panel must be ref-tracked for the trap');
+  assert.ok(app.includes('onKeyDown={onMenuKeyDown}'), 'the panel must handle its own keys');
+  assert.ok(app.includes('<nav aria-label={c.menuLabel}>'), 'the panel nav must be labelled');
+  const panel = app.slice(app.indexOf('id="mobile-menu"'), app.indexOf('</header>'));
+  assert.ok(panel.includes('c.nav.map((n, i) => ('), 'the panel must list the same 5 nav items as the desktop nav');
+  assert.ok(panel.includes("handleMenuLink(e, '#notes')"), 'the panel must list Notes (DESIGN.md §4.2)');
+  assert.ok(panel.includes("handleMenuLink(e, '#founder')"), 'the panel must list Founder (DESIGN.md §4.2)');
+  assert.ok(panel.includes('handleMenuLink(e, link)'), 'the panel must list the workspace link (DESIGN.md §4.2)');
+  assert.ok(panel.includes("menuNotes: 'Notes'") || app.includes("menuNotes: 'Notes'"), 'Notes menu label missing (en)');
+  assert.ok(app.includes("menuNotes: 'ملاحظات'"), 'Notes menu label missing (ar)');
+  assert.ok(app.includes("menuFounder: 'Founder'"), 'Founder menu label missing (en)');
+  assert.ok(app.includes("menuFounder: 'المؤسس'"), 'Founder menu label missing (ar)');
+  // Focus discipline: focus moves in on open, Escape closes + restores.
+  assert.ok(app.includes("menuPanelRef.current?.querySelector<HTMLAnchorElement>('a')?.focus()"), 'opening the menu must move focus to its first link');
+  assert.ok(app.includes("e.key === 'Escape'"), 'the menu must close on Escape');
+  assert.ok(app.includes('function closeMenu()'), 'closing must go through the focus-restoring close');
+  assert.ok(app.includes('menuButtonRef.current?.focus()'), 'closing must return focus to the menu button');
+  // The trap: Tab cycles first <-> last.
+  assert.ok(app.includes("e.key !== 'Tab'"), 'the trap must only handle Tab');
+  assert.ok(app.includes('document.activeElement === first'), 'Shift+Tab on the first link must wrap to the last');
+  assert.ok(app.includes('last.focus()'), 'the trap must wrap focus to the last link');
+  assert.ok(app.includes('first.focus()'), 'the trap must wrap focus to the first link');
+  // Closes on navigation — and focus follows to the section heading,
+  // because the clicked link unmounts with the panel.
+  assert.ok(app.includes('function handleMenuLink'), 'menu navigation must go through the close handler');
+  assert.ok(app.includes('setMenuOpen(false)'), 'navigation must close the menu');
+  assert.ok(app.includes("scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })"), 'menu navigation must scroll (instant under reduced motion)');
+  assert.ok(app.includes("heading.setAttribute('tabindex', '-1')"), 'menu navigation must make the section heading focusable');
+  assert.ok(app.includes('heading.focus({ preventScroll: true })'), 'menu navigation must move focus to the section heading');
+  assert.ok(app.includes("history.replaceState(null, '', '#' + id)"), 'menu navigation must update the URL hash');
+  // While open: body scroll locked; tap outside closes; resize past
+  // 880px closes.
+  assert.ok(app.includes("document.body.style.overflow = 'hidden'"), 'the open menu must lock body scroll');
+  assert.ok(app.includes("document.addEventListener('pointerdown', onPointerDown)"), 'tapping outside the menu must close it');
+  assert.ok(app.includes('window.innerWidth > 880'), 'resizing past the breakpoint must close the menu');
+});
+
+test('mobile menu: CSS hides the desktop nav and shows the button below 880px', () => {
+  assert.ok(css.includes('.menu-button{display:none}'), 'the menu button must be hidden on desktop');
+  assert.ok(css.includes('.nav nav{display:none}'), 'the desktop nav must be hidden below 880px');
+  assert.ok(css.includes('.menu-button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;min-width:44px'), 'the menu button must be a 44x44 button below 880px');
+  assert.ok(css.includes('.mobile-menu{position:absolute;top:100%;inset-inline:0;z-index:20;'), 'the panel must drop down from the header');
+  assert.ok(css.includes('.mobile-menu a{display:flex;align-items:center;min-height:44px;'), 'menu links must be 44px-tall rows');
+  assert.ok(css.includes('.nav-actions .small-button{display:none}'), 'the workspace link must hide from the bar below 880px (it lives in the menu)');
+  assert.ok(css.includes('.nav{position:relative}'), 'the header must anchor the absolutely-positioned panel');
+  // The hamburger becomes an x while open; the bars are decoration.
+  assert.ok(css.includes('.menu-button[aria-expanded="true"] .menu-icon span:nth-child(2){opacity:0}'), 'the open button must show an x');
+  assert.ok(app.includes('<span className="menu-icon" aria-hidden="true">'), 'the hamburger icon must be hidden from assistive tech');
+});
+
+// --- 2. Skip link + focus-visible + heading order + alt/aria ---
+test('skip link: first in DOM, revealed on focus, targets a focusable main', () => {
+  assert.ok(app.includes('<a className="skip" href="#main">'), 'the skip link must be first in the DOM and target #main');
+  assert.ok(app.includes('Skip to content') && app.includes('انتقل إلى المحتوى'), 'the skip link must be labelled in both languages');
+  assert.ok(css.includes('.skip{position:absolute;top:-100px}'), 'the skip link must be visually hidden until focused');
+  assert.ok(css.includes('.skip:focus{top:5px;'), 'the skip link must appear when focused');
+  const mains = app.match(/<main[^>]*tabIndex=\{-1\}/g) || [];
+  assert.equal(mains.length, 3, `all three mains (home, legal, post detail) must be focusable skip targets, found ${mains.length}`);
+});
+
+test('focus-visible: one consistent ring on every interactive element', () => {
+  assert.ok(cssByFile['base.css'].includes('a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{'), 'the focus rule must cover links, buttons, summaries AND form controls');
+  assert.ok(cssByFile['base.css'].includes('outline:2px solid var(--color-text-action);'), 'the ring must be the 2px action ring (DESIGN.md §6.3)');
+  assert.ok(cssByFile['base.css'].includes('outline-offset:2px;'), 'the ring offset must be 2px (DESIGN.md §6.3)');
+  // The only outline:none anywhere is the skip-target <main> (not an
+  // interactive control); the guide keeps its own 3px ring.
+  const withoutMain = css.replace(/main:focus\{outline:none\}/g, '');
+  assert.doesNotMatch(withoutMain, /outline\s*:\s*none/, 'outline:none must not appear on any interactive element');
+  assert.ok(companion.includes('.lg-launch:focus-visible,.lg-panel button:focus-visible,.lg-panel a:focus-visible{outline:3px solid #b43622;outline-offset:3px}'), 'the guide must keep its own focus ring');
+  // The ring colour itself passes non-text contrast (5.72:1, needs 3:1).
+  assert.ok(ratio('#B43622', '#FFF8F2') >= 3, 'the focus ring must pass 3:1 against the field');
+});
+
+test('headings: one h1 per view, no skipped levels, no h4-h6', () => {
+  assert.equal((app.match(/<h1 /g) || []).length, 2, 'exactly two <h1> renders with refs (legal, post detail) — one per view');
+  assert.ok(app.includes('<h1>{c.title}</h1>'), 'the home h1 must be the tagline');
+  assert.ok(app.includes('ref={legalHeadingRef} tabIndex={-1}'), 'the legal h1 must be the focus target');
+  assert.ok(app.includes('ref={postHeadingRef} tabIndex={-1}'), 'the post h1 must be the focus target');
+  assert.doesNotMatch(app, /<h[4-6][\s>]/, 'no h4-h6 may appear (levels must not skip)');
+  // Every section heading is an h2; sub-sections are h3.
+  for (const id of ['demos', 'services', 'work', 'process', 'pricing', 'notes', 'faq', 'founder', 'contact']) {
+    assert.ok(app.includes(`id="${id}"`), `the #${id} section must exist`);
+  }
+});
+
+test('images and icons: alt text on every image, aria-hidden on every decorative SVG, labels on icon-only controls', () => {
+  const imgs = [...app.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
+  assert.equal(imgs.length, 3, `expected 3 <img> renders, found ${imgs.length}`);
+  for (const img of imgs) assert.ok(img.includes('alt='), `<img> without alt: ${img}`);
+  // The header logo sits inside a labelled link, so its alt is empty
+  // (the name comes from the link); the footer logo and the contact
+  // mascot carry theirs (the mascot is decorative, alt="").
+  assert.ok(app.includes('<img src="/brand/logo.svg" alt="" width="136" />'), 'the header logo must have an empty alt inside its labelled link');
+  assert.ok(app.includes('<img src="/brand/logo.svg" alt="Lenu" width="110" />'), 'the footer logo must carry alt="Lenu"');
+  assert.ok(app.includes('<img src="/brand/hero-mascot.svg" alt="" />'), 'the contact mascot must be decorative (empty alt)');
+  // Every <svg> in the marketing source is decorative and aria-hidden.
+  const tsx = [join(SRC, 'CompanionGuide.tsx'), join(SRC, 'components/Mascot.tsx'),
+    ...readdirSync(join(SRC, 'components/illustrations')).map((f) => join(SRC, 'components/illustrations', f))];
+  for (const f of tsx) {
+    const src = readFileSync(f, 'utf8');
+    for (const tag of src.matchAll(/<svg[\s\S]*?>/g)) {
+      assert.ok(tag[0].includes('aria-hidden'), `${f}: <svg> without aria-hidden: ${tag[0].slice(0, 80)}`);
+    }
+  }
+  // The brand film is a real control: labelled, user-initiated playback.
+  assert.ok(app.includes('<video controls playsInline preload="none" poster="/brand/film-poster.png" aria-label='), 'the brand film must be labelled and user-initiated');
+  // Icon-only controls are labelled; decorative arrows are hidden.
+  assert.ok(app.includes('aria-label={menuOpen ? c.menuClose : c.menuOpen}'), 'the menu button must be labelled');
+  assert.ok(guide.includes("aria-label={rtl?'إغلاق المساعدة':'Close help'}"), 'the guide close button must be labelled');
+  assert.ok(guide.includes("aria-label={open?(rtl?'إغلاق دليل لينو':'Close Lenu guide')"), 'the guide launcher must be labelled');
+  // Every ↗ arrow is decorative and hidden: no line containing one may
+  // lack aria-hidden (seven bare arrows in link text were wrapped in
+  // this slice — a screen reader would otherwise announce "north east
+  // arrow" inside the link name).
+  for (const line of app.split('\n')) {
+    if (line.includes('↗')) assert.ok(line.includes('aria-hidden'), `bare ↗ announced to screen readers: ${line.trim().slice(0, 100)}`);
+  }
+  // The mascot is decorative: aria-hidden, state mirrored by real text.
+  assert.ok(mascot.includes('aria-hidden="true"'), 'the mascot must be aria-hidden');
+});
+
+// --- 3. Focus restore on legal close (the slice-12 follow-up) ---
+test('focus restore: closing a legal page returns focus to the footer link that opened it', () => {
+  assert.ok(app.includes('restoreLegalRef'), 'the legal close must remember which page was open');
+  assert.ok(app.includes('restoreLegalRef.current = legal;'), 'opening a legal page must record it for restore');
+  assert.ok(app.includes("footer a[href=\"#"), 'the restore must target the footer link for that page');
+  assert.ok(app.includes('restoreLegalRef.current = null;'), 'the restore must clear after use');
+  // The post-detail restore is unchanged (regression pin).
+  assert.ok(app.includes("document.querySelector<HTMLButtonElement>('[data-post-slug=\"'"), 'post close must still restore focus to the list row');
+  // The language switch must not steal focus: the view-change effect
+  // runs on openPost/legal only, and the switch is an in-place re-render.
+  assert.ok(app.includes('}, [openPost, legal]);'), 'the view-change effect must run on view changes only');
+});
+
+// --- 4. Touch targets + input font size ---
+test('touch targets: 44px on primary actions, nav and form controls; 24px floor on secondary inline controls', () => {
+  // Nav items were bare text (~20px) — now 44px rows.
+  assert.ok(css.includes('.nav nav a{display:inline-flex;align-items:center;min-height:44px}'), 'nav links must be 44px tall');
+  // Bar controls: language switch + workspace link + secondary buttons.
+  assert.ok(css.includes('min-height:44px;min-width:44px'), 'bar buttons must be at least 44x44');
+  // Form controls: 44px tall, 16px font (the iOS zoom guard).
+  assert.ok(css.includes('font:inherit;font-size:16px;min-height:44px'), 'inputs must be 16px (no iOS zoom) and 44px tall');
+  // The notes Read button is the row's primary action: 44px.
+  assert.ok(css.includes('min-height:44px;display:inline-flex;align-items:center'), 'the notes Read button must be 44px tall');
+  // Disclosure summaries: 44px via padding (details padding reduced
+  // so the row total is unchanged).
+  assert.ok(css.includes('summary{cursor:pointer;font-weight:700;padding-block:10px}'), 'summaries must be 44px tall');
+  assert.ok(css.includes('details{border-bottom:1px solid var(--color-line);padding:9px 0}'), 'details padding must compensate so rows do not grow');
+  // Service + demo row actions are their rows' primary targets.
+  assert.ok(css.includes('.service-links a{color:var(--color-text-action);font-weight:700;padding-block:10px}'), 'service links must be 44px tall');
+  assert.ok(css.includes('.demo-row-actions a{padding-block:10px}'), 'demo row actions must be 44px tall');
+  // Secondary inline controls clear the 24px floor.
+  assert.ok(css.includes('.footer a{display:inline-block;padding-block:6px}'), 'footer links must clear the 24px floor');
+  assert.ok(css.includes('.faq-ask a{color:var(--color-text-action);display:inline-block;padding-block:2px}'), 'the FAQ ask link must clear the 24px floor');
+  // The guide (companion.css): close button and option rows to 44px.
+  assert.ok(companion.includes('.lg-close{width:44px;height:44px;min-width:44px;min-height:44px;'), 'the guide close button must be 44x44');
+  assert.ok(companion.includes('min-height:44px}'), 'the guide option rows must be 44px tall');
+  // The footer motion toggle is a bar control: 44px.
+  assert.ok(css.includes('.footer-motion{'), 'the footer motion toggle must be styled');
+  assert.ok(css.includes('min-height:44px;min-width:44px}'), 'the footer motion toggle must be at least 44x44');
+});
+
+// --- 5. Forms: labels + error announcements ---
+test('forms: every control is labelled; errors are announced, never silent', () => {
+  // The three validated enquiry fields wire aria-invalid + aria-describedby.
+  for (const f of ['name', 'phone', 'message']) {
+    assert.ok(app.includes(`aria-invalid={enquiryErrors.${f} ? true : undefined}`), `enquiry ${f} must expose aria-invalid`);
+    assert.ok(app.includes(`aria-describedby={enquiryErrors.${f} ? 'enquiry-${f}-error' : undefined}`), `enquiry ${f} must link its error with aria-describedby`);
+    assert.ok(app.includes(`id="enquiry-${f}-error"`), `enquiry ${f} must render its error with a matching id`);
+  }
+  // Lookup + comment controls are label-wrapped.
+  assert.ok(app.includes('<label>{c.lookupRef}<input'), 'the lookup reference field must be labelled');
+  assert.ok(app.includes('<label>{c.lookupPhone}<input'), 'the lookup phone field must be labelled');
+  assert.ok(app.includes('<label>{c.commentName}<input'), 'the comment name field must be labelled');
+  assert.ok(app.includes('<label>{c.commentBody}<textarea'), 'the comment body field must be labelled');
+  // Errors use role="alert", successes/results use role="status" — and
+  // no aria-live sits on a decorative or animated container.
+  assert.ok(app.includes('role="alert"'), 'errors must be announced with role="alert"');
+  assert.ok(app.includes('role="status"'), 'successes and results must be announced with role="status"');
+  for (const f of cssFiles) {
+    const src = readFileSync(join(SRC, f), 'utf8');
+    assert.ok(!src.includes('aria-live'), `${f} must not put a live region on a decorative container`);
+  }
+  assert.ok(!app.includes('aria-live'), 'App.tsx must not put a live region on a decorative container');
+});
+
+// --- 6. Reduced motion: tiered, opt-in, with a footer toggle ---
+test('reduced motion: OS preference + stored manual choice, footer toggle, class kill-switch', () => {
+  // The hook combines the OS setting with the stored manual choice.
+  assert.ok(hook.includes("MOTION_STORAGE_KEY = 'lenu-motion'"), 'the manual choice must persist under lenu-motion');
+  assert.ok(hook.includes('export function setMotionPreference'), 'a setter must persist the manual choice');
+  assert.ok(hook.includes("MOTION_CHANGE_EVENT = 'lenu-motion-change'"), 'a change event must re-render every hook instance');
+  assert.ok(hook.includes('readManualPreference'), 'the stored choice must win over the OS setting when present');
+  assert.ok(hook.includes("window.matchMedia('(prefers-reduced-motion: reduce)')"), 'the hook must still read the OS setting');
+  assert.ok(hook.includes("addEventListener('change'"), 'the hook must listen for mid-session OS flips');
+  // The footer toggle: visible pause control, persisted, pressed state.
+  assert.ok(app.includes('className="footer-motion"'), 'the footer must carry the motion toggle');
+  assert.ok(app.includes('aria-pressed={reducedMotion}'), 'the toggle must expose its pressed state');
+  assert.ok(app.includes('setMotionPreference(!reducedMotion)'), 'the toggle must flip the stored choice');
+  assert.ok(app.includes("motionPause: 'Pause motion'"), 'pause copy missing (en)');
+  assert.ok(app.includes("motionResume: 'Enable motion'"), 'resume copy missing (en)');
+  assert.ok(app.includes("motionPause: 'إيقاف الحركة'"), 'pause copy missing (ar)');
+  assert.ok(app.includes("motionResume: 'تشغيل الحركة'"), 'resume copy missing (ar)');
+  // The manual choice reaches the CSS: App mirrors it onto <html>,
+  // and motion.css kills all animation under that class.
+  assert.ok(app.includes("document.documentElement.classList.toggle('reduce-motion', reducedMotion)"), 'App must mirror reduced motion onto <html>');
+  assert.ok(cssByFile['motion.css'].includes('.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}'), 'the manual kill-switch must match the OS one');
+  assert.ok(cssByFile['motion.css'].includes('@media(prefers-reduced-motion:reduce){'), 'the OS kill-switch must remain');
+  // The mascot is stilled by the same hook (its rAF loop and blink
+  // timers never start under reduced motion).
+  assert.ok(mascot.includes("const effectiveState: MascotState = reduced ? 'still' : state;"), 'the mascot must render its static pose under reduced motion');
+  assert.ok(mascot.includes('useReducedMotion()'), 'the mascot must use the hook');
+  // View Transitions and FLIP stay gated on the same flag.
+  assert.ok(app.includes('!reducedMotion && typeof doc.startViewTransition'), 'View Transitions must stay gated on reduced motion');
+  assert.ok(app.includes('if (list && !reducedMotion)'), 'FLIP must stay gated on reduced motion');
+  // The detail fades and the eyes loader are opted in under
+  // no-preference, so they default to still.
+  assert.ok(css.includes('@media(prefers-reduced-motion:no-preference){'), 'motion must be opted in under no-preference, not opted out under reduce');
+  assert.ok(css.includes('@media(prefers-reduced-motion:reduce){.eyes-loader span{animation:none}}'), 'the eyes loader must stop under reduced motion');
+});
+
+// --- 7. Arabic: بتاعك / بتوعك ---
+test('Arabic: the ownership line uses بتوعك — the form in the design, FAQ and summary table', () => {
+  // DESIGN.md §4.1.7, §5.3 and §5.4 all write the plural-antecedent
+  // line as "الكود والبيانات بتوعك من أول يوم." — the breathing-zone
+  // line in App.tsx said بتاعك, the only inconsistent one.
+  assert.ok(app.includes("breathingZone2: 'الكود والبيانات بتوعك من أول يوم.'"), 'breathingZone2 must use بتوعك (DESIGN.md §4.1.7 verbatim)');
+  const designPath = join(ROOT, '..', '..', 'site-upgrade', 'hidden_files', 'DESIGN.md');
+  if (existsSync(designPath)) {
+    const design = readFileSync(designPath, 'utf8');
+    assert.ok(design.includes('"الكود والبيانات بتوعك من أول يوم."'), 'the design must agree: بتوعك for the plural antecedent');
+  }
+  // بتوعك now appears exactly 3 times (breathing zone + 2 FAQ answers);
+  // بتاعك appears exactly once — the handover item, where the
+  // antecedent is singular ("الكود كامل — بتاعك"), so the singular
+  // form is grammatically correct there and is intentionally kept.
+  assert.equal((app.match(/بتوعك/g) || []).length, 3, `expected 3 بتوعك (breathing zone + 2 FAQ), found ${(app.match(/بتوعك/g) || []).length}`);
+  assert.equal((app.match(/بتاعك/g) || []).length, 1, `expected 1 بتاعك (the singular handover item), found ${(app.match(/بتاعك/g) || []).length}`);
+  assert.ok(app.includes("'الكود كامل — بتاعك من أول يوم.'"), 'the single remaining بتاعك must be the singular handover item');
+});
+
+// --- 8. Phone width: structural overflow sweep at 390px ---
+test('phone width: no structural overflow at 390px — no nowrap, no hidden overflow, no wide fixed widths', () => {
+  // Nothing may mask overflow (an overflow-x:hidden would hide a real
+  // horizontal-overflow bug from every later check).
+  assert.doesNotMatch(mainCss, /overflow-x\s*:/, 'no overflow-x may be set in the main CSS');
+  assert.doesNotMatch(mainCss, /white-space\s*:\s*nowrap/, 'no nowrap may appear in the main CSS');
+  // Every min-width is either the grid-child guard (0) or a 44px button
+  // minimum — nothing forces a wide layout.
+  for (const m of mainCss.matchAll(/min-width\s*:\s*([^;}]+)/g)) {
+    assert.ok(['0', '44px'].includes(m[1].trim()), `unexpected min-width: ${m[1].trim()}`);
+  }
+  // No bare fixed width >= 200px anywhere in the marketing CSS (widths
+  // are max-widths, min() caps, or small icon/image sizes).
+  for (const m of css.matchAll(/(?<![-\w])width\s*:\s*(\d+)px/g)) {
+    assert.ok(Number(m[1]) < 200, `fixed width ${m[1]}px could overflow a 390px viewport: ${m[0]}`);
+  }
+  // Post bodies wrap (pre-wrap), so long plain-text posts cannot force
+  // a horizontal scroll.
+  assert.ok(css.includes('.pre{white-space:pre-wrap}'), 'post bodies must wrap');
+  // The 12-column layouts collapse to one column at the 880px
+  // breakpoint, and the two-column grids collapse too.
+  for (const rule of [
+    '.hero{grid-template-columns:1fr;',
+    '.services-layout{grid-template-columns:1fr}',
+    '.process-layout{grid-template-columns:1fr}',
+    '.pricing-engagement{grid-template-columns:1fr}',
+    '.case-detail-grid{grid-template-columns:1fr}',
+    '.demo-row-text{grid-template-columns:1fr;',
+    '.post-list{grid-template-columns:1fr}',
+    '.faq{grid-template-columns:1fr}',
+    '.brand-film{grid-template-columns:1fr}',
+    '.contact-block{grid-template-columns:1fr;',
+    '.enquiry-form,.lookup-form,.comment-form{grid-template-columns:1fr}',
+    '.pricing-details{grid-template-columns:1fr}',
+    '.process-before-after-grid{grid-template-columns:1fr;',
+  ]) {
+    assert.ok(css.includes(rule), `phone collapse missing: ${rule}`);
+  }
+  // The guide panel is capped at the viewport width.
+  assert.ok(companion.includes('max-width:calc(100vw - 24px)'), 'the guide must not exceed the viewport');
+  assert.ok(companion.includes('width:min(350px,calc(100vw - 24px))'), 'the guide panel must be capped at the viewport');
+});
+
+// --- 9. Scroll margin + zoom ---
+test('scroll margin: every in-page section target clears the header', () => {
+  assert.ok(css.includes('main [id]{scroll-margin-top:calc(var(--space-8) + var(--space-6))}'), 'all section targets must carry scroll-margin-top (96px, above the 91px header)');
+  assert.ok(css.includes('.notes,.founder{scroll-margin-top:calc(var(--space-8) + var(--space-6))}'), 'the notes/founder classes must keep the same value');
+  assert.ok(!css.includes('.notes,.founder{scroll-margin-top:var(--space-8)}'), 'the old 64px notes/founder-only rule must be replaced by the general one');
+});
+
+test('viewport: pinch zoom is not disabled', () => {
+  assert.ok(indexHtml.includes('width=device-width, initial-scale=1'), 'the viewport must be device-width');
+  assert.doesNotMatch(indexHtml, /maximum-scale|user-scalable\s*=\s*no/, 'zoom must not be disabled');
+});

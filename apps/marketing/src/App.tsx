@@ -10,9 +10,9 @@ import DataIllustration from './components/illustrations/Data';
 import OperationsIllustration from './components/illustrations/Operations';
 import PresenceIllustration from './components/illustrations/Presence';
 import { useLanguage } from './useLanguage';
-import { useReducedMotion } from './lib/useReducedMotion';
+import { useReducedMotion, setMotionPreference } from './lib/useReducedMotion';
 import { flushSync } from 'react-dom';
-import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react';
 
 const portal = import.meta.env.VITE_PORTAL_URL || 'https://app.lenu.me';
 const apiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
@@ -254,6 +254,13 @@ function CaseArtefact({ kind }: { kind: CaseNote['artefact'] }) {
 const copy = {
   en: {
     nav: ['Demos', 'Services', 'Work', 'Pricing', 'FAQ'],
+    menuOpen: 'Open menu',
+    menuClose: 'Close menu',
+    menuLabel: 'Menu',
+    menuNotes: 'Notes',
+    menuFounder: 'Founder',
+    motionPause: 'Pause motion',
+    motionResume: 'Enable motion',
     eyebrow: 'INDEPENDENT TECHNOLOGY STUDIO · SOHAG, EGYPT',
     title: 'Technology on your side.',
     sub: 'Are your customers\' enquiries disappearing into Facebook messages, WhatsApp and phone calls? We build you a system that puts every enquiry in its place — and you see it working before you pay a pound.',
@@ -456,6 +463,13 @@ const copy = {
   },
   ar: {
     nav: ['النماذج', 'خدماتنا', 'أعمالنا', 'الأسعار', 'الأسئلة'],
+    menuOpen: 'افتح القائمة',
+    menuClose: 'أغلق القائمة',
+    menuLabel: 'القائمة',
+    menuNotes: 'ملاحظات',
+    menuFounder: 'المؤسس',
+    motionPause: 'إيقاف الحركة',
+    motionResume: 'تشغيل الحركة',
     eyebrow: 'استوديو تقني مستقل · سوهاج، مصر',
     title: 'التقنية في صفّك.',
     sub: 'طلبات عملائك بتضيع بين رسايل فيسبوك وواتساب والمكالمات؟ بنبني لك نظام يخلي كل طلب في مكانه — وتشوفه شغّال قبل ما تدفع جنيه.',
@@ -464,7 +478,7 @@ const copy = {
     heroTertiary: 'أو ابعت طلب من الموقع',
     heroProof: 'نظام مبيعات ومخزون شغال يوميًا من 2022 · وموقع حي من يوليو 2026 — شوفهم تحت.',
     breathingZone: 'قبل ما تدفع جنيه، شوف نظام شغّال معمول لنشاط زي نشاطك.',
-    breathingZone2: 'الكود والبيانات بتاعك من أول يوم.',
+    breathingZone2: 'الكود والبيانات بتوعك من أول يوم.',
     painEyebrow: 'الخسارة، بالاسم',
     painTitle: 'الطلب بيوصلك… وبعدين بيضيع.',
     painItems: ['عميل بيبعت على فيسبوك، وعميل بيكلّم على التليفون، وعميل تالت على واتساب — والطلب بيضيع بين التلاتة.', 'المخزون والحسابات في دفتر ورق — ولو الدفتر اتلخبط أو ضاع، مفيش حاجة ترجع لها.', 'النتيجة بتتقال بالتليفون، والمواعيد بتتأكد بالتليفون، وكل حاجة معلّقة على مكالمة ممكن ما تتردّش.'],
@@ -862,7 +876,12 @@ export default function App() {
   const legalHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const defaultTitleRef = useRef(typeof document !== 'undefined' ? document.title : 'Lenu');
   const [vtSlug, setVtSlug] = useState<string | null>(null);
-  const restorePostRef = useRef<string | null>(null);  const [commentSent, setCommentSent] = useState(false);
+  const restorePostRef = useRef<string | null>(null);
+  // Slice 14 — the legal close remembers which page was open, so focus
+  // returns to the footer link that opened it (DESIGN.md §4.2; the slice-12
+  // follow-up: posts restored focus, legal pages did not).
+  const restoreLegalRef = useRef<string | null>(null);
+  const [commentSent, setCommentSent] = useState(false);
   const [enquiry, setEnquiry] = useState<{ sending: boolean; reference: string; error: string; noApi: boolean; name: string }>({ sending: false, reference: '', error: '', noApi: false, name: '' });
   const [lookup, setLookup] = useState<{ checking: boolean; result: string; error: string }>({ checking: false, result: '', error: '' });
 
@@ -928,6 +947,102 @@ export default function App() {
   const demoFlipFirstRef = useRef(new Map<string, number>());
   const demoFlipAnimsRef = useRef<Animation[]>([]);
   const reducedMotion = useReducedMotion();
+
+  // Slice 14 — mobile menu (DESIGN.md §4.2, §7 slice 14). The desktop nav
+  // is display:none below 880px, so the menu is the only way to reach the
+  // 5 nav items on a phone: button + panel, focus-trapped while open,
+  // Escape closes and returns focus to the button, aria-expanded /
+  // aria-controls, closes on navigation (and moves focus to the section
+  // heading, because the clicked link unmounts with the panel). The panel
+  // lists the same 5 items + Notes + Founder + the workspace link; the
+  // language switch stays in the bar at all widths (the workspace link
+  // hides from the bar below 880px and lives in the menu instead). The
+  // menu is conditionally rendered — when closed it is not in the DOM at
+  // all, so nothing about it can trap focus or be announced.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const menuPanelRef = useRef<HTMLDivElement | null>(null);
+
+  function closeMenu() {
+    setMenuOpen(false);
+    menuButtonRef.current?.focus();
+  }
+  function onMenuKeyDown(e: KeyboardEvent) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeMenu();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const items = [...(menuPanelRef.current?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+  function handleMenuLink(e: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (!href.startsWith('#')) {
+      // The workspace link navigates away; just close the menu.
+      setMenuOpen(false);
+      return;
+    }
+    e.preventDefault();
+    setMenuOpen(false);
+    const id = href.slice(1);
+    const target = document.getElementById(id);
+    if (target) target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+    const heading = document.getElementById(id + '-title');
+    if (heading) {
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+    }
+    try {
+      history.replaceState(null, '', '#' + id);
+    } catch {
+      // The URL update is best-effort; the navigation already happened.
+    }
+  }
+
+  // Slice 14 — reduced-motion class mirror (DESIGN.md §3.5): the CSS
+  // kill-switch is a prefers-reduced-motion media query and cannot see
+  // the manual footer-toggle choice, so App mirrors the combined
+  // (OS + manual) value onto <html> as `reduce-motion`; motion.css kills
+  // all animation under that class.
+  useEffect(() => {
+    document.documentElement.classList.toggle('reduce-motion', reducedMotion);
+  }, [reducedMotion]);
+
+  // Slice 14 — while the menu is open, focus starts on its first link and
+  // body scroll is locked; tapping outside the panel or the button closes
+  // it (focus stays where the tap put it); resizing past the 880px
+  // breakpoint closes it too.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    menuPanelRef.current?.querySelector<HTMLAnchorElement>('a')?.focus();
+    const onResize = () => {
+      if (window.innerWidth > 880) setMenuOpen(false);
+    };
+    const onPointerDown = (ev: PointerEvent) => {
+      const panel = menuPanelRef.current;
+      const button = menuButtonRef.current;
+      if (panel && !panel.contains(ev.target as Node) && button && !button.contains(ev.target as Node)) setMenuOpen(false);
+    };
+    window.addEventListener('resize', onResize);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [menuOpen]);
 
   function toggleDemo(slug: string) {
     for (const a of demoFlipAnimsRef.current) a.cancel();
@@ -1033,7 +1148,9 @@ export default function App() {
   // Slice 12 — focus + title follow every view change (DESIGN.md §4.2):
   // focus moves to the new view's <h1>, document.title names the view,
   // and closing a post restores focus to the list row it came from (the
-  // row button carries data-post-slug). Runs on openPost/legal change
+  // row button carries data-post-slug). Slice 14 adds the same discipline
+  // to the legal pages: closing one restores focus to the footer link
+  // that opened it (#privacy / #terms). Runs on openPost/legal change
   // only — a language switch must not steal focus mid-page.
   useEffect(() => {
     if (openPost) {
@@ -1041,6 +1158,7 @@ export default function App() {
       postHeadingRef.current?.focus();
     } else if (legal) {
       document.title = (legal === 'privacy' ? c.privacyTitle : c.termsTitle) + ' — Lenu';
+      restoreLegalRef.current = legal;
       legalHeadingRef.current?.focus();
     } else {
       document.title = defaultTitleRef.current;
@@ -1049,6 +1167,11 @@ export default function App() {
         restorePostRef.current = null;
         setVtSlug(null);
         document.querySelector<HTMLButtonElement>('[data-post-slug="' + slug + '"]')?.focus();
+      }
+      if (restoreLegalRef.current) {
+        const which = restoreLegalRef.current;
+        restoreLegalRef.current = null;
+        document.querySelector<HTMLAnchorElement>('footer a[href="#' + which + '"]')?.focus();
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1152,22 +1275,45 @@ export default function App() {
     <>
       <a className="skip" href="#main">{lang === 'ar' ? 'انتقل إلى المحتوى' : 'Skip to content'}</a>
       <header className="nav wrap">
-        <a href="#home" aria-label="Lenu"><img src="/brand/logo.svg" alt="Lenu" width="136" /></a>
+        <a href="#home" aria-label="Lenu"><img src="/brand/logo.svg" alt="" width="136" /></a>
         <nav>{c.nav.map((n, i) => <a key={n} href={'#' + sectionIds[i]}>{n}</a>)}</nav>
         <div className="nav-actions">
           <button className="ghost" type="button" lang={lang === 'ar' ? 'en' : 'ar'} aria-label={lang === 'ar' ? 'Switch to English — التبديل إلى الإنجليزية' : 'التبديل إلى العربية — Switch to Arabic'} onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'EN' : 'عربي'}</button>
           <a className="small-button" href={link}>{c.sign}</a>
+          {/* Slice 14 — mobile menu (DESIGN.md §4.2): the button is
+              display:none on desktop and the only nav entry on phones.
+              The panel is conditionally rendered; while open, focus is
+              trapped inside it (onMenuKeyDown), Escape closes it and
+              returns focus here, and any link closes it and moves focus
+              to the section heading (handleMenuLink). */}
+          <button ref={menuButtonRef} className="menu-button" type="button" aria-expanded={menuOpen} aria-controls="mobile-menu" aria-label={menuOpen ? c.menuClose : c.menuOpen} onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}>
+            <span className="menu-icon" aria-hidden="true"><span /><span /><span /></span>
+          </button>
         </div>
+        {menuOpen ? (
+          <div className="mobile-menu" id="mobile-menu" ref={menuPanelRef} onKeyDown={onMenuKeyDown}>
+            <nav aria-label={c.menuLabel}>
+              <ul>
+                {c.nav.map((n, i) => (
+                  <li key={n}><a href={'#' + sectionIds[i]} onClick={(e) => handleMenuLink(e, '#' + sectionIds[i])}>{n}</a></li>
+                ))}
+                <li><a href="#notes" onClick={(e) => handleMenuLink(e, '#notes')}>{c.menuNotes}</a></li>
+                <li><a href="#founder" onClick={(e) => handleMenuLink(e, '#founder')}>{c.menuFounder}</a></li>
+                <li><a href={link} onClick={(e) => handleMenuLink(e, link)}>{c.sign}</a></li>
+              </ul>
+            </nav>
+          </div>
+        ) : null}
       </header>
 
       {legal ? (
-        <main className="wrap legal" id="main">
+        <main className="wrap legal" id="main" tabIndex={-1}>
           <a href="#home">{c.home}</a>
           <h1 ref={legalHeadingRef} tabIndex={-1}>{legal === 'privacy' ? c.privacyTitle : c.termsTitle}</h1>
           {(legal === 'privacy' ? c.privacyParas : c.termsParas).map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
         </main>
       ) : openPost ? (
-        <main className="wrap legal" id="main">
+        <main className="wrap legal" id="main" tabIndex={-1}>
           <a href="#notes" onClick={(e) => { e.preventDefault(); closePostDetail(); }}>{c.backToNotes}</a>
           <h1 ref={postHeadingRef} tabIndex={-1} style={{ viewTransitionName: 'note-title' }}>{openPost.post.title}</h1>
           <p className="pre">{openPost.post.body}</p>
@@ -1188,7 +1334,7 @@ export default function App() {
           </section>
         </main>
       ) : (
-        <main id="main">
+        <main id="main" tabIndex={-1}>
           {/* Slice 4 — Hero reconstruction (DESIGN.md §2.1, §4.1.1, §5.2,
               §7 slice 4). One idea per first screen: the giant Arabic
               tagline, enormous, starting at the reading edge; the mascot
@@ -1415,7 +1561,7 @@ export default function App() {
                             <div className="case-field"><dt className="case-field-label">{c.workBoundary}</dt><dd>{t.boundary}</dd></div>
                           </dl>
                           <p className="case-link">
-                            {n.href ? <a href={n.href} target="_blank" rel="noreferrer">{n.href.includes('github') ? c.viewCode : c.viewLive} ↗</a> : <small>{c.noPublicLink}</small>}
+                            {n.href ? <a href={n.href} target="_blank" rel="noreferrer">{n.href.includes('github') ? c.viewCode : c.viewLive}<span aria-hidden> ↗</span></a> : <small>{c.noPublicLink}</small>}
                           </p>
                         </div>
                       </div>
@@ -1541,8 +1687,8 @@ export default function App() {
                     <p className="pricing-price"><strong dir="ltr">{e.price}</strong>{e.priceUnit ? <span> {e.priceUnit}</span> : null}</p>
                     <p className="pricing-vat">{c.pricingVatShort}</p>
                     <p className="pricing-care">{c.pricingCareLabel} <span dir="auto">{e.care}</span></p>
-                    <p className="pricing-cta"><a className="primary" href={engagementWhatsApp(e, lang)}>{c.pricingCta} ↗</a></p>
-                    <p className="pricing-cta-alt"><a href="#contact">{c.pricingCtaAlt} ↗</a></p>
+                    <p className="pricing-cta"><a className="primary" href={engagementWhatsApp(e, lang)}>{c.pricingCta}<span aria-hidden> ↗</span></a></p>
+                    <p className="pricing-cta-alt"><a href="#contact">{c.pricingCtaAlt}<span aria-hidden> ↗</span></a></p>
                   </div>
                 </article>
               ))}
@@ -1598,7 +1744,7 @@ export default function App() {
                   <h3 style={{ viewTransitionName: vtSlug === p.slug ? 'note-title' : undefined }}>{p.title}</h3>
                   <p>{p.body.slice(0, 160)}{p.body.length > 160 ? '…' : ''}</p>
                   {p.publishedAt ? <p className="post-date"><time dateTime={p.publishedAt}>{new Date(p.publishedAt).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time></p> : null}
-                  <button className="plain" data-post-slug={p.slug} onClick={() => void openPostDetail(p.slug)}>{c.readMore} ↗</button>
+                  <button className="plain" data-post-slug={p.slug} onClick={() => void openPostDetail(p.slug)}>{c.readMore}<span aria-hidden> ↗</span></button>
                 </article>
               ))}</div>
             )}
@@ -1649,8 +1795,8 @@ export default function App() {
                 <p className="founder-kigali"><a href="#faq-kigali" onClick={openKigaliFaq}>{c.founderKigaliLink}</a></p>
               </div>
               <p className="founder-links">
-                <a href="https://ahmdmshazly.me">{c.founderPortfolio} ↗</a>
-                <a href="https://doi.org/10.5281/zenodo.20712838">{c.founderPaper} ↗</a>
+                <a href="https://ahmdmshazly.me">{c.founderPortfolio}<span aria-hidden> ↗</span></a>
+                <a href="https://doi.org/10.5281/zenodo.20712838">{c.founderPaper}<span aria-hidden> ↗</span></a>
               </p>
             </div>
           </section>
@@ -1664,7 +1810,7 @@ export default function App() {
                 <div className="actions">
                   <a className="secondary" href={whatsapp}>{c.whatsappLabel} · <span dir="ltr">{whatsappNumber}</span></a>
                   <a className="secondary" href={emailHref}>{c.emailLabel} · <span dir="ltr">{email}</span></a>
-                  <a className="secondary" href={link}>{c.sign} ↗</a>
+                  <a className="secondary" href={link}>{c.sign}<span aria-hidden> ↗</span></a>
                 </div>
               </div>
             </div>
@@ -1746,6 +1892,15 @@ export default function App() {
         <div>
           <a href="#privacy">{c.privacy}</a> · <a href="#terms">{c.terms}</a> · <a href="https://ahmdmshazly.me">{lang === 'ar' ? 'المؤسس' : 'Founder'}</a> · <a href={whatsapp}>WhatsApp</a> · <a href={emailHref} dir="ltr">{email}</a>
         </div>
+        {/* Slice 14 — footer motion toggle (DESIGN.md §3.5): the visible
+            pause control for users who have not set the OS preference.
+            The choice persists (localStorage `lenu-motion`) and applies
+            to the whole page via useReducedMotion + the `reduce-motion`
+            class on <html>; the Companion guide keeps its own toggle
+            for its character (slice 15 rewrites the guide). */}
+        <button className="footer-motion" type="button" aria-pressed={reducedMotion} onClick={() => setMotionPreference(!reducedMotion)}>
+          {reducedMotion ? c.motionResume : c.motionPause}
+        </button>
         <small>© {new Date().getFullYear()} Lenu</small>
       </footer>
       <CompanionGuide lang={lang} context={legal ? 'legal' : 'home'} portalUrl={link} observe />
