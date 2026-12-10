@@ -1,0 +1,14 @@
+{
+  "name": "@lenu/presets",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The fifteen sector presets and the business rules behind each pattern: booking, ordering, catalogue, pipeline.",
+  "exports": {
+    "./sectors.mjs": "./src/sectors.mjs",
+    "./booking.mjs": "./src/booking.mjs",
+    "./orders.mjs": "./src/orders.mjs",
+    "./catalogue.mjs": "./src/catalogue.mjs",
+    "./pipeline.mjs": "./src/pipeline.mjs"
+  }
+}

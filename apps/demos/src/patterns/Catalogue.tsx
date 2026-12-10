@@ -1,0 +1,166 @@
+import { useState } from 'react';
+import { seedStock, available, reserve, release, sell, lowStock, stockValue } from '@lenu/presets/catalogue.mjs';
+import { groupedServices } from '@lenu/presets/sectors.mjs';
+import { Money } from '@lenu/ledger';
+
+export default function Catalogue({ sector }: { sector: any }) {
+  const [stock, setStock] = useState(() => seedStock(sector));
+  const [holds, setHolds] = useState<any[]>([]);
+  const [note, setNote] = useState('');
+  const low = lowStock(stock).map((s) => s.id);
+  const groups = groupedServices(sector);
+  const totalUnits = stock.reduce((n, i) => n + i.onHand, 0);
+  const heldUnits = stock.reduce((n, i) => n + i.reserved, 0);
+
+  function doReserve(id: string) {
+    try {
+      const r = reserve(stock, id, 1);
+      setStock(r.stock);
+      setHolds((h) => [...h, r.hold]);
+      const name = stock.find((s) => s.id === id)?.ar;
+      setNote(`اتحجزت قطعة من ${name}. الحجز صالح ٢٤ ساعة وبعدها بترجع الكمية للمخزون تلقائياً.`);
+    } catch (e: any) {
+      setNote(e.message);
+    }
+  }
+
+  function doRelease(hold: any) {
+    setStock((s) => release(s, hold));
+    setHolds((h) => h.filter((x) => x.id !== hold.id));
+    setNote('اتحرر الحجز ورجعت الكمية للمتاح.');
+  }
+
+  function doSell(id: string) {
+    try {
+      setStock((s) => sell(s, id, 1));
+      setNote('اتسجل بيع: الكمية نزلت من المخزون المتاح والموجود.');
+    } catch (e: any) {
+      setNote(e.message);
+    }
+  }
+
+  function expiry(iso: string) {
+    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }).format(
+      new Date(iso)
+    );
+  }
+
+  return (
+    <div className="pat">
+      <div className="pat__main">
+        {groups.map((g) => (
+          <section className="pat__block" key={g.name}>
+            <h2 className="pat__h">{g.name}</h2>
+            <div className="stock">
+              {g.services.map((svc: any) => {
+                const item = stock.find((i) => i.id === svc.id);
+                if (!item) return null;
+                const av = available(item);
+                return (
+                  <article className={`stock__item ${low.includes(item.id) ? 'is-low' : ''}`} key={item.id}>
+                    <div className="stock__top">
+                      <h3>{item.ar}</h3>
+                      <Money value={item.minor} />
+                    </div>
+                    {svc.blurb && <p className="stock__blurb">{svc.blurb}</p>}
+                    <dl className="stock__nums">
+                      <div>
+                        <dt>موجود</dt>
+                        <dd>{item.onHand}</dd>
+                      </div>
+                      <div>
+                        <dt>محجوز</dt>
+                        <dd>{item.reserved}</dd>
+                      </div>
+                      <div>
+                        <dt>متاح</dt>
+                        <dd className={av === 0 ? 'is-out' : ''}>{av}</dd>
+                      </div>
+                    </dl>
+                    <div className="stock__actions">
+                      <button className="btn btn--quiet btn--sm" onClick={() => doReserve(item.id)} disabled={av === 0}>
+                        احجز
+                      </button>
+                      <button className="btn btn--quiet btn--sm" onClick={() => doSell(item.id)} disabled={item.onHand === 0}>
+                        بيع
+                      </button>
+                      {low.includes(item.id) && <span className="stock__flag">مخزون منخفض</span>}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+        <section className="pat__block pat__block--tight">
+          <h2 className="pat__h">قاعدة المخزون</h2>
+          <ol className="steps">
+            <li>
+              <span className="steps__n">١</span>
+              المتاح = الموجود − المحجوز. الحجز بيخصم من المتاح فوراً ومش بيلمس الموجود.
+            </li>
+            <li>
+              <span className="steps__n">٢</span>
+              الحجز بيقع لوحده بعد ٢٤ ساعة، والكمية بترجع للمتاح من غير تدخل من حد.
+            </li>
+            <li>
+              <span className="steps__n">٣</span>
+              البيع بيخصم من الموجود نفسه، وبيحرر حجز بنفس الكمية لو موجود.
+            </li>
+          </ol>
+        </section>
+      </div>
+
+      <aside className="pat__side">
+        <div className="pat__card">
+          <div className="pat__row">
+            <h2 className="pat__h">الحجوزات المفتوحة</h2>
+            <span className="mono micro dim">{holds.length}</span>
+          </div>
+          {holds.length === 0 ? (
+            <p className="empty">مفيش حجوزات مفتوحة. أي حجز بتعمله بيظهر هنا مع وقت انتهائه.</p>
+          ) : (
+            <ul className="cart">
+              {holds.map((h) => (
+                <li key={h.id}>
+                  <span className="cart__name">{stock.find((s) => s.id === h.itemId)?.ar}</span>
+                  <span className="mono micro dim">لحد {expiry(h.expiresAt)}</span>
+                  <button className="btn btn--quiet btn--sm" onClick={() => doRelease(h)}>
+                    حرّر
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="pat__card">
+          <h2 className="pat__h">المخزون في رقم</h2>
+          <dl className="pat__sum">
+            <div>
+              <dt>وحدات موجودة</dt>
+              <dd>{totalUnits}</dd>
+            </div>
+            <div>
+              <dt>وحدات محجوزة</dt>
+              <dd>{heldUnits}</dd>
+            </div>
+            <div>
+              <dt>أصناف تحت الحد</dt>
+              <dd>{low.length}</dd>
+            </div>
+            <div className="is-grand">
+              <dt>قيمة المخزون</dt>
+              <dd>
+                <Money value={stockValue(stock)} />
+              </dd>
+            </div>
+          </dl>
+          <p className="pat__note">قيمة المخزون بسعر البيع من غير ضريبة، ومحسوبة من الموجود مش من المتاح.</p>
+        </div>
+
+        {note && <p className="notice">{note}</p>}
+      </aside>
+    </div>
+  );
+}

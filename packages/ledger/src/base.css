@@ -66,6 +66,28 @@ button, input, textarea, select { font: inherit; color: inherit; }
   unicode-bidi: isolate;
   text-align: end;
 }
+/* ── money: amount then unit, unit to the left of the digits ── */
+.money {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.money__n {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  letter-spacing: 0.005em;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.money__c {
+  font-family: var(--font-sans);
+  font-size: 0.78em;
+  color: var(--ink-soft);
+  letter-spacing: 0;
+}
+
 .dim { color: var(--ink-dim); }
 .soft { color: var(--ink-soft); }
 .measure { max-width: var(--measure); }

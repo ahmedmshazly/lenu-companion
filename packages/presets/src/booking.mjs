@@ -4,6 +4,13 @@ import { totals, vatOn, minor } from '../../ledger/src/lib/money.mjs';
  * Booking is a real constraint problem, not a form: a slot has capacity, a
  * booking holds it, a cancellation releases it, and the lead time is enforced
  * against the sector's own rule. Everything here is pure so it can be tested.
+ *
+ * @typedef {{ id: string, ar: string, minor: number, minutes: number }} Service
+ * @typedef {{ slug: string, ar: string, capacity: number, leadHours: number,
+ *   slotMinutes: number, services: Service[] }} Sector
+ * @typedef {{ id: string, date: string, start: string, party: number,
+ *   status: string, depositMinor: number, at: string }} Booking
+ * @typedef {{ start: string, taken: number, capacity: number, free?: number }} Slot
  */
 
 export const DAY_START = 9; // 09:00
@@ -21,7 +28,11 @@ export function clockToMinutes(clock) {
   return h * 60 + m;
 }
 
-/** Every start time the sector offers on a day, with what is already taken. */
+/**
+ * Every start time the sector offers on a day, with what is already taken.
+ * @param {{ sector: Sector, date: string, bookings?: Booking[] }} input
+ * @returns {Slot[]}
+ */
 export function slotsFor({ sector, date, bookings = [] }) {
   const step = sector.slotMinutes;
   if (!step || step >= 1440) return [{ start: 'all-day', taken: bookings.filter((b) => b.date === date).length, capacity: sector.capacity }];
@@ -40,7 +51,11 @@ export function addMinutes(date, minutes) {
   return d;
 }
 
-/** Lead time is measured from `now`, in the sector's own hours. */
+/**
+ * Lead time is measured from `now`, in the sector's own hours.
+ * @param {{ sector: Sector, date: string, start: string, now?: Date, bookings?: Booking[], party?: number }} input
+ * @returns {{ ok: boolean, reason?: string }}
+ */
 export function canBook({ sector, date, start, now = new Date(), bookings = [], party = 1 }) {
   const service = sector.services[0];
   const slotMinutes = service ? service.minutes : sector.slotMinutes;
@@ -56,7 +71,10 @@ export function canBook({ sector, date, start, now = new Date(), bookings = [], 
   return { ok: true };
 }
 
-/** Price of one service for a party, with the 14% VAT the invoice will carry. */
+/**
+ * Price of one service for a party, with the 14% VAT the invoice will carry.
+ * @param {{ sector: Sector, serviceId: string, party?: number, depositRate?: number }} input
+ */
 export function priceBooking({ sector, serviceId, party = 1, depositRate = 0.5 }) {
   const service = sector.services.find((s) => s.id === serviceId);
   if (!service) throw new Error(`unknown service ${serviceId}`);
@@ -74,10 +92,21 @@ const TRANSITIONS = {
   'no-show': [],
 };
 
+/**
+ * @param {string} from
+ * @param {string} to
+ * @returns {boolean}
+ */
 export function canTransition(from, to) {
   return (TRANSITIONS[from] ?? []).includes(to);
 }
 
+/**
+ * @param {Booking} booking
+ * @param {string} to
+ * @param {{ now?: Date, actor?: string }} [options]
+ * @returns {Booking & { refundMinor?: number, note?: string }}
+ */
 export function transition(booking, to, { now = new Date(), actor = 'staff' } = {}) {
   if (!canTransition(booking.status, to)) throw new Error(`cannot move a booking from ${booking.status} to ${to}`);
   if (to === 'cancelled' && booking.status === 'confirmed') {
@@ -88,7 +117,13 @@ export function transition(booking, to, { now = new Date(), actor = 'staff' } = 
   return { ...booking, status: to, note: `${actor} moved the booking to ${to}` };
 }
 
-/** Deterministic seed so a demo shows the same availability twice. */
+/**
+ * Deterministic seed so a demo shows the same availability twice.
+ * @param {Sector} sector
+ * @param {string} date
+ * @param {number} [seed]
+ * @returns {Booking[]}
+ */
 export function seedBookings(sector, date, seed = 7) {
   let s = seed;
   const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);

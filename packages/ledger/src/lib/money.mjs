@@ -4,6 +4,7 @@
  */
 
 export const CURRENCY = 'EGP';
+export const CURRENCY_AR = 'ج.م';
 export const MINOR_PER_MAJOR = 100;
 export const VAT_RATE = 0.14;
 
