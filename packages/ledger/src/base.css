@@ -1,0 +1,164 @@
+@import './fonts.css';
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  line-height: 1.95;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'kern' 1, 'liga' 1;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.28;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p { margin: 0 0 var(--s-3); max-width: var(--measure); }
+
+a { color: inherit; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+
+button, input, textarea, select { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+::selection { background: var(--red); color: var(--paper); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute; inset-block-start: -100px; inset-inline-start: var(--s-4);
+  z-index: 50; background: var(--sheet); color: var(--ink); padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--ink); text-decoration: none;
+}
+.skip-link:focus { inset-block-start: var(--s-4); }
+
+/* ── type utilities ── */
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
+  line-height: 1.7;
+  font-weight: 500;
+}
+.micro { font-size: 0.66rem; letter-spacing: 0.09em; }
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: end;
+}
+.dim { color: var(--ink-dim); }
+.soft { color: var(--ink-soft); }
+.measure { max-width: var(--measure); }
+
+/* ── rules ── */
+.rule { border: 0; border-top: 1px solid var(--rule); margin: 0; }
+.rule--strong { border-top: 2px solid var(--ink); }
+
+/* ── stamp: a rubber stamp, used only for states that a person set ── */
+.stamp {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 3px 7px;
+  border: 1.6px solid currentColor;
+  border-radius: 2px;
+  transform: rotate(-4deg);
+  color: var(--red);
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  white-space: nowrap;
+}
+.stamp--green { color: var(--green); transform: rotate(2.5deg); }
+.stamp--ink { color: var(--ink-soft); transform: rotate(-2deg); }
+
+/* ── buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 13px 20px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background var(--t-fast) ease, color var(--t-fast) ease, border-color var(--t-fast) ease;
+}
+.btn--solid { background: var(--ink); color: var(--paper); }
+.btn--solid:hover { background: var(--red); border-color: var(--red); }
+.btn--quiet { border-color: transparent; border-bottom: 1px solid var(--ink); padding-inline: 2px; }
+.btn--quiet:hover { color: var(--red); border-bottom-color: var(--red); }
+.btn--sm { font-size: 0.8rem; padding: 9px 14px; }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* ── fields ── */
+.field { display: grid; gap: 6px; font-size: 0.8rem; font-weight: 650; }
+.field input, .field textarea, .field select {
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--ink); }
+.field--error input, .field--error textarea, .field--error select { border-color: var(--red); }
+.field__hint { font-weight: 400; color: var(--ink-dim); font-size: 0.75rem; }
+.field__error { color: var(--red); font-size: 0.75rem; font-weight: 500; }
+
+/* ── notice ── */
+.notice {
+  border-inline-start: 2px solid var(--ink);
+  background: var(--paper-2);
+  padding: var(--s-3) var(--s-4);
+  font-size: 0.85rem;
+}
+.notice--error { border-color: var(--red); color: var(--red-deep); }
+.notice--ok { border-color: var(--green); }
+
+/* ── grain overlay ── */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: var(--grain);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

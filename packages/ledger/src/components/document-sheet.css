@@ -1,0 +1,252 @@
+/* The sheet is the product's most important surface: it leaves the studio and
+   represents the client's business. Screen and print share one layout; print
+   drops the paper tint, the grain and the shadow. */
+
+.sheet {
+  --sheet-ink: #17130e;
+  --sheet-rule: #cfc2ab;
+  --sheet-dim: #6f6355;
+  position: relative;
+  background: #fffdf8;
+  color: var(--sheet-ink);
+  padding: 34px 36px 30px;
+  width: 100%;
+  max-width: 210mm;
+  margin-inline: auto;
+  box-shadow: 0 1px 0 #d3c5ae, 0 24px 60px -40px #17130e88;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.sheet--print {
+  box-shadow: none;
+  padding: 0;
+  max-width: none;
+}
+
+.sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--sheet-ink);
+}
+.sheet__brand {
+  display: grid;
+  gap: 2px;
+}
+.sheet__wordmark {
+  font-family: var(--font-display, 'Amiri', serif);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+}
+.sheet__brandline {
+  color: var(--sheet-dim);
+}
+.sheet__meta {
+  text-align: end;
+  display: grid;
+  gap: 1px;
+}
+.sheet__kind {
+  font-family: var(--font-display, 'Amiri', serif);
+  font-size: 19px;
+  font-weight: 700;
+}
+.sheet__number {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.sheet__parties {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--sheet-rule);
+}
+.sheet__party {
+  font-weight: 600;
+  font-size: 14px;
+}
+.sheet__meta-end {
+  text-align: end;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+
+.sheet__table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 4px;
+  font-size: 12.5px;
+}
+.sheet__table th {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--sheet-dim);
+  text-align: start;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--sheet-ink);
+}
+.sheet__table th.num,
+.sheet__table td.num {
+  text-align: end;
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.sheet__table td {
+  padding: 8px 4px;
+  border-bottom: 1px solid #e8dfcd;
+  vertical-align: top;
+}
+.sheet__note {
+  display: block;
+  font-size: 11px;
+  color: var(--sheet-dim);
+  margin-top: 2px;
+}
+
+.sheet__totals {
+  display: grid;
+  gap: 3px;
+  justify-content: end;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.sheet__totalrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 26px;
+  min-width: 260px;
+  color: var(--sheet-dim);
+}
+.sheet__totalrow .num {
+  color: var(--sheet-ink);
+  font-family: var(--font-mono, monospace);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.sheet__totalrow--grand {
+  border-top: 1px solid var(--sheet-ink);
+  padding-top: 6px;
+  margin-top: 4px;
+  color: var(--sheet-ink);
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.sheet__notes,
+.sheet__terms {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sheet-rule);
+  break-inside: avoid;
+}
+.sheet__notes h3,
+.sheet__terms h3 {
+  color: var(--sheet-dim);
+  margin: 0 0 6px;
+  font-weight: 500;
+}
+.sheet__notes ul,
+.sheet__terms ol {
+  margin: 0;
+  padding-inline-start: 16px;
+  font-size: 11.5px;
+  line-height: 1.85;
+  color: #3f372f;
+}
+.sheet__terms li {
+  margin-bottom: 2px;
+}
+
+.sheet__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 26px;
+  break-inside: avoid;
+}
+.sheet__sign {
+  display: grid;
+  gap: 4px;
+  min-width: 45%;
+}
+.sheet__signline {
+  height: 1px;
+  background: var(--sheet-ink);
+}
+.sheet__stampwrap {
+  transform: rotate(-8deg);
+}
+.sheet__stampwrap .stamp {
+  font-size: 11px;
+  padding: 5px 11px;
+  border-width: 2px;
+  color: #ad2b1c;
+  mix-blend-mode: multiply;
+}
+.sheet__footmeta {
+  text-align: end;
+}
+
+/* ── print: what actually leaves the studio ── */
+@page {
+  size: A4;
+  margin: 16mm 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .sheet,
+  .sheet * {
+    visibility: visible;
+  }
+  .sheet {
+    position: absolute;
+    inset: 0;
+    box-shadow: none;
+    padding: 0;
+    max-width: none;
+    background: #fff;
+    font-size: 10.5pt;
+  }
+  .sheet__head {
+    border-bottom-width: 1.5pt;
+  }
+  .sheet__table th {
+    border-bottom: 0.75pt solid #000;
+  }
+  .sheet__table td {
+    border-bottom: 0.4pt solid #bbb;
+  }
+  .sheet__totalrow--grand {
+    border-top: 0.75pt solid #000;
+  }
+  .sheet__notes ul,
+  .sheet__terms ol {
+    font-size: 8.5pt;
+  }
+  .sheet__foot {
+    margin-top: 18mm;
+  }
+  a[href]::after {
+    content: '';
+  }
+}

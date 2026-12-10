@@ -3,7 +3,8 @@
   "private": true,
   "version": "2.0.0",
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "engines": {
     "node": ">=22 <25"
@@ -12,8 +13,9 @@
     "dev:marketing": "npm -w @lenu/marketing run dev",
     "dev:portal": "npm -w @lenu/portal run dev",
     "dev:api": "npm -w @lenu/api run dev",
-    "build": "npm -w @lenu/marketing run build && npm -w @lenu/portal run build",
+    "build": "npm -w @lenu/marketing run build && npm -w @lenu/portal run build && npm -w @lenu/documents run build",
     "test": "node --test tests/*.test.mjs",
-    "check": "npm run test && npm run build"
+    "check": "npm run test && npm run build",
+    "dev:documents": "npm -w @lenu/documents run dev"
   }
 }

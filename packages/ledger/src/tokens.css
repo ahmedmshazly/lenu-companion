@@ -1,0 +1,68 @@
+/* Lenu design tokens — one source for the marketing site and the workspace.
+   Palette is paper, ink and one vermilion. No gradients, no shadows beyond paper. */
+:root {
+  /* paper + ink */
+  --paper: #f5efe2;
+  --paper-2: #efe6d4;
+  --paper-3: #e7dcc7;
+  --sheet: #fffdf8;
+  --ink: #17130e;
+  --ink-soft: #4c4239;
+  --ink-dim: #8b7d6c;
+  --rule: #d3c5ae;
+  --rule-soft: #e3d8c4;
+  --rule-strong: #17130e;
+  --red: #ad2b1c;
+  --red-deep: #8c1f14;
+  --green: #1e5a44;
+  --amber: #8a5a12;
+
+  /* type */
+  --font-display: 'Amiri', 'Noto Naskh Arabic', serif;
+  --font-sans: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
+  --font-latin-display: 'Instrument Serif', Georgia, serif;
+
+  --step--1: 0.78rem;
+  --step-0: 0.97rem;
+  --step-1: 1.12rem;
+  --step-2: clamp(1.18rem, 1.4vw, 1.4rem);
+  --step-3: clamp(1.45rem, 2.2vw, 1.9rem);
+  --step-4: clamp(1.9rem, 3.2vw, 2.9rem);
+  --step-5: clamp(2.4rem, 4.6vw, 4rem);
+  --step-6: clamp(2.8rem, 6.4vw, 5.6rem);
+
+  /* space: a 4px scale, named by use */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --gutter: clamp(20px, 4.4vw, 68px);
+  --measure: 62ch;
+  --page: 1280px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.2, 0.9, 0.2, 1);
+  --ease-stamp: cubic-bezier(0.2, 1.4, 0.3, 1);
+  --t-fast: 140ms;
+  --t-base: 220ms;
+  --t-slow: 420ms;
+
+  /* paper grain, shared so every surface is the same paper */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+}
+
+/* Ink on dark: the workspace header and the printed footer invert the same system. */
+.ink-field {
+  --paper: #17130e;
+  --paper-2: #221c16;
+  --ink: #f5efe2;
+  --ink-soft: #d8cbb8;
+  --ink-dim: #a1917c;
+  --rule: #3a3029;
+  --rule-soft: #2b241e;
+}

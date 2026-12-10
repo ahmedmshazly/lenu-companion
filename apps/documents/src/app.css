@@ -1,0 +1,144 @@
+.docapp {
+  min-height: 100vh;
+  background: var(--paper);
+}
+.docapp__bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px var(--gutter);
+  border-bottom: 2px solid var(--ink);
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 10;
+}
+.docapp__word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1;
+}
+.docapp__kind {
+  margin-inline-start: auto;
+  display: flex;
+  border: 1px solid var(--ink);
+}
+.seg {
+  background: transparent;
+  border: 0;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.docapp__grid {
+  display: grid;
+  grid-template-columns: minmax(360px, 0.9fr) minmax(0, 1.1fr);
+  gap: var(--s-6);
+  padding: var(--s-5) var(--gutter) var(--s-8);
+  align-items: start;
+}
+.docapp__editor {
+  display: grid;
+  gap: var(--s-4);
+}
+.docapp__fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+}
+.docapp__lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.docapp__lines th {
+  text-align: start;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-dim);
+  font-weight: 500;
+  padding: 4px;
+  border-bottom: 1px solid var(--ink);
+}
+.docapp__lines td {
+  padding: 3px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.docapp__lines input {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 7px 6px;
+  font: inherit;
+}
+.docapp__lines input:hover {
+  border-color: var(--rule);
+}
+.docapp__lines input:focus {
+  border-color: var(--ink);
+  background: var(--sheet);
+}
+.docapp__lines td:nth-child(2) input,
+.docapp__lines td:nth-child(3) input {
+  font-family: var(--font-mono);
+  direction: ltr;
+  text-align: end;
+}
+.rowdel {
+  border: 0;
+  background: transparent;
+  color: var(--ink-dim);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 6px;
+}
+.rowdel:hover {
+  color: var(--red);
+}
+.docapp__sum {
+  margin: 0;
+  display: grid;
+  gap: 3px;
+  justify-content: end;
+  font-size: 0.85rem;
+}
+.docapp__sum > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 26px;
+  min-width: 230px;
+  color: var(--ink-soft);
+}
+.docapp__sum .num {
+  color: var(--ink);
+}
+.docapp__sum .is-grand {
+  border-top: 1px solid var(--ink);
+  padding-top: 5px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.docapp__hint {
+  text-align: end;
+  max-width: none;
+}
+.docapp__preview {
+  position: sticky;
+  top: 70px;
+}
+@media (max-width: 1000px) {
+  .docapp__grid {
+    grid-template-columns: 1fr;
+  }
+  .docapp__preview {
+    position: static;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@lenu/ledger",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lenu design system: tokens, typography, money arithmetic and the document engine shared by the marketing site and the client workspace.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css",
+    "./fonts.css": "./src/fonts.css"
+  }
+}
