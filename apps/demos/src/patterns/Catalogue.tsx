@@ -1,18 +1,47 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { seedStock, available, reserve, release, sell, lowStock, stockValue } from '@lenu/presets/catalogue.mjs';
 import { groupedServices } from '@lenu/presets/sectors.mjs';
 import { Money } from '@lenu/ledger';
+import { apiEnabled, demoApi } from '../api';
 
 export default function Catalogue({ sector }: { sector: any }) {
   const [stock, setStock] = useState(() => seedStock(sector));
   const [holds, setHolds] = useState<any[]>([]);
   const [note, setNote] = useState('');
+  const [live, setLive] = useState(apiEnabled);
+  const useRoutes = apiEnabled && live;
+
+  useEffect(() => {
+    if (!apiEnabled) return;
+    let alive = true;
+    demoApi.stock(sector.slug).then((r) => {
+      if (!alive) return;
+      if (r.ok) {
+        setStock(r.data.stock);
+        setHolds(r.data.holds);
+      } else setLive(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [sector.slug]);
   const low = lowStock(stock).map((s) => s.id);
   const groups = groupedServices(sector);
   const totalUnits = stock.reduce((n, i) => n + i.onHand, 0);
   const heldUnits = stock.reduce((n, i) => n + i.reserved, 0);
 
-  function doReserve(id: string) {
+  async function doReserve(id: string) {
+    if (useRoutes) {
+      const r = await demoApi.reserve(sector.slug, id, 1);
+      if (!r.ok) {
+        setNote(`الخادم رفض الحجز: ${r.error}`);
+        return;
+      }
+      setStock(r.data.stock);
+      setHolds((h) => [...h, r.data.hold]);
+      setNote('اتحجزت على الخادم. الحجز صالح ٢٤ ساعة وبعدها بترجع الكمية تلقائياً.');
+      return;
+    }
     try {
       const r = reserve(stock, id, 1);
       setStock(r.stock);
@@ -24,13 +53,34 @@ export default function Catalogue({ sector }: { sector: any }) {
     }
   }
 
-  function doRelease(hold: any) {
+  async function doRelease(hold: any) {
+    if (useRoutes) {
+      const r = await demoApi.release(sector.slug, hold.id);
+      if (!r.ok) {
+        setNote(`الخادم رفض التحرير: ${r.error}`);
+        return;
+      }
+      setStock(r.data.stock);
+      setHolds(r.data.holds);
+      setNote('اتحرر الحجز على الخادم ورجعت الكمية للمتاح.');
+      return;
+    }
     setStock((s) => release(s, hold));
     setHolds((h) => h.filter((x) => x.id !== hold.id));
     setNote('اتحرر الحجز ورجعت الكمية للمتاح.');
   }
 
-  function doSell(id: string) {
+  async function doSell(id: string) {
+    if (useRoutes) {
+      const r = await demoApi.sell(sector.slug, id, 1);
+      if (!r.ok) {
+        setNote(`الخادم رفض البيع: ${r.error}`);
+        return;
+      }
+      setStock(r.data.stock);
+      setNote('اتسجل البيع على الخادم.');
+      return;
+    }
     try {
       setStock((s) => sell(s, id, 1));
       setNote('اتسجل بيع: الكمية نزلت من المخزون المتاح والموجود.');
@@ -159,6 +209,11 @@ export default function Catalogue({ sector }: { sector: any }) {
           <p className="pat__note">قيمة المخزون بسعر البيع من غير ضريبة، ومحسوبة من الموجود مش من المتاح.</p>
         </div>
 
+        {apiEnabled && (
+          <p className={`pat__live mono micro ${useRoutes ? 'is-live' : ''}`}>
+            {useRoutes ? 'المخزون والحجوزات من الخادم' : 'الخادم مش متاح — الشاشة شغالة على المحرك المحلي'}
+          </p>
+        )}
         {note && (
           <p className="notice" role="status" aria-live="polite">
             {note}

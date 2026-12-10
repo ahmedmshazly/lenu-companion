@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { STAGES, advance, canAdvance, isStale, daysInStage, seedLeads, STAGE_DAYS } from '@lenu/presets/pipeline.mjs';
 import { Money } from '@lenu/ledger';
+import { apiEnabled, demoApi } from '../api';
 
 const STAGE_AR: Record<string, string> = {
   new: 'جديد',
@@ -14,8 +15,34 @@ const STAGE_AR: Record<string, string> = {
 export default function Pipeline({ sector }: { sector: any }) {
   const [leads, setLeads] = useState(() => seedLeads(sector));
   const [open, setOpen] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+  const [live, setLive] = useState(apiEnabled);
+  const useRoutes = apiEnabled && live;
 
-  function move(id: string, to: string) {
+  useEffect(() => {
+    if (!apiEnabled) return;
+    let alive = true;
+    demoApi.leads(sector.slug).then((r) => {
+      if (!alive) return;
+      if (r.ok) setLeads(r.data.leads);
+      else setLive(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [sector.slug]);
+
+  async function move(id: string, to: string) {
+    if (useRoutes) {
+      const r = await demoApi.advance(sector.slug, id, to);
+      if (!r.ok) {
+        setNote(`الخادم رفض الانتقال: ${r.error}`);
+        return;
+      }
+      setLeads((ls) => ls.map((l) => (l.id === id ? r.data.lead : l)));
+      setNote('');
+      return;
+    }
     setLeads((ls) => ls.map((l) => (l.id === id ? advance(l, to) : l)));
   }
 
@@ -144,8 +171,18 @@ export default function Pipeline({ sector }: { sector: any }) {
               </dd>
             </div>
           </dl>
+          {apiEnabled && (
+            <p className={`pat__live mono micro ${useRoutes ? 'is-live' : ''}`}>
+              {useRoutes ? 'العملاء من الخادم' : 'الخادم مش متاح — الشاشة شغالة على المحرك المحلي'}
+            </p>
+          )}
+          {note && (
+            <p className="notice" role="status" aria-live="polite">
+              {note}
+            </p>
+          )}
           <p className="pat__note">
-            عميل قعد في مرحلة أكتر من المدة المسموحة بيتعلّم كمتأخر — قاعدة مكتوبة، مش إحساس. المرحلة النهائية مبتتأخرش.
+            عميل قعد في مرحلة أكثر من المدة المسموحة بيتعلّم كمتأخر — قاعدة مكتوبة، مش إحساس. المرحلة النهائية مبتتأخرش.
           </p>
         </div>
       </aside>

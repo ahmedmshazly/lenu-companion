@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { addLine, setQuantity, cartTotals, placeOrder, moveOrder } from '@lenu/presets/orders.mjs';
 import { groupedServices } from '@lenu/presets/sectors.mjs';
 import { Money } from '@lenu/ledger';
+import { apiEnabled, demoApi } from '../api';
 
 const STEPS = ['received', 'preparing', 'ready', 'delivered'];
 const STEP_AR: Record<string, string> = {
@@ -17,6 +18,8 @@ export default function Ordering({ sector }: { sector: any }) {
   const [order, setOrder] = useState<any | null>(null);
   const [fulfilment, setFulfilment] = useState<'pickup' | 'delivery'>('delivery');
   const totals = cartTotals(cart);
+  const useRoutes = apiEnabled;
+  const [note, setNote] = useState('');
   const groups = groupedServices(sector);
   const pieces = cart.reduce((n, l) => n + l.quantity, 0);
 
@@ -125,7 +128,22 @@ export default function Ordering({ sector }: { sector: any }) {
           <button
             className="btn btn--solid"
             disabled={cart.length === 0}
-            onClick={() => {
+            onClick={async () => {
+              if (useRoutes) {
+                const r = await demoApi.placeOrder(
+                  sector.slug,
+                  cart.map((l) => ({ id: l.id, quantity: l.quantity })),
+                  fulfilment
+                );
+                if (!r.ok) {
+                  setNote(`الخادم رفض الطلب: ${r.error}`);
+                  return;
+                }
+                setOrder(r.data.order);
+                setCart([]);
+                setNote('الطلب اتسجل على الخادم.');
+                return;
+              }
               const o = placeOrder({ cart, sector, fulfilment });
               setOrder(o);
               setCart([]);
@@ -134,6 +152,11 @@ export default function Ordering({ sector }: { sector: any }) {
             {cart.length === 0 ? 'أضف صنف الأول' : 'تأكيد الطلب'}
           </button>
           <p className="pat__note">الدفع عند الاستلام في النموذج ده. مفيش فلوس حقيقية بتتحرك.</p>
+          {note && (
+            <p className="pat__live mono micro" role="status" aria-live="polite">
+              {note}
+            </p>
+          )}
         </div>
 
         {order && (
@@ -164,14 +187,43 @@ export default function Ordering({ sector }: { sector: any }) {
             </dl>
             <div className="flow">
               {STEPS.filter((s) => s !== order.status && STEPS.indexOf(s) > STEPS.indexOf(order.status)).map((s) => (
-                <button key={s} className="flow__step" onClick={() => setOrder(moveOrder(order, s))}>
+                <button
+                  key={s}
+                  className="flow__step"
+                  onClick={async () => {
+                    if (!useRoutes) {
+                      setOrder(moveOrder(order, s));
+                      return;
+                    }
+                    const r = await demoApi.moveOrder(sector.slug, order.id, s);
+                    if (!r.ok) {
+                      setNote(`الخادم رفض الانتقال: ${r.error}`);
+                      return;
+                    }
+                    setOrder(r.data.order);
+                  }}
+                >
                   {STEP_AR[s]}
                 </button>
               ))}
               {order.status === 'delivered' ? (
                 <span className="mono micro dim">الطلب خلص.</span>
               ) : (
-                <button className="flow__step flow__step--quiet" onClick={() => setOrder(moveOrder(order, 'cancelled'))}>
+                <button
+                  className="flow__step flow__step--quiet"
+                  onClick={async () => {
+                    if (!useRoutes) {
+                      setOrder(moveOrder(order, 'cancelled'));
+                      return;
+                    }
+                    const r = await demoApi.moveOrder(sector.slug, order.id, 'cancelled');
+                    if (!r.ok) {
+                      setNote(`الخادم رفض الإلغاء: ${r.error}`);
+                      return;
+                    }
+                    setOrder(r.data.order);
+                  }}
+                >
                   إلغاء
                 </button>
               )}

@@ -52,6 +52,26 @@ export const demoApi = {
       method: 'POST',
       body: JSON.stringify({ to }),
     }),
+
+  placeOrder: (slug: string, lines: { id: string; quantity: number }[], fulfilment: string) =>
+    call<{ order: any; totals: any }>(`/ordering/${slug}/orders`, {
+      method: 'POST',
+      body: JSON.stringify({ lines, fulfilment }),
+    }),
+  moveOrder: (slug: string, id: string, to: string) =>
+    call<{ order: any }>(`/ordering/${slug}/orders/${id}/transition`, { method: 'POST', body: JSON.stringify({ to }) }),
+
+  stock: (slug: string) => call<{ stock: any[]; holds: any[]; low: string[]; stockValueMinor: number }>(`/catalogue/${slug}`),
+  reserve: (slug: string, id: string, quantity = 1) =>
+    call<{ stock: any[]; hold: any }>(`/catalogue/${slug}/reserve`, { method: 'POST', body: JSON.stringify({ id, quantity }) }),
+  release: (slug: string, holdId: string) =>
+    call<{ stock: any[]; holds: any[] }>(`/catalogue/${slug}/holds/${holdId}/release`, { method: 'POST' }),
+  sell: (slug: string, id: string, quantity = 1) =>
+    call<{ stock: any[] }>(`/catalogue/${slug}/sell`, { method: 'POST', body: JSON.stringify({ id, quantity }) }),
+
+  leads: (slug: string) => call<{ leads: any[]; openValueMinor: number }>(`/pipeline/${slug}`),
+  advance: (slug: string, id: string, to: string) =>
+    call<{ lead: any }>(`/pipeline/${slug}/leads/${id}/advance`, { method: 'POST', body: JSON.stringify({ to }) }),
 };
 
 /** The route answers with a rule name; the screen owes the person a sentence. */
