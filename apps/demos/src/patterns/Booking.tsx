@@ -101,7 +101,7 @@ export default function Booking({ sector }: { sector: Sector }) {
               {sector.slotMinutes < 1440 ? `${Math.floor(((DAY_END - DAY_START) * 60) / sector.slotMinutes)} ميعاد في اليوم` : 'ميعاد واحد في اليوم'}
             </span>
           </h2>
-          <div className="daystrip">
+          <div className="daystrip" role="group" aria-label="اختيار اليوم">
             {days.map((d) => {
               const count = slotsFor({ sector, date: d, bookings }).reduce((n, s) => n + (s.free ?? 0), 0);
               const dayNumber = formatDate(d, 'ar').split(' ')[0];
@@ -144,7 +144,11 @@ export default function Booking({ sector }: { sector: Sector }) {
             {allDay ? 'اليوم' : 'اختر الوقت'}
             <span className="pat__hint">الوقت المتاح محسوب من السعة والمهلة، مش قائمة ثابتة</span>
           </h2>
-          {message && <p className="notice">{message}</p>}
+          {message && (
+            <p className="notice" role="status" aria-live="polite">
+              {message}
+            </p>
+          )}
           <div className="slots" role="group" aria-label="المواعيد المتاحة">
             {slots.map((s) => {
               const check = canBook({ sector, date, start: s.start, now, bookings, party });

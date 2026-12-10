@@ -8,8 +8,9 @@
   --sheet: #fffdf8;
   --ink: #17130e;
   --ink-soft: #4c4239;
-  --ink-dim: #8b7d6c;
+  --ink-dim: #6a5d4f; /* 6.3:1 on sheet, 4.7:1 on the darkest paper */
   --rule: #d3c5ae;
+  --rule-control: #9a8b73; /* 3.3:1 on sheet: the boundary of a control has to be seen */
   --rule-soft: #e3d8c4;
   --rule-strong: #17130e;
   --red: #ad2b1c;
@@ -65,4 +66,5 @@
   --ink-dim: #a1917c;
   --rule: #3a3029;
   --rule-soft: #2b241e;
+  --rule-control: #6b5a4a;
 }

@@ -17,6 +17,8 @@
     "test": "node --test tests/*.test.mjs",
     "check": "npm run test && npm run build",
     "dev:documents": "npm -w @lenu/documents run dev",
-    "dev:demos": "npm -w @lenu/demos run dev"
+    "dev:demos": "npm -w @lenu/demos run dev",
+    "check:a11y": "node scripts/a11y.mjs",
+    "check:perf": "node scripts/perf.mjs"
   }
 }

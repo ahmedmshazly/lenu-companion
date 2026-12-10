@@ -159,7 +159,11 @@ export default function Catalogue({ sector }: { sector: any }) {
           <p className="pat__note">قيمة المخزون بسعر البيع من غير ضريبة، ومحسوبة من الموجود مش من المتاح.</p>
         </div>
 
-        {note && <p className="notice">{note}</p>}
+        {note && (
+          <p className="notice" role="status" aria-live="polite">
+            {note}
+          </p>
+        )}
       </aside>
     </div>
   );
