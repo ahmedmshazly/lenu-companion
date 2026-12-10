@@ -40,16 +40,14 @@
 
 :root{
   /* --- Colour: TEXT (the only colours that may appear in a `color:` rule) --- */
-  --color-text-ink:#29282d;         /* 13.90:1 on warm — AAA; body, headings, the one dark band */
+  --color-text-ink:#29282d;         /* 13.90:1 on warm — AAA; body, headings */
   --color-text-action:#b43622;      /* 5.72:1 on warm — AA; links, buttons, functional warm-tone text */
   --color-text-action-hover:#942918;/* primary-button hover (white on it: 8.11:1) */
   --color-text-muted:#62575a;       /* 6.59:1 on warm — AA; captions and supporting copy only */
   --color-text-on-action:#ffffff;   /* white on action — AA; primary-button text */
-  --color-text-on-ink:#fff8f2;      /* warm white on ink — text in the dark band */
 
   /* --- Colour: DECOR (fills, strokes, display type >= 24px only — NEVER text) --- */
   --color-decor-coral:#e75a3d;      /* identity only: mascot, antenna mark, one display word */
-  --color-decor-step:#f8ae96;       /* step numbers on the ink band (8.00:1 on ink); kept value */
 
   /* --- Colour: SURFACE (backgrounds, never text) --- */
   --color-surface-warm:#fff8f2;     /* the field — ~65% of every page */

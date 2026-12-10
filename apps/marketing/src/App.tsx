@@ -203,9 +203,27 @@ const copy = {
     servicesCase: 'See real work',
     servicesAllDemos: 'See all the demos',
     servicesClose: 'Not sure where to start? Message us on WhatsApp and we will tell you.',
-    process: ['Understand your work', 'Show a practical solution', 'Agree scope and price', 'Build, test and support'],
-    processTitle: 'A partnership, not a black box.',
-    processNote: 'The demo comes before the decision: you see a working system built around your business, then decide.',
+    processEyebrow: 'HOW WE WORK',
+    processTitle: 'Not steps on a slide — the actual paperwork of the work.',
+    processIntro: 'Before you decide anything, you see the demo working, and you see these things with your own eyes. The demo comes before the decision — not after.',
+    processCaptionLabel: 'The decision here:',
+    processIntakeKicker: 'PAPER ONE · THE FIRST CALL',
+    processIntakeTitle: 'The questions we ask on the first call',
+    processIntakeItems: ['What is your business — and how does a normal day run?', 'Who are your customers — and how do they reach you now: Facebook, phone, or WhatsApp?', 'What breaks today? What eats your time?', 'What does “better” look like? If the system worked, how would your day run?'],
+    processIntakeCaption: 'Do we actually understand your work — or are we just talking in generalities?',
+    processBeforeAfterKicker: 'PAPER TWO · THE PAGE ITSELF',
+    processBeforeAfterTitle: 'Booking — before and after',
+    processBeforeLabel: 'Before',
+    processBefore: 'The patient messages on Facebook, then calls, then calls again to confirm — and in between, the booking gets lost.',
+    processAfterLabel: 'After',
+    processAfter: 'One page: service, doctor, time, confirmation. The patient books alone, and you see the booking right in front of you.',
+    processBeforeAfterNote: 'This describes the page structure in the real clinic demo — not a second demo built here.',
+    processBeforeAfterCaption: 'Has booking got easier for your customer — or does it still need a phone call?',
+    processHandoverKicker: 'PAPER THREE · DELIVERY DAY',
+    processHandoverTitle: 'The handover note: what do you receive?',
+    processHandoverItems: ['The full code — yours from day one.', 'All the data — your customers, sales and bookings.', 'Written guidance in simple steps — for your staff.', '30 days of fixes after delivery — at no charge.'],
+    processHandoverCaption: 'If we stopped working together tomorrow — would your business keep running? The answer has to be yes.',
+    processClose: 'See the demo for your kind of business — before you decide anything.',
     demosEyebrow: 'DEMOS',
     demosTitle: 'See it working.',
     demosIntro: 'Fifteen working demos, one per kind of business. Each is an independent Lenu concept with sample data — not a real business’s site. Tap any business to see what’s inside it, then open the one closest to yours.',
@@ -335,9 +353,27 @@ const copy = {
     servicesCase: 'شوف شغل حقيقي',
     servicesAllDemos: 'شوف كل الديموهات',
     servicesClose: 'مش عارف تبدأ منين؟ ابعت لنا على واتساب وهنقولك.',
-    process: ['نفهم طبيعة عملك', 'نعرض حلاً عملياً', 'نتفق على النطاق والسعر', 'نطوّر ونختبر وندعم'],
-    processTitle: 'شراكة واضحة في كل خطوة.',
-    processNote: 'النموذج يأتي قبل القرار: ترى نظاماً يعمل مبنياً على شغلك، ثم تقرر.',
+    processEyebrow: 'طريقة العمل',
+    processTitle: 'دي مش خطوات — دي ورق الشغل نفسه.',
+    processIntro: 'قبل ما تقرر أي حاجة، بتشوف الديمو شغّال، وبتشوف الحاجات دي بعينك. الديمو بييجي قبل القرار — مش بعده.',
+    processCaptionLabel: 'القرار هنا:',
+    processIntakeKicker: 'الورقة الأولى · أول مكالمة',
+    processIntakeTitle: 'قايمة الأسئلة اللي بنسألها أول مرة',
+    processIntakeItems: ['نشاطك إيه؟ ويومك ماشي إزاي؟', 'عملائك مين؟ وبيوصلوا لك إزاي — فيسبوك ولا تليفون ولا واتساب؟', 'إيه اللي بيبوظ دلوقتي؟ وإيه اللي بيضيّع وقتك؟', '«أحسن» شكله إيه؟ لو النظام اشتغل صح، يومك هيبقى عامل إزاي؟'],
+    processIntakeCaption: 'هل إحنا فاهمين شغلك بجد — ولا بنتكلم كلام عام؟',
+    processBeforeAfterKicker: 'الورقة التانية · شكل الصفحة',
+    processBeforeAfterTitle: 'الحجز — قبل وبعد',
+    processBeforeLabel: 'قبل',
+    processBefore: 'العميل بيبعت رسالة على فيسبوك، وبعدين يكلّم على التليفون، وبعدين يكلّم تاني عشان يأكّد — وفي النص، الحجز بيضيع.',
+    processAfterLabel: 'بعد',
+    processAfter: 'صفحة واحدة: الخدمة، الدكتور، المعاد، والتأكيد. العميل بيحجز لوحده، وإنت بتشوف الحجز قدّامك على طول.',
+    processBeforeAfterNote: 'الوصف ده من شكل الصفحة في الديمو الحقيقي للعيادة — مش ديمو تاني معمول هنا.',
+    processBeforeAfterCaption: 'الحجز بقى أسهل لعميلك — ولا لسه محتاج مكالمة؟',
+    processHandoverKicker: 'الورقة التالتة · يوم التسليم',
+    processHandoverTitle: 'ورقة التسليم: بتستلم إيه؟',
+    processHandoverItems: ['الكود كامل — بتاعك من أول يوم.', 'البيانات كلها — عملائك ومبيعاتك وحجوزاتك.', 'شرح مكتوب بخطوات بسيطة — لموظفينك.', '30 يوم إصلاحات بعد التسليم — من غير فلوس.'],
+    processHandoverCaption: 'لو بطلنا نشتغل مع بعض بكرة — شغلك هيفضل شغال؟ الإجابة لازم تكون أيوه.',
+    processClose: 'شوف الديمو بتاع نشاطك — قبل ما تقرر أي حاجة.',
     demosEyebrow: 'الديموهات',
     demosTitle: 'شوف بنفسك.',
     demosIntro: '15 ديمو شغّال، واحد لكل نشاط. كل ديمو تصوّر مستقل من لينو ببيانات تجريبية — مش موقع حقيقي لنشاط قائم. دوس على أي نشاط تشوف جوّاه إيه، وبعدين افتح الأقرب لشغلك.',
@@ -798,12 +834,58 @@ export default function App() {
             <p className="services-close"><a href={whatsapp}>{c.servicesClose}</a></p>
           </section>
 
-          <section id="process" className="band">
-            <div className="wrap section">
-              <h2>{c.processTitle}</h2>
-              <div className="steps">{c.process.map((s, i) => <div key={s}><span>0{i + 1}</span><h3>{s}</h3></div>)}</div>
-              <p className="quiet">{c.processNote}</p>
+          {/* Slice 8 — Process as artefacts (DESIGN.md §4.1.8, §7 slice 8;
+              §5.3; RESEARCH_DESIGN principle 2.2; RESEARCH_CONTENT_COMMERCIAL
+              §§1–2). The dark ink band and the generic 4-step diagram are
+              DELETED: process is shown as three real artefacts, each captioned
+              with the decision it represents — the intake checklist from the
+              first call, a before/after of the clinic booking page structure
+              (described as structure, from the real demo — not a rebuilt
+              demo), and the handover note the client receives at delivery.
+              Editorial composition (DESIGN.md §2.1): hairline rules, an
+              asymmetric 12-column layout, breathing zones — no card grid,
+              no dark band. The demo-first promise stays central: the demo
+              comes before the decision. The section keeps id="process" and
+              its nav position. */}
+          <section id="process" className="wrap section process" aria-labelledby="process-title">
+            <p className="process-eyebrow"><AntennaMark />{c.processEyebrow}</p>
+            <h2 id="process-title">{c.processTitle}</h2>
+            <p className="process-intro">{c.processIntro}</p>
+            <div className="process-layout">
+              <article className="process-artefact process-intake">
+                <p className="process-kicker">{c.processIntakeKicker}</p>
+                <h3>{c.processIntakeTitle}</h3>
+                <ul className="process-checklist">
+                  {c.processIntakeItems.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+                <p className="process-caption"><span>{c.processCaptionLabel}</span> {c.processIntakeCaption}</p>
+              </article>
+              <article className="process-artefact process-before-after">
+                <p className="process-kicker">{c.processBeforeAfterKicker}</p>
+                <h3>{c.processBeforeAfterTitle}</h3>
+                <div className="process-before-after-grid">
+                  <div className="process-before">
+                    <p className="process-state-label">{c.processBeforeLabel}</p>
+                    <p>{c.processBefore}</p>
+                  </div>
+                  <div className="process-after">
+                    <p className="process-state-label">{c.processAfterLabel}</p>
+                    <p>{c.processAfter}</p>
+                  </div>
+                </div>
+                <p className="process-note">{c.processBeforeAfterNote}</p>
+                <p className="process-caption"><span>{c.processCaptionLabel}</span> {c.processBeforeAfterCaption}</p>
+              </article>
+              <article className="process-artefact process-handover">
+                <p className="process-kicker">{c.processHandoverKicker}</p>
+                <h3>{c.processHandoverTitle}</h3>
+                <ul className="process-checklist">
+                  {c.processHandoverItems.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+                <p className="process-caption"><span>{c.processCaptionLabel}</span> {c.processHandoverCaption}</p>
+              </article>
             </div>
+            <p className="process-close"><a href="#demos">{c.processClose}</a></p>
           </section>
 
           {/* Slice 6 — Demo index as proof (DESIGN.md §4.1.4, §7 slice 6;
