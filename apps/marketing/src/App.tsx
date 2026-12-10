@@ -11,6 +11,7 @@ import OperationsIllustration from './components/illustrations/Operations';
 import PresenceIllustration from './components/illustrations/Presence';
 import { useLanguage } from './useLanguage';
 import { useReducedMotion } from './lib/useReducedMotion';
+import { flushSync } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react';
 
 const portal = import.meta.env.VITE_PORTAL_URL || 'https://app.lenu.me';
@@ -352,22 +353,33 @@ const copy = {
       {name: 'Partnership', outcome: 'Ongoing work together: development and improvements through the year.', description: 'We start with a session to understand your business, then a written quote before any commitment.', price: 'By scope', priceUnit: '', levers: ['The scope of the ongoing work we agree', 'How many systems and services we develop'], exclusions: ['Any external cost is named separately in the quote'], care: 'By scope'},
     ],
     faqTitle: 'Good questions deserve clear answers.',
+    faqEyebrow: 'QUESTIONS',
+    faqAsk: 'Ask us on WhatsApp',
+    faqPricingLink: 'Full detail in the pricing section',
     faq: [
-      ['Do I need technical knowledge?', 'No. We explain the options in practical terms and provide handover guidance.'],
-      ['Can I see an example first?', 'Yes — that is how we work. We prepare an independent concept using sample data, built around your business, before you decide. See the demos above.'],
-      ['How much does it cost?', 'We agree scope and a written quotation before work begins. External costs are identified separately.'],
-      ['Who owns the work?', 'You do. Ownership, source access and any third-party licenses are specified in the contract — the code and the data are yours from day one.'],
-      ['Can you help after launch?', 'Support arrangements are agreed separately with a clear scope, including 30 days of fixes after launch at no charge.'],
-      ['Where do you work?', 'Our starting market is Sohag and Upper Egypt; remote collaboration is also possible.'],
-      ['Will you still be here in six months?', 'Yes. Lenu works remote-first, and support continues on WhatsApp and in your client workspace. Ahmed’s final semester (January–May 2027) is in Kigali — the work does not depend on one place.'],
-      ['What happens to my data if we stop working together?', 'It stays yours. You receive the code, the data and the documentation at handover, and you can ask for your records to be deleted at any time.'],
-      ['Can my staff use it in Arabic?', 'Yes. Every system we build is Arabic-first, with English as a toggle — screens, records and messages your staff can actually read.'],
-      ['How do I pay?', 'Payment terms are agreed in writing before work begins — usually 50% to start and 50% on delivery.'],
+      ['Are you a company or just one person?', 'Lenu is a small studio — Ahmed, a data engineer, working with each client with full focus. Small on purpose: a few clients at a time, so each one gets real attention.'],
+      ['Can I see your work before I pay anything?', 'Yes — that is how we work. You see a demo built for a business like yours before any decision, and the demo is free and does not commit you to anything.'],
+      ['You will be in Kigali from January to May 2027 — will my work stop?', 'No. The work continues online as normal from January to May 2027, and support stays on WhatsApp. The only difference is that any in-person visit in Sohag is scheduled before the travel or after the return. The code is documented and the data is with you, so your work does not depend on one place.'],
+      ['What if something happens to you?', 'The code and the data are yours from day one, and the code is documented so any engineer can continue from it. You also receive a written handover plan with the system.'],
+      ['If the system suddenly stops, what do I do?', 'Message us on WhatsApp right away — that is the fastest way. We reply in working hours, and if the fault stops your work, we start on it first.'],
+      ['Does support cost money?', 'Fixes caused by a mistake of ours are free, including 30 days of fixes after delivery at no charge. Monthly care is optional and covers updates and ongoing support — its price is written on its own in the pricing section.'],
+      ['Who owns the data and the code?', 'Yours from day one, and it is written that way in the contract. Your customers\' data and your sales are with you, and you can take a copy at any time.'],
+      ['What if we stop working together?', 'You receive the code, the data and all the passwords, and the system keeps working for you. Nothing is locked and nothing is deleted.'],
+      ['Will my staff know how to use it? They are not computer people.', 'The system is in Arabic, and we train your staff before delivery — and leave a written guide in simple steps. If anyone forgets something, they ask us on WhatsApp.'],
+      ['Is it in Arabic or English?', 'In Arabic — the screens, the buttons and the messages. Any English term that has to stay as it is, like a medicine name or a car model, stays as it is.'],
+      ['How do I pay — cash or instalments?', 'Cash or instalments: usually 50% to start and 50% on delivery, agreed in writing before we start. Nothing is paid before the written quote.'],
+      ['Do I have to pay everything before I see anything?', 'No. You see the demo free before any payment, and the first payment comes only after we agree in writing on what is needed.'],
+      ['When will it be finished?', 'The timeline is agreed in writing in the quote before we start, once we know the scope. What can delay it is content and photos from your side, and approvals — we tell you before we start, not after.'],
+      ['Are these prices final?', 'No, they are indicative. The final price is in a written quote once we understand what you need.', 'pricing'],
+      ['Is the tax included?', 'No, the prices exclude 14% VAT, added to the invoice.', 'pricing'],
+      ['Are there monthly costs?', 'Monthly care is optional, and its price is written on its own. Without it, the system keeps working.', 'pricing'],
     ],
+    notesEyebrow: 'NOTES',
     notesTitle: 'Notes from the work.',
     notesIntro: 'Short, practical notes — one problem per note, written for a business owner, not a developer.',
-    notesEmpty: 'No notes published yet. The first notes are being written — meanwhile, talk to us on WhatsApp.',
-    notesUnavailable: 'Notes are unavailable right now. Talk to us on WhatsApp instead.',
+    notesLoading: 'Loading the notes…',
+    notesEmpty: 'No notes published yet — the first note is being written right now.',
+    notesUnavailable: 'The notes are not available right now — message us on WhatsApp.',
     readMore: 'Read',
     backToNotes: 'Back to notes',
     commentsTitle: 'Comments',
@@ -379,11 +391,14 @@ const copy = {
     commentSent: 'Thank you — your comment is awaiting review and will appear once approved.',
     commentHint: 'Comments are reviewed before they appear. No accounts needed.',
     founderTitle: 'Who builds this.',
+    founderEyebrow: 'FOUNDER',
     founderName: 'Ahmed Elshazlly',
     founderRole: 'Data engineer',
-    founderText: 'MSc Electrical & Computer Engineering candidate at Carnegie Mellon University Africa, graduating May 2027, with a published peer-reviewed paper on educational data mining. He has built systems that real teams run on — sales and inventory, dashboards, and websites owners update themselves.',
-    founderContinuity: 'Continuity, stated plainly: you own the code and the data from day one. Documentation and handover are part of every delivery, with 30 days of fixes after launch at no charge. The final semester (January–May 2027) is in Kigali — Lenu works remote-first, and support continues on WhatsApp and in your workspace.',
-    founderLinks: 'Portfolio and paper',
+    founderText: 'Ahmed Elshazlly, a data engineer and MSc Electrical & Computer Engineering candidate at Carnegie Mellon University Africa, graduating in May 2027. He has a published peer-reviewed paper on educational data mining, and has built systems real teams run on every day — sales and inventory, dashboards, and sites whose owners update them themselves.',
+    founderContinuity: 'Continuity is not a promise — it is how the work is structured: the code is written and documented, the data is yours from day one, you receive a written handover note with the system, and 30 days of fixes after delivery at no charge.',
+    founderKigaliLink: 'The Kigali question — answered in full in the FAQ.',
+    founderPortfolio: 'Ahmed\'s site: ahmdmshazly.me',
+    founderPaper: 'Published paper: EduBridge Analytica',
     contact: 'Let’s make the next step simpler.',
     contactText: 'Tell us what you want to improve. We’ll explore the practical options together — or check an enquiry you already sent.',
     enquiryTitle: 'Send an enquiry',
@@ -424,9 +439,19 @@ const copy = {
     whatsappLabel: 'WhatsApp',
     emailLabel: 'Email',
     privacyTitle: 'Privacy',
-    privacyText: 'We collect only what you give us to provide the service: your name, contact details and project information. We do not sell your data and we do not share it with third parties except to run the service (Firebase). Do not send sensitive medical or payment-card information through the site. You can ask for a copy of your data, or for it to be deleted, at any time through your client workspace or on WhatsApp.',
+    privacyParas: [
+      'We collect only what you give us to provide the service: your name, contact details and project information.',
+      'We use it only to run the service and to reply to you. We do not sell your data, and we do not share it with third parties except to run the service (Firebase).',
+      'We keep what you send only while your enquiry or project needs it. You can ask for a copy of your data, or for it to be deleted, at any time — through your client workspace or on WhatsApp — and we will delete it.',
+      'Do not send sensitive medical or payment-card information through the site.',
+    ],
     termsTitle: 'Terms',
-    termsText: 'Information and prices on this site are indicative. Work begins only after a written agreement on scope, fees, ownership and support. You own the code and the data from day one. Payment is usually 50% to start and 50% on delivery, confirmed in writing. Documents issued from the client workspace are indicative; they are not a signed contract or an official tax invoice.',
+    termsParas: [
+      'Information and prices on this site are indicative.',
+      'Work begins only after a written agreement on scope, fees, ownership and support.',
+      'You own the code and the data from day one. Payment is usually 50% to start and 50% on delivery, confirmed in writing.',
+      'Documents issued from the client workspace are indicative; they are not a signed contract or an official tax invoice. If anything here conflicts with your written agreement, the written agreement applies.',
+    ],
   },
   ar: {
     nav: ['خدماتنا', 'طريقة العمل', 'النماذج', 'أعمالنا', 'الأسعار', 'ملاحظات', 'الأسئلة', 'المؤسس'],
@@ -529,22 +554,33 @@ const copy = {
       {name: 'شراكة تقنية', outcome: 'شغل مستمر مع بعض: تطوير وتحسينات على مدار السنة.', description: 'بنبدأ بجلسة نفهم فيها شغلك، وبعدين عرض سعر مكتوب قبل أي التزام.', price: 'حسب النطاق', priceUnit: '', levers: ['نطاق الشغل المستمر اللي بنتفق عليه', 'عدد الأنظمة والخدمات اللي هنطوّرها'], exclusions: ['أي تكلفة خارجية بتتحدد لوحدها في عرض السعر'], care: 'حسب النطاق'},
     ],
     faqTitle: 'أسئلة مهمة وإجابات واضحة.',
+    faqEyebrow: 'الأسئلة',
+    faqAsk: 'اسألنا على واتساب',
+    faqPricingLink: 'التفاصيل الكاملة في قسم الأسعار',
     faq: [
-      ['هل أحتاج إلى خبرة تقنية؟', 'لا. نشرح الخيارات بشكل عملي ونساعدك في استلام النظام.'],
-      ['هل يمكن رؤية نموذج أولاً؟', 'نعم — هذه طريقتنا في العمل. نعدّ تصوراً مستقلاً ببيانات تجريبية، مبنياً على شغلك، قبل أن تقرر. شاهد النماذج أعلاه.'],
-      ['ما تكلفة المشروع؟', 'نتفق على النطاق وعرض سعر مكتوب قبل بدء العمل. ونوضح التكاليف الخارجية بشكل منفصل.'],
-      ['من يمتلك المشروع؟', 'أنت. يحدد العقد الملكية وإتاحة الكود وتراخيص المكونات الخارجية — الكود والبيانات ملكك من اليوم الأول.'],
-      ['هل يوجد دعم بعد الإطلاق؟', 'نتفق على نطاق الدعم بشكل منفصل وواضح، ويشمل 30 يوماً من الإصلاحات بعد الإطلاق دون تكلفة.'],
-      ['أين تعملون؟', 'نبدأ من سوهاج وصعيد مصر، ويمكن التعاون عن بعد.'],
-      ['هل ستكون موجوداً بعد ستة أشهر؟', 'نعم. نعمل عن بعد أصلاً، ويستمر الدعم على واتساب وفي مساحة عملك. الفصل الأخير لأحمد (يناير–مايو 2027) في كيغالي — والعمل لا يعتمد على مكان واحد.'],
-      ['ماذا يحدث لبياناتي إذا توقفنا عن العمل معاً؟', 'تبقى ملكك. تستلم الكود والبيانات والتوثيق عند التسليم، ويمكنك طلب حذف سجلاتك في أي وقت.'],
-      ['هل يستطيع فريقي استخدامه بالعربية؟', 'نعم. كل نظام نبنيه عربي أولاً، والإنجليزية اختيار — شاشات وسجلات ورسائل يستطيع فريقك قراءتها فعلاً.'],
-      ['كيف أدفع؟', 'نتفق على شروط الدفع كتابةً قبل بدء العمل — عادة 50% للبدء و50% عند التسليم.'],
+      ['إنتوا شركة ولا واحد لوحده؟', 'لينو استوديو صغير — أحمد، مهندس بيانات، وبيشتغل مع كل عميل بتركيز كامل. صغيرين عمدًا: عدد قليل من العملاء في نفس الوقت، عشان كل واحد ياخد اهتمام حقيقي.'],
+      ['قبل ما أدفع أي حاجة، أقدر أشوف شغلكم؟', 'أيوه — ده أصل شغلنا. بتشوف ديمو معمول لنشاط زي نشاطك قبل أي قرار، والديمو مجاني ومش بيلزمك بحاجة.'],
+      ['هتسافر كيغالي من يناير لمايو 2027 — شغلي هيقف؟', 'لأ — من يناير لمايو 2027 الشغل بيمشي أونلاين عادي، والدعم على واتساب زي ما هو. الفرق الوحيد إن أي زيارة حضورية في سوهاج بتتحدد قبل السفر أو بعد الرجوع. والكود موثّق والبيانات عندك، فشغلك مش واقف على مكان واحد.'],
+      ['ولو حصلك حاجة؟', 'الكود والبيانات بتوعك من أول يوم، والكود موثّق عشان أي مهندس يكمل من بعده. وبتستلم كمان خطة تسليم مكتوبة مع النظام.'],
+      ['لو السيستم وقف فجأة أعمل إيه؟', 'ابعت على واتساب على طول — ده أسرع طريق. بنرد في ساعات الشغل، ولو العطل وقّف شغلك بنبدأ فيه أول حاجة.'],
+      ['الدعم ده بفلوس؟', 'الإصلاحات اللي سببها خطأ من عندنا مجانية، ومنهم 30 يوم إصلاحات بعد التسليم من غير فلوس. الرعاية الشهرية اختيارية وبتغطي التحديثات والدعم المستمر — وسعرها مكتوب لوحده في قسم الأسعار.'],
+      ['البيانات والكود بتوع مين؟', 'بتوعك من أول يوم، ومكتوب كده في العقد. بيانات عملائك ومبيعاتك عندك، وتقدر تاخد نسخة منها في أي وقت.'],
+      ['لو بطلنا نشتغل مع بعض؟', 'بتستلم الكود والبيانات وكل كلمات السر، والنظام يفضل شغال عندك. مفيش حاجة بتتقفل ولا بتتمسح.'],
+      ['الموظفين عندي هيعرفوا يستخدموه؟ هم مش بتوع كمبيوتر.', 'النظام بالعربي، وبنعمل تدريب لموظفيك قبل التسليم — وبنسيب شرح مكتوب بخطوات بسيطة. ولو حد نسي حاجة، يسألنا على واتساب.'],
+      ['هو بالعربي ولا بالإنجليزي؟', 'بالعربي — الشاشات والأزرار والرسائل. وأي مصطلح إنجليزي لازم يفضل زي ما هو (زي اسم دوا أو موديل عربية) بيفضل زي ما هو.'],
+      ['الدفع إزاي؟ كاش ولا تقسيط؟', 'كاش أو على دفعات: عادة 50% للبدء و50% عند التسليم، ونتفق على ده كتابة قبل ما نبدأ. ومفيش دفع قبل عرض السعر المكتوب.'],
+      ['لازم أدفع كل حاجة قبل ما أشوف حاجة؟', 'لأ. بتشوف الديمو مجانًا قبل أي دفع، وأول دفعة بعد ما نتفق على المطلوب كتابة.'],
+      ['هتخلصوا إمتى؟', 'المدة بتتحدد كتابة في عرض السعر قبل ما نبدأ، بعد ما نعرف المطلوب. واللي ممكن يأخرها هو المحتوى والصور من عندك، والموافقات — وبنقولك قبل ما نبدأ، مش بعدها.'],
+      ['الأسعار دي نهائية؟', 'لأ، استرشادية. السعر النهائي في عرض سعر مكتوب بعد ما نفهم المطلوب.', 'pricing'],
+      ['الضريبة محسوبة؟', 'لأ، الأسعار غير شاملة ضريبة القيمة المضافة 14%، وبتتضاف على الفاتورة.', 'pricing'],
+      ['في مصاريف شهرية؟', 'الرعاية الشهرية اختيارية، وسعرها مكتوب لوحده. من غيرها النظام يفضل شغال.', 'pricing'],
     ],
+    notesEyebrow: 'ملاحظات',
     notesTitle: 'ملاحظات من الشغل.',
     notesIntro: 'ملاحظات قصيرة وعملية — مشكلة واحدة في كل ملاحظة، مكتوبة لصاحب النشاط وليس للمبرمج.',
-    notesEmpty: 'لا توجد ملاحظات منشورة بعد. أول الملاحظات قيد الكتابة — ويمكنك مراسلتنا على واتساب في الوقت الحالي.',
-    notesUnavailable: 'الملاحظات غير متاحة الآن. راسلنا على واتساب بدلاً من ذلك.',
+    notesLoading: 'جارٍ تحميل الملاحظات…',
+    notesEmpty: 'لسه مفيش ملاحظات منشورة — أول ملاحظة بتتكتب دلوقتي.',
+    notesUnavailable: 'الملاحظات مش متاحة دلوقتي — كلّمنا واتساب.',
     readMore: 'اقرأ',
     backToNotes: 'عودة إلى الملاحظات',
     commentsTitle: 'التعليقات',
@@ -555,12 +591,15 @@ const copy = {
     commentSend: 'أرسل التعليق',
     commentSent: 'شكراً — تعليقك بانتظار المراجعة وسيظهر بعد الموافقة عليه.',
     commentHint: 'تُراجع التعليقات قبل ظهورها. لا حاجة إلى حساب.',
-    founderTitle: 'من يبني هذا؟',
+    founderTitle: 'مين اللي بيبني ده؟',
+    founderEyebrow: 'المؤسس',
     founderName: 'أحمد الشاذلي',
     founderRole: 'مهندس بيانات',
-    founderText: 'طالب ماجستير في الهندسة الكهربائية والحاسبات بجامعة كارنيجي ميلون أفريقيا، يتخرج في مايو 2027، وله بحث محكّم منشور عن تعدين بيانات التعليم. بنى أنظمة تعمل عليها فرق حقيقية — مبيعات ومخزون، ولوحات متابعة، ومواقع يحدّثها أصحابها بأنفسهم.',
-    founderContinuity: 'الاستمرارية بصراحة: الكود والبيانات ملكك من اليوم الأول. التوثيق والتسليم جزء من كل مشروع، مع 30 يوماً من الإصلاحات بعد الإطلاق دون تكلفة. الفصل الأخير (يناير–مايو 2027) في كيغالي — ونعمل عن بعد أصلاً، ويستمر الدعم على واتساب وفي مساحة عملك.',
-    founderLinks: 'الموقع والبحث',
+    founderText: 'أحمد الشاذلي، مهندس بيانات، وطالب ماجستير في الهندسة الكهربائية والحاسبات في جامعة كارنيجي ميلون أفريقيا، هيتخرج في مايو 2027. نشر بحث محكّم عن تعدين بيانات التعليم، وبنى أنظمة فرق حقيقية بتشتغل عليها كل يوم — مبيعات ومخزون، ولوحات متابعة، ومواقع أصحابها بيحدّثوها بنفسهم.',
+    founderContinuity: 'الاستمرارية مش وعد — دي طريقة شغل: الكود مكتوب وموثّق، والبيانات بتاعتك من أول يوم، وبتستلم ورقة تسليم مكتوبة مع النظام، ومعاها 30 يوم إصلاحات بعد التسليم من غير فلوس.',
+    founderKigaliLink: 'سؤال كيغالي — الإجابة الكاملة في الأسئلة الشائعة.',
+    founderPortfolio: 'موقع أحمد: ahmdmshazly.me',
+    founderPaper: 'البحث المنشور: EduBridge Analytica',
     contact: 'خلّينا نسهّل الخطوة الجاية.',
     contactText: 'احكِ لنا عن العمل الذي تريد تطويره، ونستكشف الحلول العملية معاً — أو تابع طلباً أرسلته من قبل.',
     enquiryTitle: 'ابعت طلبك',
@@ -601,9 +640,19 @@ const copy = {
     whatsappLabel: 'واتساب',
     emailLabel: 'البريد الإلكتروني',
     privacyTitle: 'الخصوصية',
-    privacyText: 'نجمع فقط ما تقدمه لنا لتقديم الخدمة: اسمك وبيانات التواصل وتفاصيل مشروعك. لا نبيع بياناتك ولا نشاركها مع طرف ثالث إلا لتشغيل الخدمة (Firebase). لا ترسل بيانات طبية أو مالية حساسة عبر الموقع. يمكنك طلب نسخة من بياناتك أو حذفها في أي وقت عبر مساحة العملاء أو واتساب.',
+    privacyParas: [
+      'بنجمع بس اللي بتديهولنا عشان نقدم الخدمة: اسمك وبيانات التواصل وتفاصيل مشروعك.',
+      'بنستخدمها بس عشان نشغّل الخدمة ونرد عليك. مش بنبيع بياناتك، ومش بنشاركها مع طرف تالت إلا لتشغيل الخدمة (Firebase).',
+      'بنحتفظ باللي بتبعته بس طالما طلبك أو مشروعك محتاجه. وتقدر تطلب نسخة من بياناتك أو حذفها في أي وقت — من مساحة العملاء أو على واتساب — وهنحذفها.',
+      'متبعتش بيانات طبية أو مالية حساسة من خلال الموقع.',
+    ],
     termsTitle: 'الشروط',
-    termsText: 'المعلومات والأسعار في هذا الموقع استرشادية. يبدأ العمل فقط بعد اتفاق مكتوب على النطاق والتكلفة والملكية والدعم. تمتلك الكود والبيانات من اليوم الأول. الدفع عادة 50% للبدء و50% عند التسليم، ويُحدد كتابةً. المستندات الصادرة من مساحة العملاء استرشادية، وليست عقداً موقعاً أو فاتورة ضريبية رسمية.',
+    termsParas: [
+      'المعلومات والأسعار في الموقع ده استرشادية.',
+      'الشغل بيبدأ بس بعد اتفاق مكتوب على النطاق والتكلفة والملكية والدعم.',
+      'الكود والبيانات ملكك من أول يوم. الدفع عادة 50% للبدء و50% عند التسليم، وبيتحدد كتابةً.',
+      'المستندات اللي بتطلع من مساحة العملاء استرشادية، مش عقد موقع ولا فاتورة ضريبية رسمية. ولو أي حاجة هنا اتعارضت مع اتفاقك المكتوب، الاتفاق المكتوب هو اللي يمشي.',
+    ],
   },
 };
 
@@ -796,7 +845,18 @@ export default function App() {
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [postsFailed, setPostsFailed] = useState(false);
   const [openPost, setOpenPost] = useState<{ post: Post; comments: Comment[] } | null>(null);
-  const [commentSent, setCommentSent] = useState(false);
+  // Slice 12 — focus-managed view switches (DESIGN.md §4.2, §4.4, §7 slice
+  // 12; RESEARCH_MOTION_ENGINEERING §1.8/§3). The detail/legal headings
+  // are the focus targets (tabIndex -1); document.title follows the view
+  // and is restored to the page title on the way back; closing a post
+  // restores focus to the list row it came from. `vtSlug` gives the note
+  // title its shared view-transition-name in the list row and in the
+  // detail, so the title travels between the two views.
+  const postHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const legalHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const defaultTitleRef = useRef(typeof document !== 'undefined' ? document.title : 'Lenu');
+  const [vtSlug, setVtSlug] = useState<string | null>(null);
+  const restorePostRef = useRef<string | null>(null);  const [commentSent, setCommentSent] = useState(false);
   const [enquiry, setEnquiry] = useState<{ sending: boolean; reference: string; error: string; noApi: boolean; name: string }>({ sending: false, reference: '', error: '', noApi: false, name: '' });
   const [lookup, setLookup] = useState<{ checking: boolean; result: string; error: string }>({ checking: false, result: '', error: '' });
 
@@ -949,16 +1009,72 @@ export default function App() {
   // approval for that specific message, and it is not given here.
   const whatsappEnquiry = whatsapp + '?text=' + encodeURIComponent(lang === 'ar' ? 'سلام، عايز أبعت طلب من الموقع.' : 'Hi, I would like to send an enquiry from the site.');
 
+  // Slice 12 — same-document View Transition for the note list ↔ detail
+  // switch (DESIGN.md §3.2, §4.4; RESEARCH_MOTION_ENGINEERING §1.8/§3):
+  // feature-detected and gated behind reduced motion — non-supporting
+  // browsers and reduced-motion users get the plain DOM update, and the
+  // focus management + document.title below happen regardless of whether
+  // the transition runs. Never depend on the transition for correctness.
+  function transitionView(update: () => void) {
+    const doc = document as Document & { startViewTransition?: (callback: () => void) => void };
+    if (!reducedMotion && typeof doc.startViewTransition === 'function') {
+      doc.startViewTransition(() => { flushSync(update); });
+    } else {
+      update();
+    }
+  }
+
+  // Slice 12 — focus + title follow every view change (DESIGN.md §4.2):
+  // focus moves to the new view's <h1>, document.title names the view,
+  // and closing a post restores focus to the list row it came from (the
+  // row button carries data-post-slug). Runs on openPost/legal change
+  // only — a language switch must not steal focus mid-page.
+  useEffect(() => {
+    if (openPost) {
+      document.title = openPost.post.title + ' — Lenu';
+      postHeadingRef.current?.focus();
+    } else if (legal) {
+      document.title = (legal === 'privacy' ? c.privacyTitle : c.termsTitle) + ' — Lenu';
+      legalHeadingRef.current?.focus();
+    } else {
+      document.title = defaultTitleRef.current;
+      if (restorePostRef.current) {
+        const slug = restorePostRef.current;
+        restorePostRef.current = null;
+        setVtSlug(null);
+        document.querySelector<HTMLButtonElement>('[data-post-slug="' + slug + '"]')?.focus();
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openPost, legal]);
+
+  // Slice 12 — the founder section links to the FAQ for the Kigali
+  // question instead of repeating it (DESIGN.md §4.1.12, §5.4): the link
+  // opens the answer as well as scrolling to it, so the visitor lands on
+  // the answer itself, not on a closed question.
+  function openKigaliFaq() {
+    const el = document.getElementById('faq-kigali') as HTMLDetailsElement | null;
+    if (el) el.open = true;
+  }
+
   async function openPostDetail(slug: string) {
     if (!apiUrl) return;
     try {
       const r = await fetch(apiUrl + '/v1/public/posts/' + slug);
       if (!r.ok) throw Error('post failed');
       const d = await r.json();
-      setOpenPost({ post: d.post, comments: d.comments || [] });
-      setCommentSent(false);
-      window.scrollTo(0, 0);
+      setVtSlug(slug);
+      transitionView(() => {
+        setOpenPost({ post: d.post, comments: d.comments || [] });
+        setCommentSent(false);
+      });
     } catch { setPostsFailed(true); }
+  }
+
+  function closePostDetail() {
+    if (!openPost) return;
+    restorePostRef.current = openPost.post.slug;
+    transitionView(() => setOpenPost(null));
   }
 
   async function submitComment(e: FormEvent<HTMLFormElement>, slug: string) {
@@ -1041,13 +1157,13 @@ export default function App() {
       {legal ? (
         <main className="wrap legal" id="main">
           <a href="#home">{c.home}</a>
-          <h1>{legal === 'privacy' ? c.privacyTitle : c.termsTitle}</h1>
-          <p>{legal === 'privacy' ? c.privacyText : c.termsText}</p>
+          <h1 ref={legalHeadingRef} tabIndex={-1}>{legal === 'privacy' ? c.privacyTitle : c.termsTitle}</h1>
+          {(legal === 'privacy' ? c.privacyParas : c.termsParas).map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
         </main>
       ) : openPost ? (
         <main className="wrap legal" id="main">
-          <a href="#notes" onClick={(e) => { e.preventDefault(); setOpenPost(null); }}>{c.backToNotes}</a>
-          <h1>{openPost.post.title}</h1>
+          <a href="#notes" onClick={(e) => { e.preventDefault(); closePostDetail(); }}>{c.backToNotes}</a>
+          <h1 ref={postHeadingRef} tabIndex={-1} style={{ viewTransitionName: 'note-title' }}>{openPost.post.title}</h1>
           <p className="pre">{openPost.post.body}</p>
           <section>
             <h2>{c.commentsTitle}</h2>
@@ -1422,32 +1538,105 @@ export default function App() {
             </div>
           </section>
 
-          <section id="notes" className="wrap section">
-            <h2>{c.notesTitle}</h2>
+          {/* Slice 12 — Notes as a typographic list (DESIGN.md §4.1.10,
+              §4.4, §7 slice 12; §3.4 for the states). One problem per note:
+              title + one line + the published date from the API (no
+              invented reading time). The loading state is the two-eyes
+              loader, never a bare "…"; the empty state is the mascot,
+              eyes half-shut (sleepy), with the next step — WhatsApp; the
+              failed state is the mascot (oops) with the same escape hatch.
+              The row title carries the shared view-transition-name while
+              its post is opening, so the title travels to the detail; the
+              Read button carries data-post-slug so closing the detail
+              restores focus to this row. Comments are unchanged in
+              behaviour (moderated, held for approval) — see the detail
+              view above. */}
+          <section id="notes" className="wrap section notes" aria-labelledby="notes-title">
+            <p className="notes-eyebrow"><AntennaMark />{c.notesEyebrow}</p>
+            <h2 id="notes-title">{c.notesTitle}</h2>
             <p>{c.notesIntro}</p>
-            {postsFailed ? <p className="quiet">{c.notesUnavailable}</p>
-              : posts === null ? <p className="quiet">…</p>
-              : posts.length === 0 ? <p className="quiet">{c.notesEmpty}</p>
-              : <div className="post-list">{posts.map((p) => (
+            {postsFailed ? (
+              <div className="notes-state" role="alert">
+                <div className="notes-state-mascot"><Mascot state="oops" /></div>
+                <div>
+                  <p>{c.notesUnavailable}</p>
+                  <p><a href={whatsapp}>{c.whatsappLabel} · <span dir="ltr">{whatsappNumber}</span></a></p>
+                </div>
+              </div>
+            ) : posts === null ? (
+              <div className="notes-state" role="status">
+                <span className="eyes-loader" aria-hidden="true"><span /><span /></span>
+                <p>{c.notesLoading}</p>
+              </div>
+            ) : posts.length === 0 ? (
+              <div className="notes-state">
+                <div className="notes-state-mascot"><Mascot state="sleepy" /></div>
+                <div>
+                  <p>{c.notesEmpty}</p>
+                  <p><a href={whatsapp}>{c.whatsappLabel} · <span dir="ltr">{whatsappNumber}</span></a></p>
+                </div>
+              </div>
+            ) : (
+              <div className="post-list">{posts.map((p) => (
                 <article key={p.id}>
-                  <h3>{p.title}</h3>
+                  <h3 style={{ viewTransitionName: vtSlug === p.slug ? 'note-title' : undefined }}>{p.title}</h3>
                   <p>{p.body.slice(0, 160)}{p.body.length > 160 ? '…' : ''}</p>
-                  <button className="plain" onClick={() => void openPostDetail(p.slug)}>{c.readMore} ↗</button>
+                  {p.publishedAt ? <p className="post-date"><time dateTime={p.publishedAt}>{new Date(p.publishedAt).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time></p> : null}
+                  <button className="plain" data-post-slug={p.slug} onClick={() => void openPostDetail(p.slug)}>{c.readMore} ↗</button>
                 </article>
-              ))}</div>}
+              ))}</div>
+            )}
           </section>
 
-          <section id="faq" className="wrap section faq">
-            <h2>{c.faqTitle}</h2>
-            <div>{c.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+          {/* Slice 12 — FAQ rewritten, unspoken questions first (DESIGN.md
+              §5.4; RESEARCH_CONTENT_COMMERCIAL §6). 16 questions in the
+              order the owner asks them: one person or a company, seeing
+              work before paying, Kigali (answered here once, in full, with
+              dates — the founder section links here, the pricing section
+              does not repeat it), then breakage, support cost, ownership,
+              leaving, staff in Arabic, language, payment, paying before
+              seeing, timeline, and the three price questions. First
+              sentence answers directly; at most 2–4 short sentences; then
+              a WhatsApp link. The three price questions answer in one or
+              two sentences and link to the pricing section, where the
+              fuller answers already live — linked, not duplicated. */}
+          <section id="faq" className="wrap section faq" aria-labelledby="faq-title">
+            <p className="faq-eyebrow"><AntennaMark />{c.faqEyebrow}</p>
+            <h2 id="faq-title">{c.faqTitle}</h2>
+            <div>{c.faq.map(([q, a, link], i) => (
+              <details key={q} id={i === 2 ? 'faq-kigali' : undefined}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+                {link === 'pricing' ? <p><a href="#pricing">{c.faqPricingLink}</a></p> : null}
+                <p className="faq-ask"><a href={whatsapp}>{c.faqAsk}</a></p>
+              </details>
+            ))}</div>
           </section>
 
-          <section id="founder" className="wrap section">
-            <h2>{c.founderTitle}</h2>
-            <h3>{c.founderName} · {c.founderRole}</h3>
-            <p>{c.founderText}</p>
-            <p>{c.founderContinuity}</p>
-            <p><a href="https://ahmdmshazly.me">ahmdmshazly.me</a> · <a href="https://doi.org/10.5281/zenodo.20712838">EduBridge Analytica ↗</a></p>
+          {/* Slice 12 — Founder, rebuilt (DESIGN.md §4.1.12, §5.3, §7 slice
+              12). Ahmed, one person, plainly: name, role (data engineer),
+              MSc candidate at Carnegie Mellon University Africa,
+              graduating May 2027, published paper with its link, portfolio
+              link. Continuity as structure — documented code, data with
+              the client, a written handover note, 30 days of fixes — not
+              as reassurance. The Kigali semester is NOT restated here:
+              the link below opens the FAQ answer, where it is answered
+              once, in full, with dates. No city-origin claim. */}
+          <section id="founder" className="wrap section founder" aria-labelledby="founder-title">
+            <p className="founder-eyebrow"><AntennaMark />{c.founderEyebrow}</p>
+            <h2 id="founder-title">{c.founderTitle}</h2>
+            <div className="founder-grid">
+              <div className="founder-main">
+                <h3>{c.founderName} · {c.founderRole}</h3>
+                <p>{c.founderText}</p>
+                <p>{c.founderContinuity}</p>
+                <p className="founder-kigali"><a href="#faq-kigali" onClick={openKigaliFaq}>{c.founderKigaliLink}</a></p>
+              </div>
+              <p className="founder-links">
+                <a href="https://ahmdmshazly.me">{c.founderPortfolio} ↗</a>
+                <a href="https://doi.org/10.5281/zenodo.20712838">{c.founderPaper} ↗</a>
+              </p>
+            </div>
           </section>
 
           <section className="wrap brand-film">

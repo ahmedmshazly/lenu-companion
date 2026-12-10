@@ -105,3 +105,16 @@
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* --- Slice 12: View Transitions for the note list ↔ detail switch
+ * (DESIGN.md §3.2, §4.4; RESEARCH_MOTION_ENGINEERING §3). Same-document
+ * transition, feature-detected and reduced-motion gated in App.tsx
+ * (transitionView); the note title travels via
+ * view-transition-name="note-title", set inline on the list row being
+ * opened and on the detail heading. Non-supporting browsers get the
+ * plain DOM update. The root fade is kept short (300ms, the standard
+ * token); under reduced motion the global kill-switch above already
+ * removes all animation, so no second rule is needed here. --- */
+@media(prefers-reduced-motion:no-preference){
+  ::view-transition-old-root,::view-transition-new-root{animation-duration:300ms}
+}

@@ -545,3 +545,61 @@ details p{color:var(--color-text-muted)}
   .pricing-main,.pricing-side{grid-column:1/-1}
   .pricing-details{grid-template-columns:1fr}
 }
+
+/* --- Slice 12: Notes + founder + FAQ + legal (DESIGN.md §7 slice 12,
+ * §4.1.10–12, §4.3–4.4, §5.4; RESEARCH_CONTENT_COMMERCIAL §6;
+ * RESEARCH_MOTION_ENGINEERING §3). --- */
+
+/* Notes states (DESIGN.md §3.4): designed surfaces, never a bare "…" or a
+ * dead-end sentence. Loading is the two-eyes loader (CSS only, blinking
+ * dots — the mascot's eyes without the mascot); empty is the mascot,
+ * eyes half-shut (sleepy); failed is the mascot (oops). Both the empty
+ * and the failed state carry the WhatsApp escape hatch in the same view.
+ * The mascot is aria-hidden and every state is mirrored by real text. */
+.notes,.founder{scroll-margin-top:var(--space-8)}
+.notes-eyebrow,.faq-eyebrow,.founder-eyebrow{display:flex;align-items:center;gap:var(--space-3);font-size:11px;font-weight:800;color:var(--color-text-action);margin:0 0 var(--space-5)}
+[dir=rtl] .notes-eyebrow,[dir=rtl] .faq-eyebrow,[dir=rtl] .founder-eyebrow{letter-spacing:0}
+.notes-state{display:flex;gap:var(--space-4);align-items:flex-start;margin-top:var(--space-5);padding-block:var(--space-4)}
+.notes-state-mascot{width:72px;flex:none}
+.notes-state-mascot svg{width:100%;height:auto;display:block}
+.notes-state p{margin:0 0 var(--space-2)}
+.notes-state a{color:var(--color-text-action)}
+.eyes-loader{display:inline-flex;gap:6px;padding-block:6px}
+.eyes-loader span{width:10px;height:10px;border-radius:50%;background:var(--color-text-ink);animation:eyes-blink 1.6s ease-in-out infinite}
+.eyes-loader span:nth-child(2){animation-delay:.14s}
+@keyframes eyes-blink{0%,100%{transform:scaleY(1);opacity:1}12%{transform:scaleY(.15);opacity:.55}24%{transform:scaleY(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.eyes-loader span{animation:none}}
+
+/* Notes list (DESIGN.md §4.1.10, §4.4): a typographic list — title + one
+ * line + published date, separated by hairline rules. The 2-column card
+ * grid from Phase 2 is deleted as a pattern; the rules below override it
+ * (this block is later in the file, equal specificity wins). One problem
+ * per note; the date is the published date from the API. */
+.post-list{display:block;margin-top:var(--space-5);border-top:1px solid var(--color-line)}
+.post-list article{display:block;border:0;border-bottom:1px solid var(--color-line);border-radius:0;background:none;padding:var(--space-4) 0}
+.post-list h3{margin:0 0 var(--space-1)}
+.post-list p{color:var(--color-text-muted);font-size:15px;margin:0 0 var(--space-2)}
+.post-date{font-size:13px}
+.post-list button{margin-top:0;align-self:auto}
+
+/* FAQ (DESIGN.md §5.4): native <details> kept (free keyboard behaviour).
+ * Every answer ends in a quiet WhatsApp link; the three price questions
+ * also link to the pricing section, where the fuller answers live. */
+.faq-ask{font-size:14px}
+.faq-ask a{color:var(--color-text-action)}
+.faq details p a{color:var(--color-text-action)}
+
+/* Founder (DESIGN.md §4.1.12, §5.3): editorial pair — text 7/12 at the
+ * reading edge, links 5/12 offset to the far side; one column on phone.
+ * The Kigali question is a link to the FAQ, never repeated here. */
+.founder-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--space-6)}
+.founder-main{grid-column:1/8}
+.founder-main h3{margin:0 0 var(--space-3)}
+.founder-links{grid-column:9/13;display:flex;flex-direction:column;gap:var(--space-3);margin:0}
+.founder-links a{color:var(--color-text-action)}
+.founder-kigali a{color:var(--color-text-action)}
+@media(max-width:880px){.founder-main{grid-column:1/-1}.founder-links{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
+
+/* Legal (DESIGN.md §4.3): finalised to current practice — short
+ * paragraphs, plain language, no "finalise me later" scaffolding. */
+.legal p{margin:0 0 var(--space-4)}
