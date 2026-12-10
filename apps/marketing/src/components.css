@@ -154,20 +154,23 @@ details p{color:var(--color-text-muted)}
 .brand-film h2{font-size:clamp(28px,4vw,44px)}
 @media(max-width:760px){.brand-film{grid-template-columns:1fr}}
 
-/* --- Phase 2: demo gallery, proof of work, notes, founder, enquiry --- */
-.demo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:25px}
-.demo-card,.case-grid article,.post-list article{border:1px solid var(--color-line);border-radius:20px;background:var(--color-surface-card);padding:24px;display:flex;flex-direction:column}
-.demo-card h3,.case-grid h3,.post-list h3{margin:0 0 8px}
-.demo-card p,.case-grid p,.post-list p{color:var(--color-text-muted);font-size:14px}
-.demo-card small,.case-grid small{color:var(--color-text-muted);font-size:12px}
-.demo-card a,.case-grid a{color:var(--color-text-action);font-weight:700;margin-top:auto;padding-top:12px}
+/* --- Phase 2: proof of work, notes, founder, enquiry ---
+ * (Slice 6 deleted the demo gallery from this block: .demo-grid /
+ * .demo-card are gone — the demos are a typographic index now, styled in
+ * the Slice 6 block at the end of this file.) */
+.case-grid article,.post-list article{border:1px solid var(--color-line);border-radius:20px;background:var(--color-surface-card);padding:24px;display:flex;flex-direction:column}
+.case-grid h3,.post-list h3{margin:0 0 8px}
+.case-grid p,.post-list p{color:var(--color-text-muted);font-size:14px}
+.case-grid small{color:var(--color-text-muted);font-size:12px}
+.case-grid a{color:var(--color-text-action);font-weight:700;margin-top:auto;padding-top:12px}
 .case-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:25px}
 .post-list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:25px}
 .post-list button{margin-top:auto;align-self:flex-start}
 /* SLICE 2 NOTE: .plain (the "read more" button in the notes list) had no
  * rule in the old CSS, so it rendered with native browser button chrome.
  * This is the site's text-link treatment (action, bold, no background or
- * border) — the same treatment .demo-card a / .case-grid a already use. */
+ * border) — the same treatment .case-grid a already uses. (Slice 6 deleted
+ * .demo-card, the other half of the original reference.) */
 .plain{background:none;border:0;padding:0;color:var(--color-text-action);font:inherit;font-weight:700;cursor:pointer;text-align:start}
 .contact-block{display:grid;grid-template-columns:170px 1fr;gap:40px;align-items:center;background:var(--color-surface-peach);border-radius:30px;padding:40px;margin-bottom:30px}
 .contact-block img{width:100%}
@@ -181,13 +184,11 @@ details p{color:var(--color-text-muted)}
 .comment{border-bottom:1px solid var(--color-line);padding:14px 0}
 .comment p{margin:6px 0 0}
 @media(max-width:880px){
-  .demo-grid{grid-template-columns:repeat(2,1fr)}
   .case-grid,.post-list{grid-template-columns:1fr}
   .contact-block{grid-template-columns:1fr;padding:25px;gap:10px}
   .contact-block img{width:100px}
 }
 @media(max-width:540px){
-  .demo-grid{grid-template-columns:1fr}
   .enquiry{padding:25px}
   .enquiry-form,.lookup-form,.comment-form{grid-template-columns:1fr}
 }
@@ -230,4 +231,67 @@ details p{color:var(--color-text-muted)}
   .pain{padding-block:calc(var(--rhythm)*2)}
   .pain-grid{grid-template-columns:1fr}
   .pain-aside{padding-top:var(--space-6);border-top:1px solid var(--color-line)}
+}
+
+/* --- Slice 6: Demo index as proof (DESIGN.md §4.1.4, §7 slice 6;
+ * RESEARCH_DESIGN principle 2.2: the work is the menu) ---
+ * The 3-column card grid is deleted as a pattern. The 15 demos are a
+ * typographic index: name / one line / honesty label in text columns,
+ * separated by hairline rules — no borders, no backgrounds, no shadows.
+ * The row is the affordance (DESIGN.md §3.3): on hover the row warms to
+ * peach at 50% (color-mix over the warm field, token-respecting), the
+ * sector name underlines, and the open arrow appears (hidden at rest).
+ * The chevron is drawn with physical borders on purpose: the glyph is a
+ * symmetric down-pointing "v", so no RTL mirror rule applies to it
+ * (RESEARCH_DESIGN principle 3.2, mirror / no-mirror). The featured
+ * clinic entry is the one quiet peach surface in the section — a framed
+ * preview, not a card: large type, the real 5-step booking line, the
+ * honesty note, and the primary action that opens the real demo.
+ * Existing 880px / 540px breakpoints only — no new breakpoint. */
+.demo-eyebrow{display:flex;align-items:center;gap:var(--space-3);font-size:11px;font-weight:800;color:var(--color-text-action);margin:0 0 var(--space-5)}
+[dir=rtl] .demo-eyebrow{letter-spacing:0}
+.demo-intro{max-width:640px}
+.demo-featured{background:var(--color-surface-peach);border-radius:var(--radius-xl);padding:calc(var(--rhythm)*2);margin-block:var(--space-7) var(--space-8)}
+.demo-featured-eyebrow{font-size:11px;font-weight:800;color:var(--color-text-action);margin:0 0 var(--space-4)}
+[dir=rtl] .demo-featured-eyebrow{letter-spacing:0}
+.demo-featured-title{font-size:clamp(29px,3.7vw,47px);line-height:var(--line-height-h2-lat);margin:0 0 var(--space-4)}
+[dir=rtl] .demo-featured-title{line-height:var(--line-height-h2-ar)}
+.demo-featured-line{font-size:var(--font-size-lede);line-height:var(--line-height-body-tight);margin:0 0 var(--space-4);max-width:560px}
+.demo-featured-note{font-size:14px;color:var(--color-text-muted);line-height:var(--line-height-caption);margin:0 0 var(--space-5);max-width:560px}
+.demo-featured-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-5);margin:0 0 var(--space-4)}
+.demo-featured-ask{color:var(--color-text-action);font-weight:700}
+.demo-featured-label{font-size:12px;color:var(--color-text-muted);margin:0}
+.demo-index{border-top:1px solid var(--color-line)}
+.demo-row{border-bottom:1px solid var(--color-line)}
+.demo-row-head{display:flex;align-items:flex-start;gap:var(--space-5);width:100%;padding-block:var(--space-5);background:none;border:0;text-align:start;cursor:pointer;color:inherit}
+.demo-row-head:hover{background-color:color-mix(in srgb,var(--color-surface-peach) 50%,transparent)}
+.demo-row-head:hover .demo-row-name{text-decoration:underline;text-underline-offset:4px}
+.demo-row-text{display:grid;grid-template-columns:minmax(140px,2fr) minmax(0,3fr) minmax(0,2fr);gap:var(--space-5);flex:1;min-width:0;align-items:baseline}
+.demo-row-name{font-size:var(--font-size-lede);font-weight:700;line-height:var(--line-height-body-tight)}
+.demo-row-go{opacity:0;transition:opacity var(--motion-micro) var(--ease-enter)}
+.demo-row-head:hover .demo-row-go,.demo-row-head:focus-visible .demo-row-go{opacity:1}
+.demo-row-line{font-size:15px;color:var(--color-text-muted);line-height:var(--line-height-caption)}
+.demo-row-label{font-size:12px;color:var(--color-text-muted);line-height:var(--line-height-caption)}
+.demo-row-chevron{flex:none;width:10px;height:10px;margin-top:8px;border-right:2px solid var(--color-text-muted);border-bottom:2px solid var(--color-text-muted);transform:rotate(45deg);transition:transform var(--motion-fast) var(--ease-calm)}
+.demo-row-head[aria-expanded="true"] .demo-row-chevron{transform:rotate(225deg)}
+.demo-row-detail{padding-bottom:var(--space-5)}
+.demo-row-inside{margin:0 0 var(--space-4);max-width:640px}
+.demo-row-inside-label{font-weight:700;color:var(--color-text-ink)}
+.demo-row-actions{display:flex;flex-wrap:wrap;gap:var(--space-5);margin:0}
+.demo-row-open{color:var(--color-text-action);font-weight:700}
+.demo-row-ask{color:var(--color-text-action)}
+/* The expanded detail fades up 200ms (Tier 2 soften, DESIGN.md §3.5).
+ * Under reduced motion the global kill-switch in motion.css removes it,
+ * and the FLIP itself is gated in JS — the row opens instantly there. */
+@media(prefers-reduced-motion:no-preference){
+  .demo-row-detail{animation:demo-detail-in var(--motion-fast) var(--ease-enter) 1}
+}
+@keyframes demo-detail-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:880px){
+  .demo-featured{padding:var(--space-6)}
+  .demo-row-text{grid-template-columns:1fr;gap:var(--space-2)}
+}
+@media(max-width:540px){
+  .demo-featured{padding:var(--space-5)}
+  .demo-featured-actions{gap:var(--space-4)}
 }

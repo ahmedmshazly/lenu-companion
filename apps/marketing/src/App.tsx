@@ -2,7 +2,8 @@ import CompanionGuide from './CompanionGuide';
 import Mascot, { type MascotState } from './components/Mascot';
 import AntennaMark from './components/illustrations/AntennaMark';
 import { useLanguage } from './useLanguage';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useReducedMotion } from './lib/useReducedMotion';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 
 const portal = import.meta.env.VITE_PORTAL_URL || 'https://app.lenu.me';
 const apiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
@@ -28,23 +29,42 @@ const budgetLabel: Record<'ar' | 'en', Record<Budget, string>> = {
 };
 
 // The 15 sector demos. Links only — the demos themselves are untouched.
-const demos: { slug: string; ar: string; en: string; arLine: string; enLine: string }[] = [
-  { slug: 'clinic-booking', ar: 'عيادة', en: 'Clinic', arLine: 'حجز مواعيد واختيار الخدمة والطبيب', enLine: 'Book appointments, pick the service and the doctor' },
-  { slug: 'lab-booking', ar: 'معمل تحاليل', en: 'Medical lab', arLine: 'حجز تحليل واستلام النتيجة', enLine: 'Book a test and receive the result' },
-  { slug: 'furniture-catalogue', ar: 'أثاث', en: 'Furniture', arLine: 'كتالوج وطلبات ومتابعة', enLine: 'Catalogue, orders and follow-up' },
-  { slug: 'education-enrolment', ar: 'أكاديمية', en: 'Academy', arLine: 'تسجيل الطلاب ومتابعة الكورسات', enLine: 'Student enrolment and course follow-up' },
-  { slug: 'real-estate-lead-crm', ar: 'عقارات', en: 'Real estate', arLine: 'متابعة العملاء والوحدات المتاحة', enLine: 'Lead follow-up and available units' },
-  { slug: 'automotive-inventory', ar: 'سيارات', en: 'Cars', arLine: 'مخزون السيارات وحالة كل سيارة', enLine: 'Vehicle stock and the state of each car' },
-  { slug: 'hotel-direct-booking', ar: 'فندق', en: 'Hotel', arLine: 'حجز مباشر دون وسيط', enLine: 'Direct booking with no intermediary' },
-  { slug: 'retail-hyper-catalogue', ar: 'هايبر ماركت', en: 'Hypermarket', arLine: 'كتالوج المنتجات والعروض', enLine: 'Product catalogue and offers' },
-  { slug: 'gym-membership', ar: 'جيم', en: 'Gym', arLine: 'عضويات واشتراكات', enLine: 'Memberships and subscriptions' },
-  { slug: 'travel-booking', ar: 'سفر', en: 'Travel', arLine: 'حجوزات الرحلات', enLine: 'Trip bookings' },
-  { slug: 'pharmacy-inventory', ar: 'صيدلية', en: 'Pharmacy', arLine: 'مخزون الأدوية والنواقص', enLine: 'Medicine stock and shortages' },
-  { slug: 'restaurant-ordering', ar: 'مطعم', en: 'Restaurant', arLine: 'طلبات من المنيو', enLine: 'Orders from the menu' },
-  { slug: 'wedding-hall-booking', ar: 'قاعة أفراح', en: 'Wedding hall', arLine: 'حجز القاعة والمواعيد المتاحة', enLine: 'Hall booking and available dates' },
-  { slug: 'car-rental-booking', ar: 'تأجير سيارات', en: 'Car rental', arLine: 'حجز سيارة بالتاريخ', enLine: 'Book a car by date' },
-  { slug: 'printing-advertising', ar: 'مطبعة ودعاية', en: 'Printing & advertising', arLine: 'طلبات الطباعة والدعاية', enLine: 'Print and advertising orders' },
+// Order is the sector priority (DESIGN.md §4.1.4, slice 6): Sohag sectors
+// first — clinics, labs, pharmacies, restaurants, hotels, wedding halls,
+// travel, furniture, retail, gyms, cars, real estate, education, printing,
+// car rental. `arInside`/`enInside` is the one line the row expansion
+// shows: what the visitor will see inside that demo, written from the
+// demo's own tabs and headings (verified against public/demos/<slug>/),
+// never invented. The step counts (5 clinic, 4 education, 4 car rental)
+// are the demos' own counts.
+const demos: { slug: string; ar: string; en: string; arLine: string; enLine: string; arInside: string; enInside: string }[] = [
+  { slug: 'clinic-booking', ar: 'عيادة', en: 'Clinic', arLine: 'حجز مواعيد واختيار الخدمة والطبيب', enLine: 'Book appointments, pick the service and the doctor', arInside: 'حجز في 5 خطوات: الخدمة، الدكتور، المعاد، بياناتك، والتأكيد — ومعاه لوحة موظفين.', enInside: 'Booking in 5 steps: service, doctor, time, your details, confirmation — plus a staff board.' },
+  { slug: 'lab-booking', ar: 'معمل تحاليل', en: 'Medical lab', arLine: 'حجز تحليل واستلام النتيجة', enLine: 'Book a test and receive the result', arInside: 'حجز تحليل، وسحب عينة من البيت، والنتيجة توصلك على واتساب.', enInside: 'Book a test, home sample collection, and the result on WhatsApp.' },
+  { slug: 'pharmacy-inventory', ar: 'صيدلية', en: 'Pharmacy', arLine: 'مخزون الأدوية والنواقص', enLine: 'Medicine stock and shortages', arInside: 'كتالوج الأدوية والمستلزمات، وتذكير بإعادة صرف الدوا المزمن، وتنبيهات المخزون القليل.', enInside: 'Medicine and supplies catalogue, chronic-refill reminders, and low-stock alerts.' },
+  { slug: 'restaurant-ordering', ar: 'مطعم', en: 'Restaurant', arLine: 'طلبات من المنيو', enLine: 'Orders from the menu', arInside: 'منيو وطلبات وسلة طلب، ولوحة موظفين فيها سجل الطلبات.', enInside: 'Menu, orders and a basket, plus a staff board with the order log.' },
+  { slug: 'hotel-direct-booking', ar: 'فندق', en: 'Hotel', arLine: 'حجز مباشر دون وسيط', enLine: 'Direct booking with no intermediary', arInside: 'اختار غرفتك وشوف تفاصيلها، وحجوزات الشركات والمؤسسات.', enInside: 'Pick your room and see its details, plus corporate bookings.' },
+  { slug: 'wedding-hall-booking', ar: 'قاعة أفراح', en: 'Wedding hall', arLine: 'حجز القاعة والمواعيد المتاحة', enLine: 'Hall booking and available dates', arInside: 'قاعات وباقات أسعار، وتقويم التوافر، وطلب استفسار عن حجز.', enInside: 'Halls and price packages, an availability calendar, and a booking enquiry.' },
+  { slug: 'travel-booking', ar: 'سفر', en: 'Travel', arLine: 'حجوزات الرحلات', enLine: 'Trip bookings', arInside: 'كتالوج الرحلات، وحجز رحلة، ومتابعة أقساط الحج والعمرة.', enInside: 'Trip catalogue, trip booking, and Hajj and Umrah instalment follow-up.' },
+  { slug: 'furniture-catalogue', ar: 'أثاث', en: 'Furniture', arLine: 'كتالوج وطلبات ومتابعة', enLine: 'Catalogue, orders and follow-up', arInside: 'كتالوج بالأسعار، وحاسبة ومتتبّع للتقسيط.', enInside: 'Catalogue with prices, plus an instalment calculator and tracker.' },
+  { slug: 'retail-hyper-catalogue', ar: 'هايبر ماركت', en: 'Hypermarket', arLine: 'كتالوج المنتجات والعروض', enLine: 'Product catalogue and offers', arInside: 'عروض اليوم، وكل المنتجات، ومؤشرات اليوم والطلبات.', enInside: 'Today’s offers, all products, and today’s indicators and orders.' },
+  { slug: 'gym-membership', ar: 'جيم', en: 'Gym', arLine: 'عضويات واشتراكات', enLine: 'Memberships and subscriptions', arInside: 'باقات العضوية، واشتراك جديد أو تجديد، وجدول الحصص الأسبوعي.', enInside: 'Membership packages, new sign-up or renewal, and the weekly class schedule.' },
+  { slug: 'automotive-inventory', ar: 'سيارات', en: 'Cars', arLine: 'مخزون السيارات وحالة كل سيارة', enLine: 'Vehicle stock and the state of each car', arInside: 'بحث وتصفية في المخزون، وأيام السوق ومواعيد العمل، وطلبات التواصل.', enInside: 'Search and filter the stock, market days and hours, and contact requests.' },
+  { slug: 'real-estate-lead-crm', ar: 'عقارات', en: 'Real estate', arLine: 'متابعة العملاء والوحدات المتاحة', enLine: 'Lead follow-up and available units', arInside: 'عرض العملاء، والوحدات، وقايمة المتابعة لفريق المبيعات.', enInside: 'Clients view, units, and the sales team’s follow-up list.' },
+  { slug: 'education-enrolment', ar: 'أكاديمية', en: 'Academy', arLine: 'تسجيل الطلاب ومتابعة الكورسات', enLine: 'Student enrolment and course follow-up', arInside: 'اختار الكورس المناسب، وسجّل في 4 خطوات، وشوف جدول الحصص والمصروفات.', enInside: 'Pick the right course, enrol in 4 steps, and see the class schedule and fees.' },
+  { slug: 'printing-advertising', ar: 'مطبعة ودعاية', en: 'Printing & advertising', arLine: 'طلبات الطباعة والدعاية', enLine: 'Print and advertising orders', arInside: 'منتجات وأسعار، واحسب سعرك في ثوانٍ، واطلب عرض سعر.', enInside: 'Products and prices, price it in seconds, and request a quote.' },
+  { slug: 'car-rental-booking', ar: 'تأجير سيارات', en: 'Car rental', arLine: 'حجز سيارة بالتاريخ', enLine: 'Book a car by date', arInside: 'الأسطول والأسعار اليومية، وحجز سيارة في 4 خطوات.', enInside: 'Fleet and daily prices, and a car booking in 4 steps.' },
 ];
+
+// Prefilled WhatsApp draft per demo (RESEARCH_CONTENT_COMMERCIAL §7 rule 2:
+// WhatsApp is the front door — every demo). The visitor sends it themself;
+// it names the demo they saw and nothing else.
+function demoWhatsApp(d: (typeof demos)[number], lang: 'ar' | 'en'): string {
+  const enName = d.en.charAt(0).toLowerCase() + d.en.slice(1);
+  const text = lang === 'ar'
+    ? `سلام، شفت ديمو ${d.ar} وعايز واحد زيه لنشاطي.`
+    : `Hi, I saw the ${enName} demo and I want one like it for my business.`;
+  return whatsapp + '?text=' + encodeURIComponent(text);
+}
 
 const copy = {
   en: {
@@ -71,10 +91,18 @@ const copy = {
     process: ['Understand your work', 'Show a practical solution', 'Agree scope and price', 'Build, test and support'],
     processTitle: 'A partnership, not a black box.',
     processNote: 'The demo comes before the decision: you see a working system built around your business, then decide.',
+    demosEyebrow: 'DEMOS',
     demosTitle: 'See it working.',
-    demosIntro: 'Fifteen working demonstrations, one per kind of business. Each is an independent Lenu concept with sample data — not a real business’s site. Open the one closest to yours.',
+    demosIntro: 'Fifteen working demos, one per kind of business. Each is an independent Lenu concept with sample data — not a real business’s site. Tap any business to see what’s inside it, then open the one closest to yours.',
     demoLabel: 'Independent concept · sample data',
     demoOpen: 'Open the demo',
+    demoAsk: 'Ask about it on WhatsApp',
+    demoInside: 'Inside:',
+    featuredEyebrow: 'Start here',
+    featuredTitle: 'Dental clinic — book your appointment',
+    featuredLine: 'Booking in 5 steps: pick the service, pick the doctor, pick the time, leave your details, get the confirmation.',
+    featuredNote: 'This opens the real demo on its own page — not a copy of it here.',
+    featuredOpen: 'Open the clinic demo',
     workTitle: 'Work you can check.',
     workIntro: 'No invented clients, no testimonials we cannot show you. Here is real work, named and checkable. Our first Sohag businesses are being built now — see the demos above.',
     work: [
@@ -188,10 +216,18 @@ const copy = {
     process: ['نفهم طبيعة عملك', 'نعرض حلاً عملياً', 'نتفق على النطاق والسعر', 'نطوّر ونختبر وندعم'],
     processTitle: 'شراكة واضحة في كل خطوة.',
     processNote: 'النموذج يأتي قبل القرار: ترى نظاماً يعمل مبنياً على شغلك، ثم تقرر.',
-    demosTitle: 'شاهد بنفسك.',
-    demosIntro: 'خمسة عشر نموذجاً يعمل، نموذج لكل نوع نشاط. كل نموذج تصور مستقل من لينو ببيانات تجريبية — وليس موقعاً حقيقياً لنشاط قائم. افتح الأقرب إلى شغلك.',
+    demosEyebrow: 'الديموهات',
+    demosTitle: 'شوف بنفسك.',
+    demosIntro: '15 ديمو شغّال، واحد لكل نشاط. كل ديمو تصوّر مستقل من لينو ببيانات تجريبية — مش موقع حقيقي لنشاط قائم. دوس على أي نشاط تشوف جوّاه إيه، وبعدين افتح الأقرب لشغلك.',
     demoLabel: 'تصور مستقل · بيانات تجريبية',
     demoOpen: 'افتح النموذج',
+    demoAsk: 'اسأل عنه واتساب',
+    demoInside: 'جوّاه:',
+    featuredEyebrow: 'ابدأ من هنا',
+    featuredTitle: 'عيادة أسنان — احجز موعدك',
+    featuredLine: 'حجز في 5 خطوات: اختار الخدمة، اختار الدكتور، اختار المعاد، سيب بياناتك، واستلم التأكيد.',
+    featuredNote: 'ده بيفتح الديمو الحقيقي في صفحته — مش نسخة منه هنا.',
+    featuredOpen: 'افتح ديمو العيادة',
     workTitle: 'أعمال يمكنك التحقق منها.',
     workIntro: 'لا عملاء مختلَقين ولا شهادات لا نستطيع إثباتها. هذه أعمال حقيقية بأسمائها، يمكنك فتحها والتحقق منها. وأول عملائنا في سوهاج قيد البناء الآن — شاهد النماذج أعلاه.',
     work: [
@@ -310,6 +346,56 @@ export default function App() {
   const [commentSent, setCommentSent] = useState(false);
   const [enquiry, setEnquiry] = useState<{ sending: boolean; reference: string; error: string; noApi: boolean }>({ sending: false, reference: '', error: '', noApi: false });
   const [lookup, setLookup] = useState<{ checking: boolean; result: string; error: string }>({ checking: false, result: '', error: '' });
+
+  // Slice 6 — Demo index (DESIGN.md §4.1.4, §7 slice 6; RESEARCH_DESIGN
+  // principle 2.2: the work is the menu). One row open at a time; the open
+  // row expands in place. FLIP, transform-only, via WAAPI (§3.2): the click
+  // handler cancels any running row-shift animation first — a cancelled
+  // animation snaps the row back to its natural position, so the "first"
+  // measurement below is always the true layout, never a mid-flight
+  // transform — then measures every row's top and toggles; a layout effect
+  // measures the new tops and plays the shift. Interruptible by
+  // construction: a new click cancels, re-measures, and re-plays. Under
+  // reduced motion there is no FLIP at all — the row opens instantly.
+  const [openDemo, setOpenDemo] = useState<string | null>(null);
+  const demoListRef = useRef<HTMLDivElement | null>(null);
+  const demoFlipFirstRef = useRef(new Map<string, number>());
+  const demoFlipAnimsRef = useRef<Animation[]>([]);
+  const reducedMotion = useReducedMotion();
+
+  function toggleDemo(slug: string) {
+    for (const a of demoFlipAnimsRef.current) a.cancel();
+    demoFlipAnimsRef.current = [];
+    const list = demoListRef.current;
+    if (list && !reducedMotion) {
+      const first = new Map<string, number>();
+      for (const row of list.querySelectorAll<HTMLElement>('[data-demo-row]')) {
+        first.set(row.dataset.demoRow || '', row.getBoundingClientRect().top);
+      }
+      demoFlipFirstRef.current = first;
+    }
+    setOpenDemo((cur) => (cur === slug ? null : slug));
+  }
+
+  useLayoutEffect(() => {
+    const list = demoListRef.current;
+    const first = demoFlipFirstRef.current;
+    demoFlipFirstRef.current = new Map();
+    if (!list || first.size === 0 || reducedMotion) return;
+    const anims: Animation[] = [];
+    for (const row of list.querySelectorAll<HTMLElement>('[data-demo-row]')) {
+      const f = first.get(row.dataset.demoRow || '');
+      if (f === undefined) continue;
+      const delta = f - row.getBoundingClientRect().top;
+      if (delta === 0) continue;
+      anims.push(row.animate(
+        [{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }],
+        { duration: 300, easing: 'cubic-bezier(0,0,0.2,1)' },
+      ));
+    }
+    demoFlipAnimsRef.current = anims;
+    return () => { for (const a of anims) a.cancel(); };
+  }, [openDemo, reducedMotion]);
 
   // Slice 4 — hero mascot choreography (DESIGN.md §2.3, §7 slice 4).
   // The parent owns every transition and the idle timer; Mascot only
@@ -537,18 +623,58 @@ export default function App() {
             </div>
           </section>
 
-          <section id="demos" className="wrap section">
-            <h2>{c.demosTitle}</h2>
-            <p>{c.demosIntro}</p>
-            <div className="demo-grid">
-              {demos.map((d) => (
-                <article key={d.slug} className="demo-card">
-                  <h3>{lang === 'ar' ? d.ar : d.en}</h3>
-                  <p>{lang === 'ar' ? d.arLine : d.enLine}</p>
-                  <small>{c.demoLabel}</small>
-                  <a href={'/demos/' + d.slug + '/'}>{c.demoOpen} ↗</a>
-                </article>
-              ))}
+          {/* Slice 6 — Demo index as proof (DESIGN.md §4.1.4, §7 slice 6;
+              RESEARCH_DESIGN principle 2.2: the work is the menu). The
+              3-column card grid is deleted as a pattern: the 15 demos are
+              a typographic index (Sohag sectors first), each row expanding
+              in place (FLIP) to a one-line preview of what is inside +
+              open + WhatsApp. The clinic booking demo is the featured
+              entry at the top — a framed preview, NOT a rebuilt wizard.
+              The clinic demo is a static page that reads no hash or query
+              (its view switching is click-only: showView on tab buttons),
+              so no deep link into its booking step exists; the featured
+              entry therefore describes the real booking steps honestly
+              and links to the real demo, labelled as such (see
+              featuredNote). Demos themselves are untouched; every link
+              is /demos/<slug>/. */}
+          <section id="demos" className="wrap section" aria-labelledby="demos-title">
+            <p className="demo-eyebrow"><AntennaMark />{c.demosEyebrow}</p>
+            <h2 id="demos-title">{c.demosTitle}</h2>
+            <p className="demo-intro">{c.demosIntro}</p>
+            <div className="demo-featured">
+              <p className="demo-featured-eyebrow">{c.featuredEyebrow}</p>
+              <h3 className="demo-featured-title">{c.featuredTitle}</h3>
+              <p className="demo-featured-line">{c.featuredLine}</p>
+              <p className="demo-featured-note">{c.featuredNote}</p>
+              <p className="demo-featured-actions">
+                <a className="primary" href="/demos/clinic-booking/">{c.featuredOpen}<span aria-hidden> ↗</span></a>
+                <a className="demo-featured-ask" href={demoWhatsApp(demos.find((d) => d.slug === 'clinic-booking') ?? demos[0], lang)}>{c.demoAsk}</a>
+              </p>
+              <p className="demo-featured-label">{c.demoLabel}</p>
+            </div>
+            <div className="demo-index" ref={demoListRef}>
+              {demos.map((d) => {
+                const open = openDemo === d.slug;
+                return (
+                  <article key={d.slug} className="demo-row" data-demo-row={d.slug}>
+                    <button type="button" className="demo-row-head" aria-expanded={open} aria-controls={'demo-detail-' + d.slug} onClick={() => toggleDemo(d.slug)}>
+                      <span className="demo-row-text">
+                        <span className="demo-row-name">{lang === 'ar' ? d.ar : d.en}<span className="demo-row-go" aria-hidden="true"> ↗</span></span>
+                        <span className="demo-row-line">{lang === 'ar' ? d.arLine : d.enLine}</span>
+                        <span className="demo-row-label">{c.demoLabel}</span>
+                      </span>
+                      <span className="demo-row-chevron" aria-hidden="true" />
+                    </button>
+                    <div className="demo-row-detail" id={'demo-detail-' + d.slug} hidden={!open}>
+                      <p className="demo-row-inside"><span className="demo-row-inside-label">{c.demoInside} </span>{lang === 'ar' ? d.arInside : d.enInside}</p>
+                      <p className="demo-row-actions">
+                        <a className="demo-row-open" href={'/demos/' + d.slug + '/'}>{c.demoOpen}<span aria-hidden> ↗</span></a>
+                        <a className="demo-row-ask" href={demoWhatsApp(d, lang)}>{c.demoAsk}</a>
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </section>
 
