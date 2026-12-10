@@ -64,18 +64,23 @@
 
 /* --- Sections --- */
 .section{padding-block:68px}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px}
+/* SLICE 7 NOTE: .section-head deleted — it existed only for the old
+ * services heading; the services section now uses the eyebrow + h2 +
+ * intro pattern (see the Slice 7 block at the end of this file). */
 .section h2,.contact h2{font-size:var(--font-size-h2);letter-spacing:-.035em;line-height:var(--line-height-h2-lat);margin:0 0 20px}
 [dir=rtl] h2{letter-spacing:0!important;line-height:var(--line-height-h2-ar)!important}
 .section p{line-height:var(--line-height-body-tight)}
 
-/* --- Services / process / pricing grids --- */
-.services,.steps,.pricing{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:25px}
-.services article,.pricing article{border:1px solid var(--color-line);border-radius:20px;background:var(--color-surface-card);padding:24px;display:flex;flex-direction:column;min-height:215px}
-.number{font-size:12px;color:var(--color-text-action);font-weight:800}
-.services h3{margin:20px 0 2px}
-.services p,.pricing p{color:var(--color-text-muted);font-size:14px}
-.arrow{margin-top:auto;color:var(--color-text-action);font-size:24px}
+/* --- Process / pricing grids ---
+ * SLICE 7 NOTE: .services is gone from this block — the 4-equal-card
+ * grid is deleted as a pattern (DESIGN.md §7 slice 7). Services are now
+ * the dominant + cluster editorial composition, styled in the Slice 7
+ * block at the end of this file. .number and .arrow belonged to the old
+ * service cards (the numbered cards and the dead-end arrow that linked
+ * nowhere); nothing uses them any more. */
+.steps,.pricing{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:25px}
+.pricing article{border:1px solid var(--color-line);border-radius:20px;background:var(--color-surface-card);padding:24px;display:flex;flex-direction:column;min-height:215px}
+.pricing p{color:var(--color-text-muted);font-size:14px}
 .band{background:var(--color-text-ink);color:var(--color-text-on-ink)}
 .steps div{border-top:1px solid #777078;padding:16px 0}
 .steps span{color:var(--color-decor-step);font-weight:800;font-size:13px}
@@ -118,7 +123,7 @@ details p{color:var(--color-text-muted)}
      edge, smaller — it is the counterweight, not a second hero. */
   .hero-mascot{max-width:260px;margin-top:0;justify-self:start}
   .breathing-zone{padding-block:calc(var(--rhythm)*2)}
-  .services,.steps{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
   .faq{grid-template-columns:1fr}
   .section{padding-block:46px}
 }
@@ -127,11 +132,9 @@ details p{color:var(--color-text-muted)}
   .nav img{width:100px}
   .nav-actions{gap:6px}
   .small-button,.ghost{padding:7px 9px;font-size:12px}
-  .services,.steps,.pricing{grid-template-columns:1fr}
-  .services article{min-height:165px}
+  .steps,.pricing{grid-template-columns:1fr}
   .contact{grid-template-columns:1fr;padding:25px;gap:10px}
   .contact img{width:100px}
-  .section-head{display:block}
   .footer{align-items:flex-start;flex-direction:column}
 }
 
@@ -294,4 +297,57 @@ details p{color:var(--color-text-muted)}
 @media(max-width:540px){
   .demo-featured{padding:var(--space-5)}
   .demo-featured-actions{gap:var(--space-4)}
+}
+
+/* --- Slice 7: Services as sector thinking (DESIGN.md §7 slice 7, §4.1.5,
+ * §5.3; RESEARCH_DESIGN synthesis principles 2 and 7) ---
+ * The 4-equal-card grid is deleted as a pattern (the .services rules in
+ * the "Process / pricing grids" block above are gone, with .number and
+ * the dead-end .arrow). The composition is editorial: one dominant
+ * service (Operations) on 7/12 at the reading edge, a supporting cluster
+ * of three on 4/12, offset by one quiet column. Sections are separated
+ * by hairline rules, not card borders — no borders, backgrounds or
+ * shadows anywhere in this section. One original SVG illustration per
+ * service (components/illustrations/), drawn in code from the job; the
+ * dominant illustration is large, the cluster illustrations are small
+ * and sit at the inline-start. Every service links to a real demo and
+ * to the case note that proves it — no dead ends. Spacing is multiples
+ * of the 30px rhythm unit (tokens.css). The section head follows the
+ * demo-section pattern (antenna-mark eyebrow + h2 + intro, max 640px).
+ * Existing 880px / 540px breakpoints only — no new breakpoint. */
+.services-eyebrow{display:flex;align-items:center;gap:var(--space-3);font-size:11px;font-weight:800;color:var(--color-text-action);margin:0 0 var(--space-5)}
+[dir=rtl] .services-eyebrow{letter-spacing:0}
+.services-intro{max-width:640px}
+.services-layout{display:grid;grid-template-columns:repeat(12,1fr);margin-top:var(--space-7)}
+.service-dominant{grid-column:1/8;border-top:1px solid var(--color-line);padding-top:var(--space-6);min-width:0}
+.service-dominant-art svg{display:block;width:100%;max-width:360px;height:auto}
+.service-kicker{font-size:11px;font-weight:800;color:var(--color-text-action);margin:var(--space-5) 0 var(--space-3)}
+[dir=rtl] .service-kicker{letter-spacing:0}
+.service-dominant h3{font-size:clamp(24px,2.6vw,32px);line-height:var(--line-height-h2-lat);margin:0 0 var(--space-3)}
+[dir=rtl] .service-dominant h3{line-height:var(--line-height-h2-ar)}
+.service-job{font-size:var(--font-size-lede);line-height:var(--line-height-body-tight);margin:0 0 var(--space-4)}
+.service-get,.service-example{font-size:15px;color:var(--color-text-muted);line-height:var(--line-height-caption);margin:0 0 var(--space-3);max-width:560px}
+.service-get span,.service-example span{font-weight:700;color:var(--color-text-ink)}
+.service-links{display:flex;flex-wrap:wrap;gap:var(--space-5);margin:var(--space-5) 0 0}
+.service-links a{color:var(--color-text-action);font-weight:700}
+.services-cluster{grid-column:9/13;min-width:0}
+.service-cluster-item{display:grid;grid-template-columns:96px 1fr;gap:var(--space-5);align-items:start;border-top:1px solid var(--color-line);padding-block:var(--space-5)}
+.service-cluster-item:first-child{padding-top:var(--space-6)}
+.service-cluster-art svg{display:block;width:100%;height:auto}
+.service-cluster-text{min-width:0}
+.service-cluster-text h3{font-size:19px;line-height:var(--line-height-body-tight);margin:0 0 var(--space-2)}
+.service-cluster-text .service-job{font-size:15px;margin-bottom:var(--space-3)}
+.service-cluster-text .service-get,.service-cluster-text .service-example{font-size:14px;margin-bottom:var(--space-2)}
+.service-cluster-text .service-links{margin-top:var(--space-3)}
+.services-close{margin-top:var(--space-8);font-size:var(--font-size-lede)}
+.services-close a{color:var(--color-text-action);font-weight:700}
+@media(max-width:880px){
+  .services-layout{grid-template-columns:1fr}
+  .service-dominant{grid-column:1/-1}
+  .services-cluster{grid-column:1/-1}
+  .service-cluster-item:first-child{padding-top:var(--space-5)}
+}
+@media(max-width:540px){
+  .service-cluster-item{grid-template-columns:64px 1fr;gap:var(--space-4)}
+  .service-dominant-art svg{max-width:280px}
 }

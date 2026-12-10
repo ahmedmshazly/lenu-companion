@@ -1,6 +1,10 @@
 import CompanionGuide from './CompanionGuide';
 import Mascot, { type MascotState } from './components/Mascot';
 import AntennaMark from './components/illustrations/AntennaMark';
+import AutomationIllustration from './components/illustrations/Automation';
+import DataIllustration from './components/illustrations/Data';
+import OperationsIllustration from './components/illustrations/Operations';
+import PresenceIllustration from './components/illustrations/Presence';
 import { useLanguage } from './useLanguage';
 import { useReducedMotion } from './lib/useReducedMotion';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
@@ -66,6 +70,110 @@ function demoWhatsApp(d: (typeof demos)[number], lang: 'ar' | 'en'): string {
   return whatsapp + '?text=' + encodeURIComponent(text);
 }
 
+// Slice 7 — services as sector thinking (DESIGN.md §7 slice 7, §4.1.5,
+// §5.3; RESEARCH_DESIGN synthesis principles 2 and 7;
+// RESEARCH_CONTENT_COMMERCIAL §§1–2). The 4-equal-card grid is deleted
+// as a pattern: one dominant service (Operations, 7/12) + a supporting
+// cluster of three, in the editorial composition (asymmetric grid,
+// hairline rules, breathing zones). Each service is named for the JOB it
+// does for a Sohag business (عامية, Arabic first, English as a genuine
+// version), with a sector example and "what you get" — and every service
+// links somewhere real: a matching demo and the case note that proves it.
+// No service is a dead end; the dominant service also links to the demo
+// gallery (#demos). The copy names real sector situations (clinic diary,
+// shop stock in a paper register, lab results by phone, hotel direct
+// booking) without inventing any client, result or number — so there are
+// no digits anywhere in this data: nothing here is counted, measured or
+// priced. `demo` is a slug in the `demos` array above; `caseNote` is the
+// anchor id of the matching case note in the #work section.
+type Service = {
+  id: 'operations' | 'presence' | 'data' | 'automation';
+  demo: string;
+  caseNote: string;
+  ar: { name: string; job: string; get: string; example: string };
+  en: { name: string; job: string; get: string; example: string };
+};
+
+const services: Service[] = [
+  {
+    id: 'operations',
+    demo: 'clinic-booking',
+    caseNote: 'work-nasersalem',
+    ar: {
+      name: 'نظام يظبّط شغلك اليومي',
+      job: 'نظام يظبّط المخزون والحسابات بدل الدفاتر',
+      get: 'الطلبات والمواعيد والمخزون والحسابات في مكان واحد — بالعربي، ومن موبايلك.',
+      example: 'عيادة أجندتها على ورق، ومحل مخزونه في دفتر — الاتنين بيشتغلوا من نظام واحد بدل الورق.',
+    },
+    en: {
+      name: 'A system that runs your daily work',
+      job: 'A system that sorts out stock and accounts instead of paper registers',
+      get: 'Requests, appointments, stock and accounts in one place — in Arabic, from your phone.',
+      example: 'A clinic whose diary is on paper, and a shop whose stock lives in a register — both run from one system instead of paper.',
+    },
+  },
+  {
+    id: 'presence',
+    demo: 'hotel-direct-booking',
+    caseNote: 'work-hcjohn',
+    ar: {
+      name: 'صفحة تعرّف الناس بيك',
+      job: 'صفحة تعرّف الناس بيك وتجيب لك عملاء',
+      get: 'صفحة سريعة بالعربي: اللي بتقدمه، وأسعارك، وطريقة الوصول ليك — وزرار واتساب يوصّل العميل ليك على طول.',
+      example: 'فندق بيحجز من موقعه على طول، من غير وسيط ياخد عمولة.',
+    },
+    en: {
+      name: 'A page that introduces you to people',
+      job: 'A page that introduces people to you and brings you customers',
+      get: 'A fast page in Arabic: what you offer, your prices, and how to reach you — with a WhatsApp button that brings the customer straight to you.',
+      example: 'A hotel that takes bookings straight from its own site, with no intermediary taking a cut.',
+    },
+  },
+  {
+    id: 'data',
+    demo: 'retail-hyper-catalogue',
+    caseNote: 'work-niadelta',
+    ar: {
+      name: 'أرقامك تقولك شغلك ماشي إزاي',
+      job: 'تعرف شغلك ماشي إزاي من أرقامك، مش من إحساسك',
+      get: 'تقارير بسيطة من شغلك اليومي: إيه اللي بيتباع، وإيه اللي واقف، ومين العملاء اللي رجعوا.',
+      example: 'هايبر ماركت بيشوف مؤشرات اليوم والطلبات في لوحة واحدة، بدل ما يجمعها من كذا دفتر.',
+    },
+    en: {
+      name: 'Your numbers tell you how the business is doing',
+      job: 'Know how your business is doing from your numbers, not from a feeling',
+      get: 'Simple reports from your daily work: what sells, what sits still, and which customers came back.',
+      example: 'A hypermarket that sees today’s indicators and orders on one board, instead of gathering them from several registers.',
+    },
+  },
+  {
+    id: 'automation',
+    demo: 'lab-booking',
+    caseNote: 'work-dealeriq',
+    ar: {
+      name: 'الشغل المتكرر يتعمل لوحده',
+      job: 'الشغل المتكرر يتعمل لوحده، وإنت تركز في عملائك',
+      get: 'رسايل وتذكيرات ومتابعات بتتبعت لوحدها — من غير ما حد من عندك يقعد يفتكرها.',
+      example: 'معمل نتيجة التحليل بتوصل للمريض على واتساب لوحدها، من غير مكالمة تليفون.',
+    },
+    en: {
+      name: 'The repetitive work does itself',
+      job: 'The repetitive work does itself, and you focus on your customers',
+      get: 'Messages, reminders and follow-ups that go out on their own — without anyone on your side having to remember them.',
+      example: 'A lab whose test result reaches the patient on WhatsApp on its own, with no phone call.',
+    },
+  },
+];
+
+// The illustration for a service, drawn from its job (DESIGN.md §2.5).
+// One original SVG per service, in components/illustrations/.
+function ServiceArt({ id }: { id: Service['id'] }) {
+  if (id === 'operations') return <OperationsIllustration />;
+  if (id === 'presence') return <PresenceIllustration />;
+  if (id === 'data') return <DataIllustration />;
+  return <AutomationIllustration />;
+}
+
 const copy = {
   en: {
     nav: ['Services', 'Process', 'Demos', 'Work', 'Pricing', 'Notes', 'Questions', 'Founder'],
@@ -85,9 +193,16 @@ const copy = {
     painDemoFirst: 'Before you pay a pound, see a working system built for a business like yours.',
     painCta: 'See a demo',
     painFree: 'The demo is free, and it doesn’t commit you to anything.',
-    headline: 'Less friction. More possibility.',
-    intro: 'Start with the problem, not the technology.',
-    services: [['01', 'Web experiences', 'Clear, fast websites that help customers understand your offer and take the next step.'], ['02', 'Business systems', 'Manage requests, appointments, inventory and teams in one thoughtful workflow.'], ['03', 'Data & insight', 'Bring scattered data together into useful reports and decision tools.'], ['04', 'Automation', 'Reduce repetitive work with reliable integrations and carefully designed workflows.']],
+    servicesEyebrow: 'SERVICES',
+    servicesTitle: 'Every service is made for a particular kind of work.',
+    servicesIntro: 'Each one has a specific job, an example from a real kind of business, and a demo you can see working before you decide.',
+    servicesDominantKicker: 'THE CORE SERVICE',
+    servicesGetLabel: 'What you get:',
+    servicesExampleLabel: 'Example:',
+    servicesDemo: 'See the demo',
+    servicesCase: 'See real work',
+    servicesAllDemos: 'See all the demos',
+    servicesClose: 'Not sure where to start? Message us on WhatsApp and we will tell you.',
     process: ['Understand your work', 'Show a practical solution', 'Agree scope and price', 'Build, test and support'],
     processTitle: 'A partnership, not a black box.',
     processNote: 'The demo comes before the decision: you see a working system built around your business, then decide.',
@@ -210,9 +325,16 @@ const copy = {
     painDemoFirst: 'قبل ما تدفع جنيه، شوف نظام شغّال معمول لنشاط زي نشاطك.',
     painCta: 'شوف الديمو',
     painFree: 'الديمو مجاني، ومش بيُلزمك بحاجة.',
-    headline: 'تعقيد أقل. فرص أكثر.',
-    intro: 'نبدأ بالمشكلة، وليس بالتقنية.',
-    services: [['01', 'المواقع والتجارب الرقمية', 'مواقع سريعة وواضحة تساعد عملاءك على فهم خدماتك واتخاذ الخطوة التالية.'], ['02', 'أنظمة إدارة الأعمال', 'نظّم الطلبات والمواعيد والمخزون والفرق في نظام عملي متكامل.'], ['03', 'البيانات والتحليلات', 'حوّل البيانات المتفرقة إلى تقارير وأدوات مفيدة لاتخاذ القرار.'], ['04', 'أتمتة الأعمال', 'قلّل العمل المتكرر من خلال ربط الأنظمة وتصميم إجراءات أكثر كفاءة.']],
+    servicesEyebrow: 'الخدمات',
+    servicesTitle: 'كل خدمة معمولة لشغل معيّن.',
+    servicesIntro: 'كل خدمة من دول ليها شغلانة محددة، ومثال من نشاط حقيقي، وديمو تقدر تشوفه شغّال قبل ما تقرر.',
+    servicesDominantKicker: 'الخدمة الأساسية',
+    servicesGetLabel: 'بتستلم:',
+    servicesExampleLabel: 'مثال:',
+    servicesDemo: 'شوف الديمو',
+    servicesCase: 'شوف شغل حقيقي',
+    servicesAllDemos: 'شوف كل الديموهات',
+    servicesClose: 'مش عارف تبدأ منين؟ ابعت لنا على واتساب وهنقولك.',
     process: ['نفهم طبيعة عملك', 'نعرض حلاً عملياً', 'نتفق على النطاق والسعر', 'نطوّر ونختبر وندعم'],
     processTitle: 'شراكة واضحة في كل خطوة.',
     processNote: 'النموذج يأتي قبل القرار: ترى نظاماً يعمل مبنياً على شغلك، ثم تقرر.',
@@ -325,6 +447,12 @@ type Comment = { id: string; authorName: string; authorBusiness: string; body: s
 
 const sectionIds = ['services', 'process', 'demos', 'work', 'pricing', 'notes', 'faq', 'founder'];
 
+// Slice 7: stable anchors for the case notes, so each service can link to
+// the case note that proves it (DESIGN.md §4.1.5). Slice 10 rebuilds the
+// case notes in the Accumentum format; these ids carry over as the link
+// targets.
+const workIds = ['work-nasersalem', 'work-hcjohn', 'work-niadelta', 'work-dealeriq'];
+
 function statusText(c: Copy, status: string) {
   if (status === 'new') return c.statusNew;
   if (status === 'qualified') return c.statusQualified;
@@ -339,6 +467,11 @@ export default function App() {
   // index.html; useLanguage reads that value and applies switches in place.
   const [lang, setLang] = useLanguage();
   const c = copy[lang];
+  // Slice 7 — the dominant service (Operations, first in the array) and
+  // the supporting cluster of three. The order is the composition: the
+  // array order is the page order.
+  const dominantService = services[0];
+  const clusterServices = services.slice(1);
   const [legal, setLegal] = useState(location.hash === '#privacy' ? 'privacy' : location.hash === '#terms' ? 'terms' : '');
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [postsFailed, setPostsFailed] = useState(false);
@@ -610,9 +743,59 @@ export default function App() {
             </div>
           </section>
 
-          <section id="services" className="wrap section">
-            <div className="section-head"><h2>{c.headline}</h2><p>{c.intro}</p></div>
-            <div className="services">{c.services.map(([n, t, d]) => <article key={n}><span className="number">{n}</span><h3>{t}</h3><p>{d}</p><span className="arrow" aria-hidden>↗</span></article>)}</div>
+          {/* Slice 7 — Services as sector thinking (DESIGN.md §4.1.5, §7
+              slice 7; RESEARCH_DESIGN synthesis principles 2 and 7). The
+              4-equal-card grid is deleted as a pattern: one dominant
+              service (Operations, 7/12 at the reading edge) + a supporting
+              cluster of three on 4/12, separated by hairline rules — no
+              card borders, no backgrounds, no shadows. Each service is
+              named for the job it does, with a sector example and "what
+              you get", an original SVG illustration drawn in code from
+              the job (components/illustrations/), and real links: its
+              matching demo and the case note that proves it. No service
+              is a dead end — the decorative arrow that linked nowhere is
+              gone. The dominant service also links to the demo gallery
+              (#demos). */}
+          <section id="services" className="wrap section" aria-labelledby="services-title">
+            <p className="services-eyebrow"><AntennaMark />{c.servicesEyebrow}</p>
+            <h2 id="services-title">{c.servicesTitle}</h2>
+            <p className="services-intro">{c.servicesIntro}</p>
+            <div className="services-layout">
+              <article className="service-dominant" data-service={dominantService.id}>
+                <div className="service-dominant-art"><ServiceArt id={dominantService.id} /></div>
+                <p className="service-kicker">{c.servicesDominantKicker}</p>
+                <h3>{lang === 'ar' ? dominantService.ar.name : dominantService.en.name}</h3>
+                <p className="service-job">{lang === 'ar' ? dominantService.ar.job : dominantService.en.job}</p>
+                <p className="service-get"><span>{c.servicesGetLabel}</span> {lang === 'ar' ? dominantService.ar.get : dominantService.en.get}</p>
+                <p className="service-example"><span>{c.servicesExampleLabel}</span> {lang === 'ar' ? dominantService.ar.example : dominantService.en.example}</p>
+                <p className="service-links">
+                  <a href={'/demos/' + dominantService.demo + '/'}>{c.servicesDemo}<span aria-hidden> ↗</span></a>
+                  <a href="#demos">{c.servicesAllDemos}<span aria-hidden> ↗</span></a>
+                  <a href={'#' + dominantService.caseNote}>{c.servicesCase}<span aria-hidden> ↗</span></a>
+                </p>
+              </article>
+              <div className="services-cluster">
+                {clusterServices.map((s) => {
+                  const t = lang === 'ar' ? s.ar : s.en;
+                  return (
+                    <article key={s.id} className="service-cluster-item" data-service={s.id}>
+                      <div className="service-cluster-art"><ServiceArt id={s.id} /></div>
+                      <div className="service-cluster-text">
+                        <h3>{t.name}</h3>
+                        <p className="service-job">{t.job}</p>
+                        <p className="service-get"><span>{c.servicesGetLabel}</span> {t.get}</p>
+                        <p className="service-example"><span>{c.servicesExampleLabel}</span> {t.example}</p>
+                        <p className="service-links">
+                          <a href={'/demos/' + s.demo + '/'}>{c.servicesDemo}<span aria-hidden> ↗</span></a>
+                          <a href={'#' + s.caseNote}>{c.servicesCase}<span aria-hidden> ↗</span></a>
+                        </p>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+            <p className="services-close"><a href={whatsapp}>{c.servicesClose}</a></p>
           </section>
 
           <section id="process" className="band">
@@ -682,8 +865,8 @@ export default function App() {
             <h2>{c.workTitle}</h2>
             <p>{c.workIntro}</p>
             <div className="case-grid">
-              {c.work.map(([t, d, href]) => (
-                <article key={t}>
+              {c.work.map(([t, d, href], i) => (
+                <article key={t} id={workIds[i]}>
                   <h3>{t}</h3>
                   <p>{d}</p>
                   {href ? <a href={href} target="_blank" rel="noreferrer">{href.includes('github') ? c.viewCode : c.viewLive} ↗</a> : <small>{c.noPublicLink}</small>}
