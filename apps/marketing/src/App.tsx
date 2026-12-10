@@ -2,6 +2,10 @@ import CompanionGuide from './CompanionGuide';
 import Mascot, { type MascotState } from './components/Mascot';
 import AntennaMark from './components/illustrations/AntennaMark';
 import AutomationIllustration from './components/illustrations/Automation';
+import CaseDealeriqIllustration from './components/illustrations/CaseDealeriq';
+import CaseHcjohnIllustration from './components/illustrations/CaseHcjohn';
+import CaseNaserSalemIllustration from './components/illustrations/CaseNaserSalem';
+import CaseNiaDeltaIllustration from './components/illustrations/CaseNiaDelta';
 import DataIllustration from './components/illustrations/Data';
 import OperationsIllustration from './components/illustrations/Operations';
 import PresenceIllustration from './components/illustrations/Presence';
@@ -222,6 +226,18 @@ function ServiceArt({ id }: { id: Service['id'] }) {
   return <AutomationIllustration />;
 }
 
+// The artefact for a case note, drawn from the work itself (DESIGN.md
+// §2.5; slice 10). One original SVG per note, in components/illustrations/:
+// a drawn representation of what was built, never a screenshot —
+// NaserSalem and NiaDelta have no public artefact to screenshot, and the
+// two that do (hcjohn.com, the DealerIQ repo) are linked from the note.
+function CaseArtefact({ kind }: { kind: CaseNote['artefact'] }) {
+  if (kind === 'nasersalem') return <CaseNaserSalemIllustration />;
+  if (kind === 'hcjohn') return <CaseHcjohnIllustration />;
+  if (kind === 'niadelta') return <CaseNiaDeltaIllustration />;
+  return <CaseDealeriqIllustration />;
+}
+
 const copy = {
   en: {
     nav: ['Services', 'Process', 'Demos', 'Work', 'Pricing', 'Notes', 'Questions', 'Founder'],
@@ -284,14 +300,17 @@ const copy = {
     featuredLine: 'Booking in 5 steps: pick the service, pick the doctor, pick the time, leave your details, get the confirmation.',
     featuredNote: 'This opens the real demo on its own page — not a copy of it here.',
     featuredOpen: 'Open the clinic demo',
+    workEyebrow: 'WORK',
     workTitle: 'Work you can check.',
-    workIntro: 'No invented clients, no testimonials we cannot show you. Here is real work, named and checkable. Our first Sohag businesses are being built now — see the demos above.',
-    work: [
-      ['NaserSalem Motors · 2022', 'Sales & inventory system (Django + PostgreSQL) that replaced paper tracking and runs in daily use.', ''],
-      ['Living Archive · hcjohn.com', 'Scholarly portfolio and CMS with a 14-type block editor. The client publishes without touching code. Live since July 2026.', 'https://hcjohn.com'],
-      ['NiaDelta · 2023–2024', 'Data pipeline consolidating 25 products from 17 teams, then a dashboard the monitoring & evaluation reporting ran on.', ''],
-      ['DealerIQ', 'Dealership platform: one ledger for orders and inventory, demand forecasts and anomaly alerts. Built on synthetic demo data.', 'https://github.com/ahmedmshazly/dealeriq-platform'],
-    ],
+    workIntro: 'No invented clients, no testimonials we cannot show you. Here is real work, named and checkable.',
+    workNewness: 'In Sohag we are at the start: our first Sohag businesses are being built now, which is why each one gets real attention — and a demo built for their business before any decision.',
+    workCondition: 'Condition',
+    workConstraint: 'Constraint',
+    workOwned: 'Work owned',
+    workChanged: 'What changed',
+    workBoundary: 'Boundary',
+    workDecisionLabel: 'The decision here:',
+    workDemoLabel: 'Live demo · synthetic data',
     noPublicLink: 'No public link',
     viewLive: 'View live',
     viewCode: 'View code',
@@ -439,14 +458,17 @@ const copy = {
     featuredLine: 'حجز في 5 خطوات: اختار الخدمة، اختار الدكتور، اختار المعاد، سيب بياناتك، واستلم التأكيد.',
     featuredNote: 'ده بيفتح الديمو الحقيقي في صفحته — مش نسخة منه هنا.',
     featuredOpen: 'افتح ديمو العيادة',
+    workEyebrow: 'الأعمال',
     workTitle: 'أعمال يمكنك التحقق منها.',
-    workIntro: 'لا عملاء مختلَقين ولا شهادات لا نستطيع إثباتها. هذه أعمال حقيقية بأسمائها، يمكنك فتحها والتحقق منها. وأول عملائنا في سوهاج قيد البناء الآن — شاهد النماذج أعلاه.',
-    work: [
-      ['ناصر سالم موتورز · 2022', 'نظام مبيعات ومخزون (Django + PostgreSQL) حلّ محل السجلات الورقية ويعمل يومياً.', ''],
-      ['الأرشيف الحي · hcjohn.com', 'موقع ومحرر محتوى من 14 نوعاً؛ العميل ينشر دون لمس الكود. يعمل منذ يوليو 2026.', 'https://hcjohn.com'],
-      ['نياديلتا · 2023–2024', 'خط بيانات وحّد بيانات 25 منتجاً من 17 فريقاً، ثم لوحة متابعة اعتمدت عليها تقارير المتابعة والتقييم.', ''],
-      ['DealerIQ', 'منصة معارض سيارات: دفتر واحد للطلبات والمخزون، مع تنبؤ بالطلب وتنبيهات عند وجود خلل. مبنية على بيانات تجريبية.', 'https://github.com/ahmedmshazly/dealeriq-platform'],
-    ],
+    workIntro: 'لا عملاء مختلَقين، ولا شهادات لا نستطيع إثباتها. هذه أعمال حقيقية بأسمائها، يمكنك فتحها والتحقق منها.',
+    workNewness: 'في سوهاج إحنا في البداية: أول عملاء سوهاج بيتبنوا دلوقتي، وعشان كده كل عميل بياخد اهتمام حقيقي، وديمو معمول لنشاطه قبل أي قرار.',
+    workCondition: 'الوضع',
+    workConstraint: 'القيد',
+    workOwned: 'الشغل اللي اتعمل',
+    workChanged: 'اللي اتغير',
+    workBoundary: 'الحد',
+    workDecisionLabel: 'القرار هنا:',
+    workDemoLabel: 'ديمو شغّال · بيانات تجريبية',
     noPublicLink: 'لا يوجد رابط عام',
     viewLive: 'شاهد الموقع',
     viewCode: 'شاهد الكود',
@@ -541,11 +563,165 @@ type Comment = { id: string; authorName: string; authorBusiness: string; body: s
 
 const sectionIds = ['services', 'process', 'demos', 'work', 'pricing', 'notes', 'faq', 'founder'];
 
-// Slice 7: stable anchors for the case notes, so each service can link to
-// the case note that proves it (DESIGN.md §4.1.5). Slice 10 rebuilds the
-// case notes in the Accumentum format; these ids carry over as the link
-// targets.
-const workIds = ['work-nasersalem', 'work-hcjohn', 'work-niadelta', 'work-dealeriq'];
+// Slice 10 — proof of work, case notes in the Accumentum format
+// (DESIGN.md §7 slice 10, §4.1.6, §5.3; RESEARCH_DESIGN principle 2.1;
+// RESEARCH_CONTENT_COMMERCIAL §7; FEATURE_PLAN.md §F3; identity audit).
+// Each note: condition → constraint → work owned (verbs) → what changed
+// (observable only — every note states plainly that no measured figures
+// are published, because none exists with a baseline and permission) →
+// boundary, plus one artefact (a code-drawn SVG, see CaseArtefact) and a
+// caption naming the decision. The 2×2 card grid is deleted as a pattern:
+// the notes are a typographic list, and expanding a row reveals the
+// artefact and the full note.
+//
+// EVIDENCE — only verified real work, nothing invented:
+// - NaserSalem Motors, 2022: Django + PostgreSQL sales/inventory system
+//   that replaced paper tracking and ran in daily use (identity audit,
+//   ahmdmshazly.me/about + /cv). No public link — stated, not hidden.
+// - Living Archive / hcjohn.com: scholarly portfolio + CMS with a 14-type
+//   block editor; the client publishes without touching code; live since
+//   July 2026 (verified live 15 July 2026, fetched 2026-12-09).
+// - NiaDelta, 2023–2024: 2023 ETL consolidating 25 products from 17 teams'
+//   separate sheets, with cross-source disagreement checks; 2024 Looker
+//   Studio operations dashboard and trend reports that the M&E reporting
+//   ran on (ahmdmshazly.me/about + /cv).
+// - DealerIQ: dealership platform — one ledger for orders and inventory,
+//   demand forecasts, anomaly alerts, lead scoring; FastAPI + Next.js +
+//   Postgres; all demo data synthetic (identity audit, public repo).
+//   Labelled "live demo · synthetic data" ON the note, never presented
+//   as a client — its condition is framed as the situation the demo
+//   models, not a real business's story.
+//
+// `id` is the stable anchor slice 7 added (services link to these ids —
+// 'work-nasersalem', 'work-hcjohn', 'work-niadelta', 'work-dealeriq');
+// slice 10 keeps the ids and moves them onto this data. `href` is '' where
+// no public link exists. No testimonials, no client logos, no quotes, no
+// invented results. The only digits anywhere in this data are the
+// checkable dates (2022, 2023–2024, July 2026) and the verified counts
+// (25 products, 17 teams, 14 block types).
+type CaseNote = {
+  id: string;
+  href: string;
+  artefact: 'nasersalem' | 'hcjohn' | 'niadelta' | 'dealeriq';
+  isDemo: boolean;
+  ar: { name: string; kind: string; summary: string; condition: string; constraint: string; work: string; changed: string; boundary: string; caption: string };
+  en: { name: string; kind: string; summary: string; condition: string; constraint: string; work: string; changed: string; boundary: string; caption: string };
+};
+
+const caseNotes: CaseNote[] = [
+  {
+    id: 'work-nasersalem',
+    href: '',
+    artefact: 'nasersalem',
+    isDemo: false,
+    ar: {
+      name: 'ناصر سالم موتورز · 2022',
+      kind: 'نشاط سيارات — مبيعات ومخزون',
+      summary: 'نظام مبيعات ومخزون شغال كل يوم بدل الدفاتر الورق.',
+      condition: 'المبيعات والمخزون كانوا في دفاتر ورق.',
+      constraint: 'مفيش نظام قائم — البداية من الورق.',
+      work: 'بنينا نظام مبيعات ومخزون (Django + PostgreSQL)، ونقلنا شغل الدفاتر عليه، وبقى شغال في الاستخدام اليومي.',
+      changed: 'الدفاتر الورق اتبدلت بنظام واحد: البيع والمخزون في مكان واحد. مفيش أرقام مقاسة منشورة.',
+      boundary: 'مفيش رابط عام — النظام شغال داخلي عند العميل.',
+      caption: 'البيع والمخزون في نظام واحد — فالبيع بيتسجل والمخزون بيتخصم في نفس المكان.',
+    },
+    en: {
+      name: 'NaserSalem Motors · 2022',
+      kind: 'Car business — sales and stock',
+      summary: 'A sales and inventory system in daily use instead of paper registers.',
+      condition: 'Sales and stock lived in paper registers.',
+      constraint: 'No system in place — the starting point was paper.',
+      work: 'We built a sales and inventory system (Django + PostgreSQL), moved the register work onto it, and it runs in daily use.',
+      changed: 'The paper registers were replaced by one system: sales and stock in one place. No measured figures are published.',
+      boundary: 'No public link — the system runs internally at the client.',
+      caption: 'Sales and stock in one system — a sale is recorded and the stock is deducted in the same place.',
+    },
+  },
+  {
+    id: 'work-hcjohn',
+    href: 'https://hcjohn.com',
+    artefact: 'hcjohn',
+    isDemo: false,
+    ar: {
+      name: 'الأرشيف الحي · hcjohn.com',
+      kind: 'موقع شخصي وأداة نشر — باحث',
+      summary: 'موقع ومحرر محتوى من 14 نوع بلوك؛ صاحبه بينشر من غير ما يلمس كود. شغال من يوليو 2026.',
+      condition: 'محفظة علمية لباحث، لازم تتحدث كل ما ينشر شغل جديد.',
+      constraint: 'صاحب الموقع مش مبرمج — لازم ينشر ويعدّل بنفسه، من غير ما يلمس الكود.',
+      work: 'بنينا الموقع وأداة النشر بمحرر من 14 نوع بلوك — يكتب وينشر ويعدّل من نفس المكان.',
+      changed: 'صاحب الموقع بينشر بنفسه من يوليو 2026 — من غير ما يلمس كود. مفيش أرقام مقاسة منشورة.',
+      boundary: 'الموقع والمحتوى ملك صاحبه — لينو بنت النظام، والقرارات التحريرية بتاعته.',
+      caption: 'النشر ببلوكات جاهزة بدل الكود — فصاحب الموقع ينشر بنفسه، من غير ما يستنى حد.',
+    },
+    en: {
+      name: 'Living Archive · hcjohn.com',
+      kind: 'Personal site and publishing tool — a scholar',
+      summary: 'A site and content editor with 14 block types; its owner publishes without touching code. Live since July 2026.',
+      condition: 'A scholar’s portfolio that has to be updated whenever he publishes new work.',
+      constraint: 'The site’s owner is not a developer — he has to publish and edit on his own, without touching code.',
+      work: 'We built the site and its publishing tool with an editor of 14 block types — he writes, publishes and edits from the same place.',
+      changed: 'The site’s owner has published on his own since July 2026 — without touching code. No measured figures are published.',
+      boundary: 'The site and its content belong to its owner — Lenu built the system; the editorial decisions are his.',
+      caption: 'Publishing with ready-made blocks instead of code — so the site’s owner publishes on his own, without waiting on anyone.',
+    },
+  },
+  {
+    id: 'work-niadelta',
+    href: '',
+    artefact: 'niadelta',
+    isDemo: false,
+    ar: {
+      name: 'نياديلتا · 2023–2024',
+      kind: 'منظمة — بيانات وتقارير متابعة وتقييم',
+      summary: 'خط بيانات وحّد 25 منتج من 17 فريق، ولوحة متابعة اشتغلت عليها تقارير المتابعة والتقييم.',
+      condition: 'بيانات 25 منتج متفرقة في شيتات منفصلة عند 17 فريق — والأرقام بتتعارض بين المصادر.',
+      constraint: 'مفيش مجموعة بيانات واحدة — كل فريق عنده نسخته، ومفيش طريقة تعرف الرقم الصح فين.',
+      work: 'بنينا خط بيانات وحّد البيانات في مجموعة واحدة، بفحوصات تكشف تعارض الأرقام بين المصادر؛ وبعدين بنينا لوحة عمليات وتقارير اتجاهات اعتمدت عليها تقارير المتابعة والتقييم.',
+      changed: 'التقارير بقت تتبني على مجموعة بيانات واحدة بدل 17 شيت — ولما رقمين يتعارضوا، مكان التعارض بيبان. مفيش أرقام مقاسة منشورة.',
+      boundary: 'البيانات والأرقام بتاعة المنظمة — مش معروضة هنا؛ اللي مكتوب هو طبيعة الشغل، مش نتائجه.',
+      caption: 'مجموعة بيانات واحدة بفحص تعارض، بدل 17 شيت منفصل — فلما رقمين يتعارضوا، يبان مكان التعارض بالظبط.',
+    },
+    en: {
+      name: 'NiaDelta · 2023–2024',
+      kind: 'An organisation — data and monitoring & evaluation reporting',
+      summary: 'A data pipeline that consolidated 25 products from 17 teams, and a dashboard the monitoring & evaluation reporting ran on.',
+      condition: 'Data for 25 products scattered across separate sheets held by 17 teams — and the numbers disagreed between sources.',
+      constraint: 'No single dataset — each team had its own sheets, and no way to tell which number was right.',
+      work: 'We built a data pipeline that consolidated the data into one dataset, with checks that catch where numbers disagree between sources; then an operations dashboard and trend reports that the monitoring & evaluation reporting ran on.',
+      changed: 'Reports came to be built on one dataset instead of 17 sheets — and when two numbers disagree, the disagreement shows up. No measured figures are published.',
+      boundary: 'The data and figures belong to the organisation — they are not shown here; what is written is the nature of the work, not its results.',
+      caption: 'One dataset with disagreement checks, instead of 17 separate sheets — so when two numbers disagree, exactly where they disagree shows up.',
+    },
+  },
+  {
+    id: 'work-dealeriq',
+    href: 'https://github.com/ahmedmshazly/dealeriq-platform',
+    artefact: 'dealeriq',
+    isDemo: true,
+    ar: {
+      name: 'DealerIQ',
+      kind: 'منصة معارض سيارات — ديمو ببيانات تجريبية',
+      summary: 'دفتر واحد للطلبات والمخزون، مع تنبؤ بالطلب وتنبيهات عند الخلل. ديمو شغّال ببيانات تجريبية — مش معرض حقيقي.',
+      condition: 'الموقف اللي الديمو بيمثّله: طلبات ومخزون في أماكن مختلفة، والطلب الجاي تخمين.',
+      constraint: 'مفيش عميل حقيقي ولا بيانات حقيقية — كل البيانات تجريبية، والديمو معمول عشان يوري الشكل مش النتيجة.',
+      work: 'بنينا منصة معارض: دفتر واحد للطلبات والمخزون، مع تنبؤ بالطلب، وتنبيهات عند الخلل، وتقييم للعملاء المحتملين.',
+      changed: 'مفيش شغل حقيقي اتغير — الديمو يوري إيه اللي ممكن يتبني لمعرض سيارات، ببيانات تجريبية. مفيش أرقام مقاسة منشورة.',
+      boundary: 'ديمو ببيانات تجريبية — مش معرض حقيقي، ولا أرقامه أرقام حقيقية. الكود مفتوح على GitHub.',
+      caption: 'الدفتر الأول، والتنبؤ بعده — التنبؤ على سجلات متفرقة يبقى تخمين على تخمين.',
+    },
+    en: {
+      name: 'DealerIQ',
+      kind: 'Dealership platform — a demo with synthetic data',
+      summary: 'One ledger for orders and inventory, with demand forecasts and anomaly alerts. A live demo with synthetic data — not a real dealership.',
+      condition: 'The situation the demo models: orders and stock in different places, and next month’s demand a guess.',
+      constraint: 'No real client and no real data — all the data is synthetic, and the demo exists to show the shape, not a result.',
+      work: 'We built a dealership platform: one ledger for orders and inventory, with demand forecasts, anomaly alerts, and lead scoring.',
+      changed: 'No real business changed — the demo shows what could be built for a dealership, with synthetic data. No measured figures are published.',
+      boundary: 'A demo with synthetic data — not a real dealership, and its numbers are not real numbers. The code is open on GitHub.',
+      caption: 'The ledger first, the forecast after — a forecast on scattered records is a guess on a guess.',
+    },
+  },
+];
 
 function statusText(c: Copy, status: string) {
   if (status === 'new') return c.statusNew;
@@ -625,6 +801,14 @@ export default function App() {
   // reduced motion there is no FLIP at all — the row opens instantly.
   const [openDemo, setOpenDemo] = useState<string | null>(null);
   const demoListRef = useRef<HTMLDivElement | null>(null);
+
+  // Slice 10 — case notes: one open row at a time, like the demo index,
+  // but with no FLIP (four rows, short list — the row opens in place and
+  // the detail fades up 200ms; under reduced motion it opens instantly).
+  const [openCase, setOpenCase] = useState<string | null>(null);
+  function toggleCase(id: string) {
+    setOpenCase((cur) => (cur === id ? null : id));
+  }
   const demoFlipFirstRef = useRef(new Map<string, number>());
   const demoFlipAnimsRef = useRef<Animation[]>([]);
   const reducedMotion = useReducedMotion();
@@ -1066,17 +1250,61 @@ export default function App() {
             </div>
           </section>
 
-          <section id="work" className="wrap section">
-            <h2>{c.workTitle}</h2>
-            <p>{c.workIntro}</p>
-            <div className="case-grid">
-              {c.work.map(([t, d, href], i) => (
-                <article key={t} id={workIds[i]}>
-                  <h3>{t}</h3>
-                  <p>{d}</p>
-                  {href ? <a href={href} target="_blank" rel="noreferrer">{href.includes('github') ? c.viewCode : c.viewLive} ↗</a> : <small>{c.noPublicLink}</small>}
-                </article>
-              ))}
+          {/* Slice 10 — Proof of work, case notes in the Accumentum format
+              (DESIGN.md §4.1.6, §7 slice 10; RESEARCH_DESIGN principle 2.1).
+              The 2×2 card grid is DELETED as a pattern: the notes are a
+              typographic list (name / kind / one line / honesty label, in
+              text columns), and expanding a row reveals the artefact and
+              the full note — condition, constraint, work owned, what
+              changed, boundary — plus the decision caption. Each note
+              keeps its stable slice-7 id (services link here). The
+              Sohag-newness line appears once, plainly, in the design's
+              own words (§4.1.6). DealerIQ is labelled "live demo ·
+              synthetic data" on its row, not in a footnote. The section
+              keeps id="work" and its nav position. */}
+          <section id="work" className="wrap section work" aria-labelledby="work-title">
+            <p className="work-eyebrow"><AntennaMark />{c.workEyebrow}</p>
+            <h2 id="work-title">{c.workTitle}</h2>
+            <p className="work-intro">{c.workIntro}</p>
+            <p className="work-newness">{c.workNewness}</p>
+            <div className="case-list">
+              {caseNotes.map((n) => {
+                const t = lang === 'ar' ? n.ar : n.en;
+                const open = openCase === n.id;
+                return (
+                  <article key={n.id} className="case-row" id={n.id} data-case-row={n.id}>
+                    <button type="button" className="case-row-head" aria-expanded={open} aria-controls={'case-detail-' + n.id} onClick={() => toggleCase(n.id)}>
+                      <span className="case-row-text">
+                        <span className="case-row-name">{t.name}<span className="case-row-go" aria-hidden="true"> ↗</span></span>
+                        <span className="case-row-kind">{t.kind}</span>
+                        <span className="case-row-summary">{t.summary}</span>
+                        <span className="case-row-label">{n.isDemo ? c.workDemoLabel : ''}</span>
+                      </span>
+                      <span className="case-row-chevron" aria-hidden="true" />
+                    </button>
+                    <div className="case-detail" id={'case-detail-' + n.id} hidden={!open}>
+                      <div className="case-detail-grid">
+                        <figure className="case-artefact">
+                          <CaseArtefact kind={n.artefact} />
+                          <figcaption className="case-caption"><span>{c.workDecisionLabel} </span>{t.caption}</figcaption>
+                        </figure>
+                        <div className="case-note">
+                          <dl className="case-fields">
+                            <div className="case-field"><dt className="case-field-label">{c.workCondition}</dt><dd>{t.condition}</dd></div>
+                            <div className="case-field"><dt className="case-field-label">{c.workConstraint}</dt><dd>{t.constraint}</dd></div>
+                            <div className="case-field"><dt className="case-field-label">{c.workOwned}</dt><dd>{t.work}</dd></div>
+                            <div className="case-field"><dt className="case-field-label">{c.workChanged}</dt><dd>{t.changed}</dd></div>
+                            <div className="case-field"><dt className="case-field-label">{c.workBoundary}</dt><dd>{t.boundary}</dd></div>
+                          </dl>
+                          <p className="case-link">
+                            {n.href ? <a href={n.href} target="_blank" rel="noreferrer">{n.href.includes('github') ? c.viewCode : c.viewLive} ↗</a> : <small>{c.noPublicLink}</small>}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </section>
 

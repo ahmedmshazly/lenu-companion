@@ -1,0 +1,228 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync, readdirSync, existsSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+// Slice 10 — proof of work, case notes in the Accumentum format
+// (DESIGN.md §7 slice 10, §4.1.6, §5.3; RESEARCH_DESIGN principle 2.1;
+// RESEARCH_CONTENT_COMMERCIAL §7; FEATURE_PLAN.md §F3; identity audit).
+// The 2×2 card grid is DELETED as a pattern: the four notes are a
+// typographic list, and expanding a row reveals the artefact and the full
+// note — condition → constraint → work owned → what changed → boundary —
+// plus one artefact and a caption naming the decision. Only verified real
+// work, from FEATURE_PLAN.md §F3 and the identity audit; DealerIQ is
+// labelled as a demo with synthetic data, never presented as a client.
+// The Sohag newness is stated once, plainly, in the design's own words.
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SRC = join(ROOT, 'apps/marketing/src');
+const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
+const css = cssFiles
+  .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
+  .join('\n');
+
+function caseNotesSource() {
+  const m = app.match(/const caseNotes:\s*CaseNote\[\]\s*=\s*\[([\s\S]*?)\n\];/);
+  assert.ok(m, 'caseNotes array not found in App.tsx');
+  return m[1];
+}
+
+function workCopyValues() {
+  // Every work* string value in both language blocks of the copy object.
+  const values = [...app.matchAll(/work[A-Z]\w*:\s*'([^']*)'/g)].map((m) => m[1]);
+  assert.ok(values.length > 0, 'no work* copy keys found in App.tsx');
+  return values;
+}
+
+const EXPECTED_IDS = ['work-nasersalem', 'work-hcjohn', 'work-niadelta', 'work-dealeriq'];
+
+test('the 2×2 card grid is gone (source + CSS)', () => {
+  assert.ok(!app.includes('className="case-grid"'), 'old .case-grid markup remains in App.tsx');
+  assert.ok(!app.includes('c.work.map'), 'old work tuple rendering remains in App.tsx');
+  // The old bare `c.work` tuple is gone; `c.workTitle`, `c.workIntro` and
+  // the other work* keys are the new section chrome, so match on a word
+  // boundary (a bare `c.work` would also match `c.workTitle`).
+  assert.ok(!/\bc\.work\b/.test(app), 'old work tuple array remains referenced in App.tsx');
+  assert.ok(!app.includes('const workIds'), 'old workIds const remains in App.tsx');
+  // `.case-grid` as a bare class selector (not followed by a word char or
+  // hyphen, so a comment mention does not trip it) must be gone from CSS.
+  assert.ok(!/\.case-grid(?![\w-])/.test(css), 'old .case-grid rules remain in the marketing CSS');
+  // The shared Phase 2 rules now belong to the notes list alone.
+  assert.ok(css.includes('.post-list article{'), 'post-list rules must survive the case-grid deletion');
+});
+
+test('four stable work-* ids exist and services still link to them', () => {
+  const src = caseNotesSource();
+  const ids = [...src.matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(ids, EXPECTED_IDS, 'case-note ids must be the slice-7 anchors, in order');
+  for (const id of EXPECTED_IDS) {
+    assert.ok(app.includes(`id={n.id}`), 'case-note articles must carry their id');
+    // Each service links to the case note that proves it (slice 7).
+    assert.ok(app.includes(`caseNote: '${id}'`), `no service links to ${id}`);
+    // The anchor is rendered on the article itself.
+    assert.ok(app.includes('className="case-row" id={n.id}'), 'case-note id must be on the row article');
+  }
+  assert.ok(app.includes('id="work"'), 'the #work anchor must remain');
+  assert.ok(app.includes("'work'"), 'work must remain in the section ids / nav');
+  assert.ok(app.includes('className="wrap section work"'), 'the work section must keep its section wrapper');
+  assert.ok(app.includes('aria-labelledby="work-title"'), 'the work section must label its heading');
+});
+
+test('every note has the full Accumentum structure in both languages', () => {
+  const src = caseNotesSource();
+  // Both languages present for every note, in the same order.
+  const langBlocks = [...src.matchAll(/\b(ar|en):\s*\{/g)].map((m) => m[1]);
+  assert.deepEqual(langBlocks, ['ar', 'en', 'ar', 'en', 'ar', 'en', 'ar', 'en']);
+  for (const field of ['name:', 'kind:', 'summary:', 'condition:', 'constraint:', 'work:', 'changed:', 'boundary:', 'caption:']) {
+    assert.equal((src.match(new RegExp(`\\b${field}`, 'g')) || []).length, 8, `every note needs ${field} in both languages`);
+  }
+  // The five fields render as a labelled definition list, one per note.
+  for (const label of ['workCondition', 'workConstraint', 'workOwned', 'workChanged', 'workBoundary']) {
+    assert.ok(app.includes(`{c.${label}}`), `${label} must render in the note`);
+    assert.ok((app.match(new RegExp(`className="case-field-label">\\{c\\.${label}\\}`, 'g')) || []).length === 1, `${label} must label exactly one field`);
+  }
+  assert.equal((app.match(/className="case-field"/g) || []).length, 5, 'each note renders exactly five labelled fields');
+  // One artefact + one decision caption per note.
+  assert.ok(app.includes('<CaseArtefact kind={n.artefact} />'), 'each note must render its artefact');
+  assert.ok(app.includes('className="case-caption"'), 'each note must render its decision caption');
+  assert.ok(app.includes('{c.workDecisionLabel}'), 'the decision caption must carry its label');
+  for (const kind of ['nasersalem', 'hcjohn', 'niadelta', 'dealeriq']) {
+    assert.ok(src.includes(`artefact: '${kind}'`), `no note uses the ${kind} artefact`);
+  }
+});
+
+test('each note links to the live thing or states no public link', () => {
+  const src = caseNotesSource();
+  assert.ok(src.includes("href: 'https://hcjohn.com'"), 'hcjohn must link its live site');
+  assert.ok(src.includes("href: 'https://github.com/ahmedmshazly/dealeriq-platform'"), 'DealerIQ must link its repo');
+  assert.equal((src.match(/href: ''/g) || []).length, 2, 'NaserSalem and NiaDelta must have no public link');
+  // The render shows the link (live vs code) or the explicit no-link line.
+  assert.ok(app.includes("n.href.includes('github') ? c.viewCode : c.viewLive"), 'live/code link labels must render from the href');
+  assert.ok(app.includes('{c.noPublicLink}'), 'the no-public-link line must render');
+  assert.ok(app.includes('target="_blank" rel="noreferrer"'), 'external case-note links must open safely');
+});
+
+test('DealerIQ is labelled as a demo with synthetic data, on the note', () => {
+  const src = caseNotesSource();
+  assert.equal((src.match(/isDemo: true/g) || []).length, 1, 'exactly one note may be a demo');
+  assert.ok(src.includes("isDemo: true"), 'DealerIQ must be the demo note');
+  // The label is in both languages and renders on the row (not a footnote).
+  for (const label of ['ديمو شغّال · بيانات تجريبية', 'Live demo · synthetic data']) {
+    assert.ok(app.includes(label), `DealerIQ label missing: ${label}`);
+  }
+  assert.ok(app.includes('{n.isDemo ? c.workDemoLabel : \'\'}'), 'the demo label must render on the row');
+  // Its condition is framed as the situation the demo models — never as
+  // a real business's story.
+  assert.ok(src.includes('الموقف اللي الديمو بيمثّله'), 'DealerIQ condition must say it models a situation');
+  assert.ok(src.includes('The situation the demo models'), 'English DealerIQ condition must say it models a situation');
+  // Its boundary repeats the label; its changed field says no real
+  // business changed.
+  assert.ok(src.includes('مفيش شغل حقيقي اتغير'), 'DealerIQ must state no real business changed');
+  assert.ok(src.includes('No real business changed'), 'English DealerIQ must state no real business changed');
+});
+
+test('Sohag newness stated once, plainly, in the design’s own words', () => {
+  const values = workCopyValues();
+  const arNewness = 'في سوهاج إحنا في البداية: أول عملاء سوهاج بيتبنوا دلوقتي، وعشان كده كل عميل بياخد اهتمام حقيقي، وديمو معمول لنشاطه قبل أي قرار.';
+  const enNewness = 'In Sohag we are at the start: our first Sohag businesses are being built now, which is why each one gets real attention — and a demo built for their business before any decision.';
+  assert.ok(app.includes(arNewness), 'Arabic Sohag-newness line must be the design’s sentence');
+  assert.ok(app.includes(enNewness), 'English Sohag-newness line must be the genuine version');
+  // Once: the sentence appears exactly once per language, in its own line.
+  assert.equal(app.split(arNewness).length - 1, 1, 'Arabic newness line must appear exactly once');
+  assert.equal(app.split(enNewness).length - 1, 1, 'English newness line must appear exactly once');
+  assert.ok(app.includes('className="work-newness"'), 'the newness line must render as its own line');
+  assert.ok(!app.includes('عملاؤنا في سوهاج'), 'never "our clients in Sohag"');
+  // No city-origin claim about Ahmed anywhere in the work copy.
+  for (const v of values) {
+    for (const s of ['from Sohag', 'from Asyut', 'من سوهاج', 'من أسيوط']) {
+      assert.ok(!v.includes(s), `origin claim in work copy: ${s}`);
+    }
+  }
+});
+
+test('numeral audit: only checkable dates and verified counts', () => {
+  const src = caseNotesSource();
+  const values = workCopyValues();
+  const text = src + '\n' + values.join('\n');
+  const digits = [...text.matchAll(/\d+/g)].map((m) => m[0]).sort();
+  // Dates: 2022 (NaserSalem), 2023–2024 (NiaDelta), July 2026 (hcjohn).
+  // Counts, all verified in the identity audit: 25 products, 17 teams,
+  // 14 block types. Nothing else here is counted, measured or priced.
+  // (2023–2024 contributes '2023' and '2024'; the en dash is not a digit.)
+  assert.deepEqual(
+    digits,
+    ['14', '14', '14', '14', '17', '17', '17', '17', '17', '17', '17', '17', '2022', '2022', '2023', '2023', '2024', '2024', '2026', '2026', '2026', '2026', '25', '25', '25', '25'],
+    `no invented numbers allowed in case-note copy; found digits: ${digits.join(', ')}`,
+  );
+  // Every "what changed" states plainly that no measured figures exist.
+  assert.equal((src.match(/مفيش أرقام مقاسة منشورة\./g) || []).length, 4, 'each Arabic note must state no measured figures are published');
+  assert.equal((src.match(/No measured figures are published\./g) || []).length, 4, 'each English note must state no measured figures are published');
+});
+
+test('editorial composition: typographic list, 12-column detail, hairlines', () => {
+  assert.ok(css.includes('.case-list{border-top:1px solid var(--color-line)'), 'the case list must start with a hairline rule');
+  assert.ok(css.includes('.case-row{border-bottom:1px solid var(--color-line)'), 'rows must be separated by hairline rules');
+  assert.ok(css.includes('.case-detail-grid{display:grid;grid-template-columns:repeat(12,1fr)'), 'the detail must be a 12-column grid');
+  assert.ok(css.includes('.case-artefact{grid-column:1/8'), 'the artefact must span 7/12 at the reading edge');
+  assert.ok(css.includes('.case-note{grid-column:9/13'), 'the note must span 4/12, offset by one quiet column');
+  assert.ok(css.includes('.case-field{border-top:1px solid var(--color-line)'), 'note fields must be separated by hairlines');
+  assert.ok(css.includes('.case-caption{'), 'the decision caption must be styled');
+  assert.ok(!/\.case-row\{[^}]*border:1px solid/.test(css), 'no case row may be a bordered card');
+  assert.ok(!/\.case-artefact\{[^}]*border:1px solid/.test(css), 'no artefact may be a bordered card');
+  assert.ok(!/\.case-note\{[^}]*border:1px solid/.test(css), 'no note may be a bordered card');
+  // One column on phone: the row text and the detail both stack.
+  assert.ok(css.includes('.case-row-text{grid-template-columns:1fr'), 'row text must stack at 880px');
+  assert.ok(css.includes('.case-detail-grid{grid-template-columns:1fr'), 'detail must stack at 880px');
+});
+
+test('expanding rows reveal the artefact and the full note', () => {
+  assert.ok(app.includes('const [openCase, setOpenCase] = useState<string | null>(null)'), 'case-note open state must exist');
+  assert.ok(app.includes('function toggleCase(id: string)'), 'case-note toggle must exist');
+  assert.ok(app.includes('className="case-row-head" aria-expanded={open}'), 'row head must expose its expanded state');
+  assert.ok(app.includes("aria-controls={'case-detail-' + n.id}"), 'row head must control its detail');
+  assert.ok(app.includes('className="case-detail" id={\'case-detail-\' + n.id} hidden={!open}'), 'the detail must hide until its row opens');
+  assert.ok(app.includes('className="case-row-chevron"'), 'rows must carry the expansion chevron');
+});
+
+test('artefacts: one original code-drawn SVG per note, one coral accent each', () => {
+  const files = {
+    nasersalem: 'CaseNaserSalem.tsx',
+    hcjohn: 'CaseHcjohn.tsx',
+    niadelta: 'CaseNiaDelta.tsx',
+    dealeriq: 'CaseDealeriq.tsx',
+  };
+  for (const [kind, file] of Object.entries(files)) {
+    const p = join(SRC, 'components/illustrations', file);
+    assert.ok(existsSync(p), `artefact illustration missing: ${file}`);
+    const svg = readFileSync(p, 'utf8');
+    assert.ok(svg.includes('aria-hidden="true"'), `${file} must be decorative`);
+    assert.ok(svg.includes('viewBox="0 0 200 160"'), `${file} must use the shared viewBox`);
+    // Exactly one coral accent per illustration (the discipline in
+    // DESIGN.md §2.5: a single-colour ink drawing with one coral accent).
+    assert.equal((svg.match(/#E75A3D/g) || []).length, 1, `${file} must have exactly one coral accent`);
+    assert.ok(svg.includes('#29282D'), `${file} must be drawn in ink`);
+    // The switch covers the kind: an explicit branch, or the default
+    // return for the last kind (dealeriq — same shape as ServiceArt).
+    if (kind === 'dealeriq') {
+      assert.ok(app.includes('return <CaseDealeriqIllustration />'), 'CaseArtefact must return the DealerIQ artefact by default');
+    } else {
+      assert.ok(app.includes(`if (kind === '${kind}')`), `CaseArtefact must switch on ${kind}`);
+    }
+  }
+  assert.ok(app.includes("import CaseNaserSalemIllustration from './components/illustrations/CaseNaserSalem'"), 'NaserSalem illustration must be imported');
+  assert.ok(app.includes("import CaseDealeriqIllustration from './components/illustrations/CaseDealeriq'"), 'DealerIQ illustration must be imported');
+});
+
+test('no invented social proof in the work section', () => {
+  const src = caseNotesSource();
+  const values = workCopyValues();
+  const text = src + '\n' + values.join('\n');
+  assert.ok(!/%/.test(text), 'no percentages in case-note copy');
+  // Scoped to the notes themselves: the section intro legitimately says
+  // "no testimonials we cannot show you" — the word there is a denial,
+  // not a claim. The notes must contain no testimonial at all.
+  assert.ok(!/testimonial/i.test(src), 'no testimonials in case-note copy');
+  assert.ok(!/الأفضل|الأول في|روّاد/.test(text), 'no un-evidenced superlatives in case-note copy');
+});

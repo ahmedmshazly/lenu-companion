@@ -160,19 +160,19 @@ details p{color:var(--color-text-muted)}
 /* --- Phase 2: proof of work, notes, founder, enquiry ---
  * (Slice 6 deleted the demo gallery from this block: .demo-grid /
  * .demo-card are gone — the demos are a typographic index now, styled in
- * the Slice 6 block at the end of this file.) */
-.case-grid article,.post-list article{border:1px solid var(--color-line);border-radius:20px;background:var(--color-surface-card);padding:24px;display:flex;flex-direction:column}
-.case-grid h3,.post-list h3{margin:0 0 8px}
-.case-grid p,.post-list p{color:var(--color-text-muted);font-size:14px}
-.case-grid small{color:var(--color-text-muted);font-size:12px}
-.case-grid a{color:var(--color-text-action);font-weight:700;margin-top:auto;padding-top:12px}
-.case-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:25px}
+ * the Slice 6 block at the end of this file. Slice 10 deleted the case-note
+ * grid from this block: .case-grid is gone — the case notes are a
+ * typographic list now, styled in the Slice 10 block at the end of this
+ * file.) */
+.post-list article{border:1px solid var(--color-line);border-radius:20px;background:var(--color-surface-card);padding:24px;display:flex;flex-direction:column}
+.post-list h3{margin:0 0 8px}
+.post-list p{color:var(--color-text-muted);font-size:14px}
 .post-list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:25px}
 .post-list button{margin-top:auto;align-self:flex-start}
 /* SLICE 2 NOTE: .plain (the "read more" button in the notes list) had no
  * rule in the old CSS, so it rendered with native browser button chrome.
  * This is the site's text-link treatment (action, bold, no background or
- * border) — the same treatment .case-grid a already uses. (Slice 6 deleted
+ * border) — the same treatment the case-note links use. (Slice 6 deleted
  * .demo-card, the other half of the original reference.) */
 .plain{background:none;border:0;padding:0;color:var(--color-text-action);font:inherit;font-weight:700;cursor:pointer;text-align:start}
 .contact-block{display:grid;grid-template-columns:170px 1fr;gap:40px;align-items:center;background:var(--color-surface-peach);border-radius:30px;padding:40px;margin-bottom:30px}
@@ -187,7 +187,7 @@ details p{color:var(--color-text-muted)}
 .comment{border-bottom:1px solid var(--color-line);padding:14px 0}
 .comment p{margin:6px 0 0}
 @media(max-width:880px){
-  .case-grid,.post-list{grid-template-columns:1fr}
+  .post-list{grid-template-columns:1fr}
   .contact-block{grid-template-columns:1fr;padding:25px;gap:10px}
   .contact-block img{width:100px}
 }
@@ -430,3 +430,72 @@ details p{color:var(--color-text-muted)}
 .enquiry-success-ref strong{font-size:22px}
 .enquiry-noapi{border:1px solid var(--color-line);border-radius:20px;background:var(--color-surface-peach);padding:24px}
 .enquiry-noapi p{margin:0 0 16px}
+
+/* --- Slice 10: Proof of work — case notes (DESIGN.md §7 slice 10,
+ * §4.1.6, §2.1; RESEARCH_DESIGN principle 2.1) ---
+ * The 2×2 card grid (.case-grid) is deleted as a pattern. The four notes
+ * are a typographic list — name / kind / one line / honesty label in text
+ * columns, separated by hairline rules, no borders, no backgrounds, no
+ * shadows — and expanding a row reveals the artefact and the full note.
+ * The row is the affordance (DESIGN.md §3.3): on hover the row warms to
+ * peach at 50%, the note name underlines, and the open arrow appears
+ * (hidden at rest). The chevron is drawn with physical borders on purpose:
+ * the glyph is a symmetric down-pointing "v", so no RTL mirror rule
+ * applies to it. Inside the expanded detail, the editorial 12-column
+ * layout (DESIGN.md §2.1): artefact 7/12 at the reading edge, note 4/12
+ * offset by one quiet column. The note is a definition list — one labelled
+ * line per Accumentum field (condition, constraint, work owned, what
+ * changed, boundary) — and the artefact is a figure whose caption names
+ * the decision, under its own hairline, mirroring the process captions.
+ * The Sohag-newness line is a narrow 4/12-style line of its own, set apart
+ * by a hairline above it (DESIGN.md §2.1). Spacing is multiples of the
+ * 30px rhythm unit (tokens.css). Existing 880px / 540px breakpoints only —
+ * no new breakpoint. */
+.work{border-top:1px solid var(--color-line)}
+.work-eyebrow{display:flex;align-items:center;gap:var(--space-3);font-size:11px;font-weight:800;color:var(--color-text-action);margin:0 0 var(--space-5)}
+[dir=rtl] .work-eyebrow{letter-spacing:0}
+.work-intro{max-width:640px}
+.work-newness{max-width:560px;margin:var(--space-6) 0 0;border-top:1px solid var(--color-line);padding-top:var(--space-5);font-size:var(--font-size-lede);line-height:var(--line-height-body-tight)}
+.case-list{border-top:1px solid var(--color-line);margin-top:var(--space-7)}
+.case-row{border-bottom:1px solid var(--color-line)}
+.case-row-head{display:flex;align-items:flex-start;gap:var(--space-5);width:100%;padding-block:var(--space-5);background:none;border:0;text-align:start;cursor:pointer;color:inherit}
+.case-row-head:hover{background-color:color-mix(in srgb,var(--color-surface-peach) 50%,transparent)}
+.case-row-head:hover .case-row-name{text-decoration:underline;text-underline-offset:4px}
+.case-row-text{display:grid;grid-template-columns:minmax(160px,2fr) minmax(0,2fr) minmax(0,3fr) minmax(0,2fr);gap:var(--space-5);flex:1;min-width:0;align-items:baseline}
+.case-row-name{font-size:var(--font-size-lede);font-weight:700;line-height:var(--line-height-body-tight)}
+.case-row-go{opacity:0;transition:opacity var(--motion-micro) var(--ease-enter)}
+.case-row-head:hover .case-row-go,.case-row-head:focus-visible .case-row-go{opacity:1}
+.case-row-kind{font-size:15px;color:var(--color-text-muted);line-height:var(--line-height-caption)}
+.case-row-summary{font-size:15px;color:var(--color-text-muted);line-height:var(--line-height-caption)}
+.case-row-label{font-size:12px;color:var(--color-text-muted);line-height:var(--line-height-caption)}
+.case-row-chevron{flex:none;width:10px;height:10px;margin-top:8px;border-right:2px solid var(--color-text-muted);border-bottom:2px solid var(--color-text-muted);transform:rotate(45deg);transition:transform var(--motion-fast) var(--ease-calm)}
+.case-row-head[aria-expanded="true"] .case-row-chevron{transform:rotate(225deg)}
+.case-detail{padding-bottom:var(--space-6)}
+.case-detail-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--space-6);margin-top:var(--space-5)}
+.case-artefact{grid-column:1/8;margin:0;min-width:0}
+.case-artefact svg{display:block;width:100%;max-width:420px;height:auto}
+.case-note{grid-column:9/13;min-width:0}
+.case-fields{list-style:none;margin:0;padding:0}
+.case-field{border-top:1px solid var(--color-line);padding-block:var(--space-3)}
+.case-field:first-child{border-top:0;padding-top:0}
+.case-field-label{display:block;font-size:11px;font-weight:800;color:var(--color-text-action);margin:0 0 var(--space-2)}
+[dir=rtl] .case-field-label{letter-spacing:0}
+.case-field dd{margin:0;font-size:15px;line-height:var(--line-height-caption)}
+.case-caption{font-size:14px;color:var(--color-text-muted);line-height:var(--line-height-caption);margin:var(--space-5) 0 0;border-top:1px solid var(--color-line);padding-top:var(--space-4);max-width:420px}
+.case-caption span{font-weight:700;color:var(--color-text-ink)}
+.case-link{margin:var(--space-5) 0 0}
+.case-link a{color:var(--color-text-action);font-weight:700}
+.case-link small{color:var(--color-text-muted);font-size:12px}
+/* The expanded detail fades up 200ms (Tier 2 soften, DESIGN.md §3.5).
+ * Under reduced motion the global kill-switch in motion.css removes it,
+ * and the row opens instantly there. */
+@media(prefers-reduced-motion:no-preference){
+  .case-detail{animation:case-detail-in var(--motion-fast) var(--ease-enter) 1}
+}
+@keyframes case-detail-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:880px){
+  .case-row-text{grid-template-columns:1fr;gap:var(--space-2)}
+  .case-detail-grid{grid-template-columns:1fr}
+  .case-artefact,.case-note{grid-column:1/-1}
+  .case-artefact svg{max-width:340px}
+}
