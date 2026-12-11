@@ -245,3 +245,26 @@ test('the guide keeps its motion toggle and its honesty labels', () => {
   assert.ok(!companionCss.includes('lenu-character'), 'companion.css still has dead Character rules');
   assert.ok(!companionCss.includes('mood-'), 'companion.css still has dead mood rules');
 });
+
+test('the guide panel heading has no letter-spacing in Arabic', () => {
+  // PLAN.md §5 Phase Q leftover — guide letter-spacing check
+  // (2026-12-11): .lg-copy h2 sets letter-spacing:-.025em, which is
+  // fine tight tracking in Latin but breaks Arabic letter joins — the
+  // site rule (base.css) is that tracking is never a design device in
+  // Arabic, and every other tracker is zeroed under [dir="rtl"]. The
+  // guide h2 was the one missed: its rule lives in companion.css, not
+  // components.css, so the components.css RTL pass never saw it.
+  // Latin keeps its tight tracking; Arabic gets letter-spacing:0.
+  assert.ok(
+    companionCss.includes('.lg-copy h2{font-size:20px!important;letter-spacing:-.025em;'),
+    'guide h2 lost its Latin tracking — the base rule changed unexpectedly'
+  );
+  assert.ok(
+    /\[dir=rtl\]\s*\.lg-copy h2\s*\{\s*letter-spacing:\s*0\s*\}/.test(companionCss),
+    'companion.css has no [dir=rtl] rule zeroing letter-spacing on .lg-copy h2 — Arabic guide headings get tracking and break letter joins'
+  );
+  // The guide h2 must stay the only letter-spacing declaration in
+  // companion.css, so a future tracker cannot sneak in unnoticed.
+  const trackers = companionCss.match(/letter-spacing\s*:/g) || [];
+  assert.equal(trackers.length, 2, `expected exactly 2 letter-spacing declarations in companion.css (base + RTL zero), found ${trackers.length}`);
+});

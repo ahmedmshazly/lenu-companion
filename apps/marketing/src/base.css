@@ -23,9 +23,11 @@ body{margin:0}
  * RESEARCH_MOTION_ENGINEERING §3):
  * - letter-spacing: 0 on Arabic. Arabic letterforms join; any tracking
  *   breaks the joins, so tracking is never a design device in Arabic.
- *   Set on the document so it inherits everywhere; the four elements that
- *   set their own letter-spacing (eyebrow, hero h1, h2, price figures) are
- *   zeroed again under [dir="rtl"] in components.css.
+ *   Set on the document so it inherits everywhere; the five elements that
+ *   set their own letter-spacing (eyebrow, hero h1, h2, price figures)
+ *   are zeroed again under [dir="rtl"] in components.css — and the
+ *   guide panel h2 (.lg-copy h2) is zeroed under [dir="rtl"] in
+ *   companion.css, where its tracking lives.
  * - Unitless line-heights only (see --line-height-* in tokens.css).
  * - Never text-transform: uppercase as a design device for Arabic, never
  *   text-align: justify for Arabic, never per-letter animation (later slices).
