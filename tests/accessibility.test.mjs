@@ -20,6 +20,7 @@ const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const hero = readFileSync(join(SRC, 'components/HeroSection.tsx'), 'utf8');
 const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
+const demos = readFileSync(join(SRC, 'components/DemosSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const header = readFileSync(join(SRC, 'components/SiteHeader.tsx'), 'utf8');
 const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
@@ -230,8 +231,9 @@ test('headings: one h1 per view, no skipped levels, no h4-h6', () => {
   // Every section heading is an h2; sub-sections are h3.
   // (App.tsx split step 7: the FAQ + founder sections live in their
   // components now, so the id check covers App.tsx + both files.
-  // App.tsx split step 8: same for the hero + pain sections.)
-  const sections = app + hero + pain + faq + founder;
+  // App.tsx split step 8: same for the hero + pain sections.
+  // App.tsx split step 9: same for the demos section.)
+  const sections = app + hero + pain + demos + faq + founder;
   for (const id of ['demos', 'services', 'work', 'process', 'pricing', 'notes', 'faq', 'founder', 'contact']) {
     assert.ok(sections.includes(`id="${id}"`), `the #${id} section must exist`);
   }
@@ -267,8 +269,9 @@ test('images and icons: alt text on every image, aria-hidden on every decorative
   // this slice — a screen reader would otherwise announce "north east
   // arrow" inside the link name). (App.tsx split step 8: the hero +
   // pain arrows live in their components now, so the scan covers
-  // App.tsx + both files.)
-  for (const line of (app + hero + pain).split('\n')) {
+  // App.tsx + both files. App.tsx split step 9: same for the demos
+  // arrows.)
+  for (const line of (app + hero + pain + demos).split('\n')) {
     if (line.includes('↗')) assert.ok(line.includes('aria-hidden'), `bare ↗ announced to screen readers: ${line.trim().slice(0, 100)}`);
   }
   // The mascot is decorative: aria-hidden, state mirrored by real text.

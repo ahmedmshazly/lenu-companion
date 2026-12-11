@@ -16,6 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
+const demos = readFileSync(join(SRC, 'components/DemosSection.tsx'), 'utf8');
 const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
@@ -158,8 +159,10 @@ test('section heads vary: work quiet, pricing inverted, FAQ big-statement', () =
   assert.ok(css.includes('.faq h2{font-size:clamp(34px,4.5vw,56px)}'), 'FAQ h2 is not the big-statement scale');
   // The other heads are untouched: demos, services, process, notes,
   // founder still use the eyebrow + mark + h2 pattern.
-  // (App.tsx split step 7: the founder head lives in FounderSection.tsx.)
-  for (const cls of ['demo-eyebrow', 'services-eyebrow', 'process-eyebrow', 'notes-eyebrow']) {
+  // (App.tsx split step 7: the founder head lives in FounderSection.tsx.
+  // App.tsx split step 9: the demos head lives in DemosSection.tsx.)
+  assert.ok(demos.includes('className="demo-eyebrow"'), 'demo-eyebrow changed — only work, pricing and FAQ heads vary in this slice');
+  for (const cls of ['services-eyebrow', 'process-eyebrow', 'notes-eyebrow']) {
     assert.ok(app.includes(`className="${cls}"`), `${cls} changed — only work, pricing and FAQ heads vary in this slice`);
   }
   assert.ok(founder.includes('className="founder-eyebrow"'), 'founder-eyebrow changed — only work, pricing and FAQ heads vary in this slice');

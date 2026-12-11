@@ -16,6 +16,7 @@ const PUBLIC = join(ROOT, 'apps/marketing/public');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const faqSection = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founderSection = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
+const demosSection = readFileSync(join(SRC, 'components/DemosSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 const indexHtml = readFileSync(join(ROOT, 'apps/marketing/index.html'), 'utf8');
@@ -214,8 +215,11 @@ test('nav is the 5-item DESIGN §4.2 nav, in page order, in both languages', () 
   const homeMain = app.indexOf('<main id="main"');
   assert.ok(homeMain > 0, 'home <main> not found');
   // (App.tsx split step 7: the FAQ section lives in FaqSection.tsx now —
-  // expand the mount so the order check still sees it in page order.)
-  const home = app.slice(homeMain).replace('<FaqSection c={c} whatsapp={whatsapp} />', faqSection);
+  // expand the mount so the order check still sees it in page order.
+  // App.tsx split step 9: same for the demos section.)
+  const home = app.slice(homeMain)
+    .replace('<FaqSection c={c} whatsapp={whatsapp} />', faqSection)
+    .replace('<DemosSection c={c} lang={lang} openDemo={openDemo} onToggleDemo={toggleDemo} demoListRef={demoListRef} />', demosSection);
   const positions = EXPECTED_NAV.map((id) => {
     const p = home.indexOf(`<section id="${id}"`);
     assert.ok(p > 0, `section #${id} not found in the home view`);

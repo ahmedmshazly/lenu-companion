@@ -7,10 +7,11 @@ import HeroSection from './components/HeroSection';
 import PainSection from './components/PainSection';
 import ServiceArt from './components/ServiceArt';
 import CaseArtefact from './components/CaseArtefact';
+import DemosSection from './components/DemosSection';
 import SiteFooter from './components/SiteFooter';
 import SiteHeader from './components/SiteHeader';
 import { sectorLabel, enquirySectors, type Sector } from './lib/sectors';
-import { whatsapp, whatsappNumber, demoWhatsApp, engagementWhatsApp } from './lib/whatsapp';
+import { whatsapp, whatsappNumber, engagementWhatsApp } from './lib/whatsapp';
 import { statusText } from './lib/status';
 import { useLanguage } from './useLanguage';
 import { useReducedMotion, setMotionPreference } from './lib/useReducedMotion';
@@ -18,7 +19,7 @@ import { useReveal } from './lib/useReveal';
 import { normalizeEgyptianPhone } from './lib/phone';
 import { validateEnquiry, enquiryFieldError, type EnquiryErrors } from './lib/enquiry-validation';
 import { copy, type Copy } from './lib/copy';
-import { demos, services, caseNotes, type Service, type CaseNote } from './lib/data';
+import { services, caseNotes, type Service, type CaseNote } from './lib/data';
 import ProcessHandoverIllustration from './components/illustrations/ProcessHandover';
 import { ApiError, TIMEOUTS, createInFlightGuard, fetchJson } from './lib/api';
 import { flushSync } from 'react-dom';
@@ -555,60 +556,12 @@ export default function App() {
               components/PainSection.tsx — same markup, same copy. */}
           <PainSection c={c} />
 
-          {/* Slice 6 — Demo index as proof (DESIGN.md §4.1.4, §7 slice 6;
-              RESEARCH_DESIGN principle 2.2: the work is the menu). The
-              3-column card grid is deleted as a pattern: the 15 demos are
-              a typographic index (Sohag sectors first), each row expanding
-              in place (FLIP) to a one-line preview of what is inside +
-              open + WhatsApp. The clinic booking demo is the featured
-              entry at the top — a framed preview, NOT a rebuilt wizard.
-              The clinic demo is a static page that reads no hash or query
-              (its view switching is click-only: showView on tab buttons),
-              so no deep link into its booking step exists; the featured
-              entry therefore describes the real booking steps honestly
-              and links to the real demo, labelled as such (see
-              featuredNote). Demos themselves are untouched; every link
-              is /demos/<slug>/. */}
-          <section id="demos" className="wrap section" aria-labelledby="demos-title" data-reveal="true">
-            <p className="demo-eyebrow"><AntennaMark />{c.demosEyebrow}</p>
-            <h2 id="demos-title">{c.demosTitle}</h2>
-            <p className="demo-intro">{c.demosIntro}</p>
-            <div className="demo-featured">
-              <p className="demo-featured-eyebrow">{c.featuredEyebrow}</p>
-              <h3 className="demo-featured-title">{c.featuredTitle}</h3>
-              <p className="demo-featured-line">{c.featuredLine}</p>
-              <p className="demo-featured-note">{c.featuredNote}</p>
-              <p className="demo-featured-actions">
-                <a className="primary" href="/demos/clinic-booking/">{c.featuredOpen}<span aria-hidden> ↗</span></a>
-                <a className="demo-featured-ask" href={demoWhatsApp(demos.find((d) => d.slug === 'clinic-booking') ?? demos[0], lang)}>{c.demoAsk}</a>
-              </p>
-              <p className="demo-featured-label">{c.demoLabel}</p>
-            </div>
-            <div className="demo-index" ref={demoListRef}>
-              {demos.map((d) => {
-                const open = openDemo === d.slug;
-                return (
-                  <article key={d.slug} className="demo-row" data-demo-row={d.slug}>
-                    <button type="button" className="demo-row-head" aria-expanded={open} aria-controls={'demo-detail-' + d.slug} onClick={() => toggleDemo(d.slug)}>
-                      <span className="demo-row-text">
-                        <span className="demo-row-name">{lang === 'ar' ? d.ar : d.en}<span className="demo-row-go" aria-hidden="true"> ↗</span></span>
-                        <span className="demo-row-line">{lang === 'ar' ? d.arLine : d.enLine}</span>
-                        <span className="demo-row-label">{c.demoLabel}</span>
-                      </span>
-                      <span className="demo-row-chevron" aria-hidden="true" />
-                    </button>
-                    <div className="demo-row-detail" id={'demo-detail-' + d.slug} hidden={!open}>
-                      <p className="demo-row-inside"><span className="demo-row-inside-label">{c.demoInside} </span>{lang === 'ar' ? d.arInside : d.enInside}</p>
-                      <p className="demo-row-actions">
-                        <a className="demo-row-open" href={'/demos/' + d.slug + '/'}>{c.demoOpen}<span aria-hidden> ↗</span></a>
-                        <a className="demo-row-ask" href={demoWhatsApp(d, lang)}>{c.demoAsk}</a>
-                      </p>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
+          {/* App.tsx split step 9 (PLAN.md §5): the demos section lives in
+              components/DemosSection.tsx — same markup, same copy, same
+              behaviour; copy + language + the open-row state arrive as
+              props. The FLIP row-expansion logic (toggleDemo + the layout
+              effect) stays parent-owned in App.tsx. */}
+          <DemosSection c={c} lang={lang} openDemo={openDemo} onToggleDemo={toggleDemo} demoListRef={demoListRef} />
 
           {/* Slice 7 — Services as sector thinking (DESIGN.md §4.1.5, §7
               slice 7; RESEARCH_DESIGN synthesis principles 2 and 7). The
