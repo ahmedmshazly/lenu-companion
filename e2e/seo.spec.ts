@@ -1,0 +1,100 @@
+// SEO / discoverability suite — title, meta + OG + Twitter tags,
+// theme-color, favicon, robots.txt, sitemap.xml, OG image.
+// See ~/workspace/lenu/site-upgrade/E2E_PLAN.md §5 (SEO / discoverability).
+import { test, expect, gotoHome, expectNoConsoleErrors } from './helpers';
+import { mockApi } from './mocks';
+
+test('SEO basics @smoke — title, description, OG and Twitter tags', async ({ page, consoleErrors }) => {
+  await mockApi(page);
+  await gotoHome(page, 'ar');
+
+  await expect(page).toHaveTitle('Lenu | Technology on your side');
+
+  const meta = async (selector: string) =>
+    page.locator(selector).first().getAttribute('content');
+
+  const description = await meta('meta[name="description"]');
+  expect(description).toBeTruthy();
+  expect(description).toContain('التقنية في صفّك');
+
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'website');
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Lenu | التقنية في صفّك');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    'https://lenu.me/brand/og-mascot.png',
+  );
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '1200');
+  await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute('content', '630');
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'ar_EG');
+  await expect(page.locator('meta[property="og:locale:alternate"]')).toHaveAttribute('content', 'en_US');
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://lenu.me/');
+
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    'content',
+    'https://lenu.me/brand/og-mascot.png',
+  );
+
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#29282D');
+
+  expectNoConsoleErrors(consoleErrors);
+});
+
+test('favicon + font preloads resolve', async ({ page, consoleErrors }) => {
+  await mockApi(page);
+  await gotoHome(page, 'ar');
+
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/brand/icon.svg');
+  const icon = await page.request.get('/brand/icon.svg');
+  expect(icon.status()).toBe(200);
+
+  const preloads = page.locator('link[rel="preload"][as="font"]');
+  const count = await preloads.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    const href = await preloads.nth(i).getAttribute('href');
+    expect(href).toBeTruthy();
+    const res = await page.request.get(href!);
+    expect(res.status(), `font preload ${href} should resolve`).toBe(200);
+  }
+
+  expectNoConsoleErrors(consoleErrors);
+});
+
+test('robots.txt allows all and points at the sitemap', async ({ page, consoleErrors }) => {
+  await mockApi(page);
+  await gotoHome(page, 'ar');
+
+  const res = await page.request.get('/robots.txt');
+  expect(res.status()).toBe(200);
+  const body = await res.text();
+  expect(body).toContain('User-agent: *');
+  expect(body).toContain('Allow: /');
+  expect(body).toContain('Sitemap: https://lenu.me/sitemap.xml');
+
+  expectNoConsoleErrors(consoleErrors);
+});
+
+test('sitemap.xml lists exactly one URL — https://lenu.me/', async ({ page, consoleErrors }) => {
+  await mockApi(page);
+  await gotoHome(page, 'ar');
+
+  const res = await page.request.get('/sitemap.xml');
+  expect(res.status()).toBe(200);
+  const body = await res.text();
+  const locs = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  expect(locs).toEqual(['https://lenu.me/']);
+
+  expectNoConsoleErrors(consoleErrors);
+});
+
+test('OG image returns 200', async ({ page, consoleErrors }) => {
+  await mockApi(page);
+  await gotoHome(page, 'ar');
+
+  const res = await page.request.get('/brand/og-mascot.png');
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toContain('image/png');
+
+  expectNoConsoleErrors(consoleErrors);
+});

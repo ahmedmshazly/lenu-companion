@@ -1,5 +1,8 @@
 node_modules/
 dist/
+dist-noapi/
+test-results/
+e2e-report/
 .env
 .env.*
 !.env.example
