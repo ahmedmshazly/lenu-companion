@@ -444,6 +444,7 @@ const copy = {
     lookupTimeout: 'Checking took too long — your connection may be weak. Try again, or message us on WhatsApp.',
     lookupRateLimited: 'Too many checks in a short time — wait a little and try again, or message us on WhatsApp.',
     lookupFormat: 'Check the mobile number format — it must be an Egyptian mobile number, 11 digits, like 01xxxxxxxxx.',
+    lookupNoApi: 'Status checks aren’t available right now — message us on WhatsApp right away with your reference number.',
     statusNew: 'We received your enquiry',
     statusQualified: 'We are in touch with you',
     statusProposal: 'We sent you the demo',
@@ -661,6 +662,7 @@ const copy = {
     lookupTimeout: 'التحقق خد وقت أطول من اللازم — النت عندك ممكن يكون ضعيف. حاول تاني، أو كلّمنا على واتساب.',
     lookupRateLimited: 'بتدور كتير في وقت قصير — استنى شوية وحاول تاني، أو كلّمنا على واتساب.',
     lookupFormat: 'رقم الموبايل مش مظبوط — لازم يبقى رقم مصري 11 رقم، زي 01xxxxxxxxx.',
+    lookupNoApi: 'متابعة الحالة مش شغالة دلوقتي — ابعت لنا على واتساب على طول، وقولنا رقم المرجع.',
     statusNew: 'وصلنا طلبك',
     statusQualified: 'بنتواصل معاك',
     statusProposal: 'بعتنا لك الديمو',
@@ -1343,7 +1345,7 @@ export default function App() {
 
   async function submitLookup(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!apiUrl) { setLookup({ checking: false, result: '', error: 'failed' }); return; }
+    if (!apiUrl) { setLookup({ checking: false, result: '', error: 'noapi' }); return; }
     const fd = new FormData(e.currentTarget);
     const reference = String(fd.get('reference') || '').trim().toUpperCase();
     // Normalised the same way as the enquiry phone, so a visitor who
@@ -1994,6 +1996,7 @@ export default function App() {
               {lookup.error === 'notfound' ? <p role="alert">{c.lookupNotFound} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
               {lookup.error === 'timeout' ? <p role="alert">{c.lookupTimeout} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
               {lookup.error === 'failed' ? <p role="alert">{c.lookupFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
+              {lookup.error === 'noapi' ? <p role="alert">{c.lookupNoApi} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
               {lookup.error === 'ratelimited' ? <p role="alert">{c.lookupRateLimited} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
             </div>
 

@@ -151,6 +151,19 @@ test('429 and 400 branch into their own error states — never the generic “co
   assert.ok(app.includes("{lookup.error === 'ratelimited' ? <p role=\"alert\">{c.lookupRateLimited}"), 'ratelimited lookup state is not rendered');
 });
 
+test('lookup has its own no-API state — never the generic “could not check” failure', () => {
+  // PLAN.md §5 Phase Q leftover: when the API is unconfigured the
+  // lookup collapsed into `failed` ("try again"), but retrying can
+  // never succeed in that build — the enquiry has its own noApi card,
+  // so the lookup gets its own state and copy, with WhatsApp now.
+  const lookup = fnBody(app, 'async function submitLookup');
+  assert.ok(lookup.includes("if (!apiUrl) { setLookup({ checking: false, result: '', error: 'noapi' }); return; }"), 'lookup does not branch unconfigured API into noapi');
+  assert.ok(!lookup.includes("if (!apiUrl) { setLookup({ checking: false, result: '', error: 'failed' }); return; }"), 'lookup still collapses unconfigured API into failed');
+  assert.ok(app.includes("lookupNoApi: 'Status checks aren’t available right now — message us on WhatsApp right away with your reference number.'"), 'English lookup no-API copy missing or changed');
+  assert.ok(app.includes("lookupNoApi: 'متابعة الحالة مش شغالة دلوقتي — ابعت لنا على واتساب على طول، وقولنا رقم المرجع.'"), 'Arabic lookup no-API copy missing or changed');
+  assert.ok(app.includes("{lookup.error === 'noapi' ? <p role=\"alert\">{c.lookupNoApi} <a href={whatsapp}>"), 'no-API lookup state is not rendered with a WhatsApp link');
+});
+
 test('comment submit 429 and 400 branch into their own error states — never the generic “connection weak” failure', () => {
   // PLAN.md §5 follow-up, found during the enquiry 429/400 slice: the
   // comment submit collapsed every failure into commentFailed. The API
