@@ -18,6 +18,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const hero = readFileSync(join(SRC, 'components/HeroSection.tsx'), 'utf8');
+const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const header = readFileSync(join(SRC, 'components/SiteHeader.tsx'), 'utf8');
 const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
@@ -164,6 +166,20 @@ test('FAQ + founder sections: mounted from their components (App.tsx split step 
   assert.ok(founder.includes('<section id="founder"'), 'the founder section must exist in FounderSection.tsx');
 });
 
+test('hero + pain sections: mounted from their components (App.tsx split step 8)', () => {
+  // Wiring pin (App.tsx split step 8): App.tsx mounts the extracted
+  // hero + pain sections with copy (+ parent-owned mascot state and
+  // WhatsApp URL for the hero), and the section markup lives in the
+  // components now. The mascot state + choreography stay in App.tsx.
+  assert.ok(app.includes('<HeroSection c={c} heroMascot={heroMascot} whatsapp={whatsapp} />'), 'App.tsx does not mount HeroSection with copy + mascot state + WhatsApp URL');
+  assert.ok(app.includes('<PainSection c={c} />'), 'App.tsx does not mount PainSection with copy');
+  assert.ok(!app.includes('<section id="home"'), 'the hero section markup remains in App.tsx');
+  assert.ok(!app.includes('<section id="pain"'), 'the pain section markup remains in App.tsx');
+  assert.ok(hero.includes('<section id="home"'), 'the hero section must exist in HeroSection.tsx');
+  assert.ok(pain.includes('<section id="pain"'), 'the pain section must exist in PainSection.tsx');
+  assert.ok(app.includes("useState<MascotState>('greet')"), 'the hero mascot state must stay parent-owned in App.tsx');
+});
+
 test('mobile menu: CSS hides the desktop nav and shows the button below 880px', () => {
   assert.ok(css.includes('.menu-button{display:none}'), 'the menu button must be hidden on desktop');
   // Direct-child combinator, not a descendant selector: the mobile menu's
@@ -206,14 +222,16 @@ test('focus-visible: one consistent ring on every interactive element', () => {
 
 test('headings: one h1 per view, no skipped levels, no h4-h6', () => {
   assert.equal((app.match(/<h1 /g) || []).length, 2, 'exactly two <h1> renders with refs (legal, post detail) — one per view');
-  assert.ok(app.includes('<h1>{c.title}</h1>'), 'the home h1 must be the tagline');
+  // (App.tsx split step 8: the home h1 lives in HeroSection.tsx now.)
+  assert.ok(hero.includes('<h1>{c.title}</h1>'), 'the home h1 must be the tagline');
   assert.ok(app.includes('ref={legalHeadingRef} tabIndex={-1}'), 'the legal h1 must be the focus target');
   assert.ok(app.includes('ref={postHeadingRef} tabIndex={-1}'), 'the post h1 must be the focus target');
   assert.doesNotMatch(app, /<h[4-6][\s>]/, 'no h4-h6 may appear (levels must not skip)');
   // Every section heading is an h2; sub-sections are h3.
   // (App.tsx split step 7: the FAQ + founder sections live in their
-  // components now, so the id check covers App.tsx + both files.)
-  const sections = app + faq + founder;
+  // components now, so the id check covers App.tsx + both files.
+  // App.tsx split step 8: same for the hero + pain sections.)
+  const sections = app + hero + pain + faq + founder;
   for (const id of ['demos', 'services', 'work', 'process', 'pricing', 'notes', 'faq', 'founder', 'contact']) {
     assert.ok(sections.includes(`id="${id}"`), `the #${id} section must exist`);
   }
@@ -247,8 +265,10 @@ test('images and icons: alt text on every image, aria-hidden on every decorative
   // Every ↗ arrow is decorative and hidden: no line containing one may
   // lack aria-hidden (seven bare arrows in link text were wrapped in
   // this slice — a screen reader would otherwise announce "north east
-  // arrow" inside the link name).
-  for (const line of app.split('\n')) {
+  // arrow" inside the link name). (App.tsx split step 8: the hero +
+  // pain arrows live in their components now, so the scan covers
+  // App.tsx + both files.)
+  for (const line of (app + hero + pain).split('\n')) {
     if (line.includes('↗')) assert.ok(line.includes('aria-hidden'), `bare ↗ announced to screen readers: ${line.trim().slice(0, 100)}`);
   }
   // The mascot is decorative: aria-hidden, state mirrored by real text.

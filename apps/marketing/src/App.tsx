@@ -3,6 +3,8 @@ import Mascot, { type MascotState } from './components/Mascot';
 import AntennaMark from './components/illustrations/AntennaMark';
 import FaqSection from './components/FaqSection';
 import FounderSection from './components/FounderSection';
+import HeroSection from './components/HeroSection';
+import PainSection from './components/PainSection';
 import ServiceArt from './components/ServiceArt';
 import CaseArtefact from './components/CaseArtefact';
 import SiteFooter from './components/SiteFooter';
@@ -534,34 +536,10 @@ export default function App() {
         </main>
       ) : (
         <main id="main" tabIndex={-1}>
-          {/* Slice 4 — Hero reconstruction (DESIGN.md §2.1, §4.1.1, §5.2,
-              §7 slice 4). One idea per first screen: the giant Arabic
-              tagline, enormous, starting at the reading edge; the mascot
-              as the single visual counterweight, offset — not centred,
-              not boxed. The gradient panel, orbit rings and sample card
-              are deleted (§1.2.1): coral-as-a-field violated the brand
-              guide's 65/25/10 proportion, and a coloured blob behind a
-              mascot could belong to any startup. One primary CTA
-              (WhatsApp) + one secondary (see the demos) + one quiet
-              tertiary (enquiry from the site) + one proof cue — a single
-              quiet line naming checkable real work, not a card, not a
-              statistic. Eyebrow and header are untouched in this slice. */}
-          <section id="home" className="hero wrap">
-            <div className="hero-copy">
-              <span className="eyebrow">{c.eyebrow}</span>
-              <h1>{c.title}</h1>
-              <p className="lede">{c.sub}</p>
-              <div className="actions">
-                <a className="primary" href={whatsapp}>{c.cta}<span aria-hidden>↗</span></a>
-                <a className="secondary" href="#demos">{c.second}</a>
-              </div>
-              <p className="hero-tertiary"><a href="#contact">{c.heroTertiary}</a></p>
-              <p className="hero-proof">{c.heroProof}</p>
-            </div>
-            <div className="hero-mascot">
-              <Mascot state={heroMascot} />
-            </div>
-          </section>
+          {/* App.tsx split step 8 (PLAN.md §5): the hero lives in
+              components/HeroSection.tsx — same markup, same copy, same
+              behaviour; the mascot state stays parent-owned in App.tsx. */}
+          <HeroSection c={c} heroMascot={heroMascot} whatsapp={whatsapp} />
 
           {/* Slice 4 — Breathing zone (DESIGN.md §4.1.2, §5.3): near-empty
               warm white, one line — the demo-first promise, alone, in
@@ -573,35 +551,9 @@ export default function App() {
             <p className="breathing-line">{c.breathingZone}</p>
           </div>
 
-          {/* Slice 3 — The loss, named (DESIGN.md §4.1.3, §5.3). New section,
-              after the hero and before the demos; the breathing zone the
-              IA puts between hero and this section is slice 4's, directly
-              above. Three recognitions in the owner's words, each ending
-              in the same quiet turn, then the hard line and the demo-first
-              turn with a real anchor to #demos. No numbers anywhere in
-              this section — the loss is named in words, never counted. */}
-          <section id="pain" className="wrap pain" aria-labelledby="pain-title" data-reveal="true">
-            <div className="pain-grid">
-              <div className="pain-main">
-                <p className="pain-eyebrow"><AntennaMark className="pain-mark" />{c.painEyebrow}</p>
-                <h2 id="pain-title">{c.painTitle}</h2>
-                <ul className="pain-list">
-                  {c.painItems.map((item) => (
-                    <li key={item}>
-                      <p className="pain-line">{item}</p>
-                      <p className="pain-turn">{c.painTurn}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="pain-aside">
-                <p className="pain-close">{c.painClose}</p>
-                <p className="pain-demo-first">{c.painDemoFirst}</p>
-                <a className="primary" href="#demos">{c.painCta}<span aria-hidden>↗</span></a>
-                <p className="quiet">{c.painFree}</p>
-              </div>
-            </div>
-          </section>
+          {/* App.tsx split step 8 (PLAN.md §5): the pain section lives in
+              components/PainSection.tsx — same markup, same copy. */}
+          <PainSection c={c} />
 
           {/* Slice 6 — Demo index as proof (DESIGN.md §4.1.4, §7 slice 6;
               RESEARCH_DESIGN principle 2.2: the work is the menu). The

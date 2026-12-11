@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const hero = readFileSync(join(SRC, 'components/HeroSection.tsx'), 'utf8');
+const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
 const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
@@ -26,8 +28,11 @@ const homeMain = app.indexOf('<main id="main"');
 assert.ok(homeMain > 0, 'home <main> not found');
 // (App.tsx split step 7: the FAQ + founder sections live in their
 // components now — expand the mounts so the order + anchor checks still
-// see the sections in page order.)
+// see the sections in page order. App.tsx split step 8: same for the
+// hero + pain sections.)
 const home = app.slice(homeMain)
+  .replace('<HeroSection c={c} heroMascot={heroMascot} whatsapp={whatsapp} />', hero)
+  .replace('<PainSection c={c} />', pain)
   .replace('<FaqSection c={c} whatsapp={whatsapp} />', faq)
   .replace('<FounderSection c={c} onOpenKigaliFaq={openKigaliFaq} />', founder);
 

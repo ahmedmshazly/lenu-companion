@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
 const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
@@ -107,7 +108,8 @@ test('§5.1 fear line appears once, in the contact intro', () => {
   // It sits in the contact intro, not in the pain section.
   const contactText = copySrc.slice(copySrc.indexOf('contactText:'), copySrc.indexOf('contactText:') + 400);
   assert.ok(contactText.includes(arLine) || contactText.includes(enLine), 'fear line is not in the contact intro');
-  const pain = app.slice(app.indexOf('id="pain"'), app.indexOf('id="demos"'));
+  // (App.tsx split step 8: the pain section lives in
+  // components/PainSection.tsx now.)
   assert.ok(!pain.includes('مش لازم تفهم في التكنولوجيا'), 'fear line leaked into the pain section');
 });
 

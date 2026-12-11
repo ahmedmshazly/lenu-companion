@@ -16,6 +16,8 @@ const mascot = readFileSync(join(SRC, 'components/Mascot.tsx'), 'utf8');
 const motion = readFileSync(join(SRC, 'motion.css'), 'utf8');
 const componentsCss = readFileSync(join(SRC, 'components.css'), 'utf8');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const hero = readFileSync(join(SRC, 'components/HeroSection.tsx'), 'utf8');
+const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
 const hook = readFileSync(join(SRC, 'lib/useReducedMotion.ts'), 'utf8');
 
 const STATES = ['greet', 'follow', 'focus', 'delight', 'oops', 'sleepy', 'still'];
@@ -88,9 +90,13 @@ test('idle behaviour: randomised blink, eased + clamped pupil tracking', () => {
 });
 
 test('the pain section uses the real AntennaMark, not the coral-rule placeholder', () => {
-  assert.ok(app.includes("import AntennaMark from './components/illustrations/AntennaMark'"), 'App.tsx does not import AntennaMark');
-  assert.ok(app.includes('<AntennaMark className="pain-mark" />'), 'pain section does not render <AntennaMark>');
-  assert.ok(!app.includes('<span className="pain-mark"'), 'slice-3 coral-rule placeholder still in App.tsx');
+  // (App.tsx split step 8: the pain section lives in
+  // components/PainSection.tsx now — the marker assertions read that
+  // file; App.tsx still imports AntennaMark for the breathing zones,
+  // demos and services sections.)
+  assert.ok(pain.includes("import AntennaMark from './illustrations/AntennaMark'"), 'PainSection.tsx does not import AntennaMark');
+  assert.ok(pain.includes('<AntennaMark className="pain-mark" />'), 'pain section does not render <AntennaMark>');
+  assert.ok(!pain.includes('<span className="pain-mark"'), 'slice-3 coral-rule placeholder still in PainSection.tsx');
   const painMark = componentsCss.match(/\.pain-mark\{[^}]*\}/);
   assert.ok(painMark, '.pain-mark rule not found in components.css');
   assert.ok(!painMark[0].includes('background'), '.pain-mark is still a coral background rule');
@@ -111,8 +117,11 @@ test('the hero choreographs the mascot: greet → follow → sleepy (parent-owne
   // follow or sleepy.
   assert.ok(app.includes("import Mascot, { type MascotState } from './components/Mascot'"), 'App.tsx does not import Mascot + MascotState');
   assert.ok(app.includes("useState<MascotState>('greet')"), 'hero does not start the mascot in greet');
-  assert.ok(app.includes('<Mascot state={heroMascot} />'), 'hero does not pass the parent-owned state to Mascot');
-  assert.ok(!app.includes('<Mascot state="greet" />'), 'hero still renders a static greet mascot');
+  // (App.tsx split step 8: the hero JSX lives in
+  // components/HeroSection.tsx now — the mascot render assertion reads
+  // that file; the state + choreography stay parent-owned in App.tsx.)
+  assert.ok(hero.includes('<Mascot state={heroMascot} />'), 'hero does not pass the parent-owned state to Mascot');
+  assert.ok(!hero.includes('<Mascot state="greet" />'), 'hero still renders a static greet mascot');
   // Entrance: follow takes over once the 420ms rise-in lands.
   assert.ok(app.includes("setHeroMascot('follow')"), 'hero never switches the mascot to follow after the entrance');
   // Idle: ~25–30s without input → sleepy (DESIGN.md §2.3); any input

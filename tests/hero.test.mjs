@@ -14,7 +14,15 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const hero = readFileSync(join(SRC, 'components/HeroSection.tsx'), 'utf8');
+const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
+// (App.tsx split step 8: the hero + pain sections live in their
+// components now — expand the mounts so the order check below still
+// sees the sections in page order.)
+const home = app
+  .replace('<HeroSection c={c} heroMascot={heroMascot} whatsapp={whatsapp} />', hero)
+  .replace('<PainSection c={c} />', pain);
 const componentsCss = readFileSync(join(SRC, 'components.css'), 'utf8');
 const motionCss = readFileSync(join(SRC, 'motion.css'), 'utf8');
 
@@ -23,15 +31,15 @@ function stripComments(css) {
 }
 
 test('the gradient panel, orbit rings and sample card are gone', () => {
-  // App.tsx: no hero-art wrapper, no orbit divs, no sample card, no
+  // HeroSection.tsx: no hero-art wrapper, no orbit divs, no sample card, no
   // demo-first copy keys (they only fed the deleted card). The check is
   // for class/markup usage, not the word in a comment ("orbit rings …
   // are deleted" is the deletion record, not a live ring).
-  assert.ok(!app.includes('className="hero-art"'), 'App.tsx still renders the hero-art panel');
-  assert.ok(!app.includes('className="orbit'), 'App.tsx still renders orbit rings');
-  assert.ok(!app.includes('className="sample"'), 'App.tsx still renders the sample card');
-  assert.ok(!app.includes('c.demoFirst'), 'App.tsx still uses the demo-first card copy');
-  assert.ok(!app.includes('{c.note}'), 'App.tsx still uses the old hero quiet line');
+  assert.ok(!hero.includes('className="hero-art"'), 'HeroSection.tsx still renders the hero-art panel');
+  assert.ok(!hero.includes('className="orbit'), 'HeroSection.tsx still renders orbit rings');
+  assert.ok(!hero.includes('className="sample"'), 'HeroSection.tsx still renders the sample card');
+  assert.ok(!hero.includes('c.demoFirst'), 'HeroSection.tsx still uses the demo-first card copy');
+  assert.ok(!hero.includes('{c.note}'), 'HeroSection.tsx still uses the old hero quiet line');
   // CSS: the panel (radial gradient), the rings, the card and the old
   // float wrapper are all deleted — not just unused.
   const css = stripComments(componentsCss);
@@ -65,14 +73,14 @@ test('the hero has one primary CTA (WhatsApp), one secondary, one quiet tertiary
   // Copy keys exist in both languages (checked in the numeral audit
   // below); here the wiring: primary is the WhatsApp link, secondary
   // goes to the demos, tertiary is a quiet text link to the enquiry.
-  assert.ok(app.includes('<a className="primary" href={whatsapp}>{c.cta}'), 'primary CTA is not the WhatsApp link');
-  assert.ok(app.includes('<a className="secondary" href="#demos">{c.second}'), 'secondary CTA does not go to the demos');
-  assert.ok(app.includes('<p className="hero-tertiary"><a href="#contact">{c.heroTertiary}</a></p>'), 'quiet tertiary CTA to the enquiry is missing');
-  assert.ok(app.includes('<p className="hero-proof">{c.heroProof}</p>'), 'proof cue is missing');
+  assert.ok(hero.includes('<a className="primary" href={whatsapp}>{c.cta}'), 'primary CTA is not the WhatsApp link');
+  assert.ok(hero.includes('<a className="secondary" href="#demos">{c.second}'), 'secondary CTA does not go to the demos');
+  assert.ok(hero.includes('<p className="hero-tertiary"><a href="#contact">{c.heroTertiary}</a></p>'), 'quiet tertiary CTA to the enquiry is missing');
+  assert.ok(hero.includes('<p className="hero-proof">{c.heroProof}</p>'), 'proof cue is missing');
   // The old CTAs are gone: the primary no longer scrolls to #contact
   // ("Discuss your project") and the secondary no longer goes to services.
-  assert.ok(!app.includes('<a className="primary" href="#contact">'), 'old primary CTA to #contact still present');
-  assert.ok(!app.includes('href="#services">{c.second}'), 'old secondary CTA to #services still present');
+  assert.ok(!hero.includes('<a className="primary" href="#contact">'), 'old primary CTA to #contact still present');
+  assert.ok(!hero.includes('href="#services">{c.second}'), 'old secondary CTA to #services still present');
   // The tertiary and proof cue are styled as quiet lines, not buttons.
   const css = stripComments(componentsCss);
   assert.ok(/\.hero-tertiary a\{[^}]*color:var\(--color-text-action\)/.test(css), '.hero-tertiary is not a quiet action-coloured text link');
@@ -80,14 +88,14 @@ test('the hero has one primary CTA (WhatsApp), one secondary, one quiet tertiary
 });
 
 test('the breathing zone sits between the hero and the pain section', () => {
-  const heroEnd = app.indexOf('</section>', app.indexOf('id="home"'));
-  const zone = app.indexOf('className="breathing-zone wrap"');
-  const pain = app.indexOf('id="pain"');
+  const heroEnd = home.indexOf('</section>', home.indexOf('id="home"'));
+  const zone = home.indexOf('className="breathing-zone wrap"');
+  const pain = home.indexOf('id="pain"');
   assert.ok(heroEnd > 0 && zone > 0 && pain > 0, 'hero, breathing zone or pain section not found');
   assert.ok(heroEnd < zone, 'breathing zone is not after the hero');
   assert.ok(zone < pain, 'breathing zone is not before the pain section');
-  assert.ok(app.includes('<p className="breathing-line">{c.breathingZone}</p>'), 'breathing zone does not render the demo-first promise line');
-  assert.ok(app.includes('<AntennaMark className="breathing-mark" />'), 'breathing zone has no antenna divider mark');
+  assert.ok(home.includes('<p className="breathing-line">{c.breathingZone}</p>'), 'breathing zone does not render the demo-first promise line');
+  assert.ok(home.includes('<AntennaMark className="breathing-mark" />'), 'breathing zone has no antenna divider mark');
   const css = stripComments(componentsCss);
   // The base rule (not the 880px override, which comes first in the
   // file) uses 3× the 30px rhythm unit.
