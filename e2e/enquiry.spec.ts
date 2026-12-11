@@ -327,14 +327,14 @@ test.describe('enquiry form', () => {
     expectNoConsoleErrors(consoleErrors);
   });
 
-  test('FOCUS: success panel receives focus (held slice — expected to fail)', async ({
+  test('FOCUS: success panel receives focus', async ({
     page,
     consoleErrors,
   }) => {
-    // Held slice held-enquiry-focus (commit 115377b) is NOT in this build:
-    // the success panel has no tabIndex and focus stays on <body>.
-    // This test is written exactly as specified and is EXPECTED TO FAIL
-    // until that slice lands — do not weaken it.
+    // Success-screen focus slice landed (commit 05f3815, shipped 2026-12-11
+    // with the P0 submit fix 22fd03a): the success panel carries tabIndex -1
+    // and receives focus when the reference is set. Assertions below are the
+    // contract — do not weaken them.
     await mockApi(page);
     await gotoHome(page, 'ar');
     await fillEnquiry(page, {});
