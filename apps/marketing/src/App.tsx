@@ -1993,7 +1993,11 @@ export default function App() {
           <button className="footer-motion" type="button" aria-pressed={reducedMotion} onClick={() => setMotionPreference(!reducedMotion)}>
             {reducedMotion ? c.motionResume : c.motionPause}
           </button>
-          <small>© {new Date().getFullYear()} Lenu</small>
+          {/* Foundry refinement (PLAN.md §5b): the copyright line is Latin
+              text on an Arabic-first (RTL) page — the JSX fragments
+              "© ", year, " Lenu" rendered as "©2026Lenu" in the browser.
+              One LTR template string guarantees "© 2026 Lenu" with spaces. */}
+          <small dir="ltr">{`© ${new Date().getFullYear()} Lenu`}</small>
         </div>
       </footer>
       <CompanionGuide lang={lang} context={legal ? 'legal' : 'home'} whatsappUrl={whatsapp} observe />

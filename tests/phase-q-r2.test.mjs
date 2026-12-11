@@ -122,7 +122,7 @@ test('footer is the editorial moment (DESIGN.md §4.1.14)', () => {
   assert.ok(app.includes('<a href="#privacy">{c.privacy}</a>'), 'footer privacy link missing');
   assert.ok(app.includes('<a href="#terms">{c.terms}</a>'), 'footer terms link missing');
   assert.ok(app.includes('className="footer-motion"'), 'footer motion toggle missing');
-  assert.ok(app.includes('© {new Date().getFullYear()} Lenu'), 'footer © missing');
+  assert.ok(app.includes('{`© ${new Date().getFullYear()} Lenu`}'), 'footer © missing');
 });
 
 test('section heads vary: work quiet, pricing inverted, FAQ big-statement', () => {
