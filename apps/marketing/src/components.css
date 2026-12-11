@@ -130,7 +130,10 @@ details p{color:var(--color-text-muted)}
 .skip:focus{top:5px;z-index:9;background:var(--color-text-on-action);padding:8px}
 
 @media(max-width:880px){
-  .nav nav{display:none}
+  /* Direct child only: the mobile menu's own <nav> lives inside
+     div.mobile-menu and must stay visible — the old `.nav nav` selector
+     hid it too, so the menu opened as an empty strip (found by E2E). */
+  .nav>nav{display:none}
   .hero{grid-template-columns:1fr;gap:var(--space-6);padding-block:calc(var(--rhythm)*2) var(--space-6)}
   /* One column on phone: the mascot sits under the copy, at the reading
      edge, smaller — it is the counterweight, not a second hero. */

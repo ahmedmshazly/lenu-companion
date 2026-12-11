@@ -1279,13 +1279,19 @@ export default function App() {
     // is running (no double POST); the button is disabled too.
     if (!commentGuardRef.current.tryStart()) return;
     const fd = new FormData(e.currentTarget);
+    // P0 fix (2026-12-11, found by E2E): React nulls e.currentTarget once
+    // the handler's synchronous part finishes, so reading it after the
+    // await below threw TypeError and the catch overwrote the just-set
+    // success state with error='failed' — every successful comment
+    // showed the failure alert. Capture the form up front.
+    const form = e.currentTarget;
     const body = { authorName: String(fd.get('authorName') || ''), authorBusiness: String(fd.get('authorBusiness') || ''), body: String(fd.get('body') || ''), website: '' };
     setCommentSending(true);
     setCommentError('');
     try {
       await fetchJson(apiUrl + '/v1/public/posts/' + slug + '/comments', { method: 'POST', body, timeoutMs: TIMEOUTS.commentSubmitMs });
       setCommentSent(true);
-      e.currentTarget.reset();
+      form.reset();
     } catch (err) {
       // PLAN.md §5 follow-up (found during the enquiry 429/400 slice) —
       // a 429 or a 400 is not a "connection may be weak" failure, and
@@ -1308,6 +1314,12 @@ export default function App() {
   async function submitEnquiry(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
+    // P0 fix (2026-12-11, found by E2E): React nulls e.currentTarget once
+    // the handler's synchronous part finishes, so reading it after the
+    // await below threw TypeError and the catch overwrote the just-set
+    // success state (and its reference) with error='failed' — every
+    // successful enquiry showed the failure alert. Capture the form here.
+    const form = e.currentTarget;
     const name = String(fd.get('name') || '');
     const phoneRaw = String(fd.get('phone') || '');
     const sector = String(fd.get('sector') || '') as Sector | '';
@@ -1342,7 +1354,7 @@ export default function App() {
     try {
       const d = await fetchJson(apiUrl + '/v1/public/leads', { method: 'POST', body, timeoutMs: TIMEOUTS.enquirySubmitMs }) as { reference?: string };
       setEnquiry({ sending: false, reference: d.reference || '', error: '', noApi: false, name: nameTrimmed });
-      e.currentTarget.reset();
+      form.reset();
     } catch (err) {
       // Phase Q leftover (PLAN.md §5) — a 429 or a 400 is not a
       // "connection may be weak" failure, and saying so would be wrong:

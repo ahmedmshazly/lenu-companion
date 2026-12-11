@@ -286,3 +286,22 @@ test('on success, focus moves to the success panel — the form unmounts, so foc
   // gets none (the panel has no background of its own).
   assert.ok(componentsCss.includes('.enquiry-success:focus-visible{outline:2px solid var(--color-text-action);outline-offset:2px'), 'success panel has no :focus-visible ring');
 });
+
+test('P0 (2026-12-11, found by E2E): a successful submit keeps its success state — the form is captured before the await, never read after it', () => {
+  // React nulls e.currentTarget once the handler's synchronous part
+  // finishes, so `e.currentTarget.reset()` after `await fetchJson(...)`
+  // threw TypeError and the catch overwrote the just-set success state
+  // (and its reference) with error='failed' — every successful submit
+  // showed the failure alert. Both submitters must capture the form
+  // up front and reset the captured element.
+  for (const fn of ['async function submitEnquiry', 'async function submitComment']) {
+    const body = fnBody(app, fn);
+    const captureAt = body.indexOf('const form = e.currentTarget;');
+    assert.ok(captureAt >= 0, `${fn} does not capture the form before the await`);
+    const awaitAt = body.indexOf('await fetchJson');
+    assert.ok(awaitAt > captureAt, `${fn} captures the form after the await — too late`);
+    assert.ok(body.includes('form.reset()'), `${fn} does not reset the captured form after success`);
+    assert.ok(!body.includes('e.currentTarget.reset()'), `${fn} still reads e.currentTarget.reset() after the await`);
+  }
+  assert.ok(!app.includes('e.currentTarget.reset()'), 'App.tsx still reads e.currentTarget.reset() anywhere');
+});

@@ -143,7 +143,11 @@ test('mobile menu: button + focus-trapped panel, Escape, aria, closes on navigat
 
 test('mobile menu: CSS hides the desktop nav and shows the button below 880px', () => {
   assert.ok(css.includes('.menu-button{display:none}'), 'the menu button must be hidden on desktop');
-  assert.ok(css.includes('.nav nav{display:none}'), 'the desktop nav must be hidden below 880px');
+  // Direct-child combinator, not a descendant selector: the mobile menu's
+  // own <nav> lives inside div.mobile-menu, and `.nav nav` hid it too —
+  // the menu opened as an empty strip (P0 found by E2E, 2026-12-11).
+  assert.ok(css.includes('.nav>nav{display:none}'), 'the desktop nav must be hidden below 880px');
+  assert.ok(!css.includes('.nav nav{display:none}'), 'the old descendant selector hid the mobile menu links too');
   assert.ok(css.includes('.menu-button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;min-width:44px'), 'the menu button must be a 44x44 button below 880px');
   assert.ok(css.includes('.mobile-menu{position:absolute;top:100%;inset-inline:0;z-index:20;'), 'the panel must drop down from the header');
   assert.ok(css.includes('.mobile-menu a{display:flex;align-items:center;min-height:44px;'), 'menu links must be 44px-tall rows');
