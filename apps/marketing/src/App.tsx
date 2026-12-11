@@ -901,6 +901,10 @@ export default function App() {
   // detail, so the title travels between the two views.
   const postHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const legalHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  // PLAN.md §5 Phase Q leftover — success-screen focus management: the
+  // enquiry success panel is the focus target when a submit lands (the
+  // form unmounts, so focus would otherwise be lost to <body>).
+  const enquirySuccessRef = useRef<HTMLDivElement | null>(null);
   const defaultTitleRef = useRef(typeof document !== 'undefined' ? document.title : 'Lenu');
   const [vtSlug, setVtSlug] = useState<string | null>(null);
   const restorePostRef = useRef<string | null>(null);
@@ -1219,6 +1223,18 @@ export default function App() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openPost, legal]);
+
+  // PLAN.md §5 Phase Q leftover — success-screen focus management: on a
+  // successful submit the form unmounts and the success panel mounts, so
+  // a keyboard / screen-reader visitor's focus would be lost to <body>
+  // and the confirmation (plus the reference number) would never be
+  // announced. Move focus to the success panel itself (tabIndex -1, the
+  // same discipline as the Slice 12 view-change focus above); the
+  // WhatsApp link inside it is then one Tab away. Runs on the reference
+  // only — a language switch or a lookup result must not steal focus.
+  useEffect(() => {
+    if (enquiry.reference) enquirySuccessRef.current?.focus();
+  }, [enquiry.reference]);
 
   // Slice 12 — the founder section links to the FAQ for the Kigali
   // question instead of repeating it (DESIGN.md §4.1.12, §5.4): the link
@@ -1961,7 +1977,7 @@ export default function App() {
                   <a className="primary" href={whatsappEnquiry}>{c.whatsappLabel} · <span dir="ltr">{whatsappNumber}</span></a>
                 </div>
               ) : enquiry.reference ? (
-                <div className="enquiry-success" role="status">
+                <div className="enquiry-success" role="status" ref={enquirySuccessRef} tabIndex={-1}>
                   <p>{c.enquirySuccessName} {enquiry.name}. {c.enquirySuccessReply}</p>
                   <p className="enquiry-success-ref">{c.enquirySuccessRef} <strong dir="ltr">{enquiry.reference}</strong></p>
                   <p>{c.enquirySuccessKeep}</p>

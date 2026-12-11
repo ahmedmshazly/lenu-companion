@@ -269,3 +269,20 @@ test('the API contract is satisfied inside the marketing app — the API is unto
   const lookupFn = fnBody(app, 'async function submitLookup');
   assert.ok(lookupFn.includes('normalizeEgyptianPhone'), 'lookup does not normalise the phone like the submit does');
 });
+
+test('on success, focus moves to the success panel — the form unmounts, so focus must not be lost to <body>', () => {
+  // PLAN.md §5 Phase Q leftover — success-screen focus management: the
+  // success panel is the focus target (tabIndex -1, same discipline as
+  // the Slice 12 view-change focus on the post/legal headings).
+  assert.ok(app.includes('const enquirySuccessRef = useRef<HTMLDivElement | null>(null);'), 'no enquirySuccessRef declared');
+  assert.ok(app.includes('<div className="enquiry-success" role="status" ref={enquirySuccessRef} tabIndex={-1}>'), 'success panel is not a tabIndex -1 focus target');
+  assert.ok(app.includes('enquirySuccessRef.current?.focus()'), 'nothing focuses the success panel');
+  // The effect runs on the reference only — a language switch or a
+  // lookup result must not steal focus mid-page.
+  const focusEffect = app.slice(app.indexOf('enquirySuccessRef.current?.focus()') - 400, app.indexOf('enquirySuccessRef.current?.focus()') + 100);
+  assert.ok(focusEffect.includes('if (enquiry.reference)'), 'success focus is not gated on the reference being set');
+  assert.ok(focusEffect.includes('}, [enquiry.reference]);'), 'success focus effect does not depend on enquiry.reference alone');
+  // A keyboard submit gets a visible ring on the panel; a mouse submit
+  // gets none (the panel has no background of its own).
+  assert.ok(componentsCss.includes('.enquiry-success:focus-visible{outline:2px solid var(--color-text-action);outline-offset:2px'), 'success panel has no :focus-visible ring');
+});

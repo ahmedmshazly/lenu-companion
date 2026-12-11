@@ -430,6 +430,11 @@ details p{color:var(--color-text-muted)}
 .enquiry-whatsapp{font-size:14px}
 .enquiry-whatsapp a{color:var(--color-text-action);font-weight:700}
 .enquiry-success p{margin:0 0 12px}
+/* PLAN.md §5 Phase Q leftover — the success panel is a programmatic
+ * focus target (tabIndex -1, focused on submit), so it gets the same
+ * ring as the form controls — but only when focus arrived by keyboard
+ * (:focus-visible), never a ring for a mouse submit. */
+.enquiry-success:focus-visible{outline:2px solid var(--color-text-action);outline-offset:2px;border-radius:20px}
 .enquiry-success-ref{font-size:18px}
 .enquiry-success-ref strong{font-size:22px}
 .enquiry-noapi{border:1px solid var(--color-line);border-radius:20px;background:var(--color-surface-peach);padding:24px}
