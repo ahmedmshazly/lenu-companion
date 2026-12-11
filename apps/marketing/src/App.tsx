@@ -1410,14 +1410,14 @@ export default function App() {
         <main className="wrap legal" id="main" tabIndex={-1}>
           <a href="#home">{c.home}</a>
           <h1 ref={legalHeadingRef} tabIndex={-1}>{legal === 'privacy' ? c.privacyTitle : c.termsTitle}</h1>
-          {(legal === 'privacy' ? c.privacyParas : c.termsParas).map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+          {(legal === 'privacy' ? c.privacyParas : c.termsParas).map((p) => <p key={p.slice(0, 24)} data-reveal="true">{p}</p>)}
         </main>
       ) : openPost ? (
         <main className="wrap legal" id="main" tabIndex={-1}>
           <a href="#notes" onClick={(e) => { e.preventDefault(); closePostDetail(); }}>{c.backToNotes}</a>
           <h1 ref={postHeadingRef} tabIndex={-1} style={{ viewTransitionName: 'note-title' }}>{openPost.post.title}</h1>
-          <p className="pre">{openPost.post.body}</p>
-          <section>
+          <p className="pre" data-reveal="true">{openPost.post.body}</p>
+          <section data-reveal="true">
             <h2>{c.commentsTitle}</h2>
             {openPost.comments.length === 0 ? <p className="quiet">{c.commentsEmpty}</p> : openPost.comments.map((m) => (
               <article key={m.id} className="comment"><strong>{m.authorName}</strong>{m.authorBusiness ? <span> · {m.authorBusiness}</span> : null}<p>{m.body}</p></article>

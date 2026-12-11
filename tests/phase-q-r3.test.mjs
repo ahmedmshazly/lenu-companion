@@ -180,6 +180,19 @@ test('reveal coverage: every home section + breathing zones + footer reveal; her
   assert.ok(app.includes('{c.engagements.map((e, i) => ('), 'pricing map does not expose the stagger index');
 });
 
+test('reveal coverage: legal + note-detail views reveal their content (refinement)', () => {
+  // Legal view (privacy/terms): every paragraph reveals as you scroll
+  // the document — the view chrome (back link, h1) stays instant, and
+  // the h1 keeps its focus target visible on view switch.
+  assert.ok(app.includes('.map((p) => <p key={p.slice(0, 24)} data-reveal="true">{p}</p>)'), 'legal paragraphs carry no data-reveal');
+  // Note detail: the body and the comments block reveal; the h1 (the
+  // view-transition target) and back link stay instant.
+  assert.ok(app.includes('<p className="pre" data-reveal="true">{openPost.post.body}</p>'), 'note-detail body carries no data-reveal');
+  assert.ok(app.includes('<section data-reveal="true">'), 'note-detail comments section carries no data-reveal');
+  // Exactly one bare comments section carries it (the note-detail view).
+  assert.equal((app.match(/<section data-reveal="true">/g) || []).length, 1, 'more than one bare section reveals');
+});
+
 // --- 5. OG re-composition ---
 
 test('OG: PNG is really 1200x630, SVG re-composed for thumbnail legibility', () => {
