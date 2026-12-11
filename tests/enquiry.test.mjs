@@ -98,16 +98,54 @@ test('the WhatsApp escape hatch is on the form, the success state, and every err
   assert.ok(app.includes('01554684553'), 'failure copy does not carry the WhatsApp number');
   assert.ok(app.includes("{enquiry.error === 'failed' ? <p role=\"alert\">{c.enquiryFailed} <a href={whatsapp}>"), 'failure state has no WhatsApp link');
   assert.ok(app.includes("{enquiry.error === 'timeout' ? <p role=\"alert\">{c.enquiryTimeout} <a href={whatsapp}>"), 'timeout state has no WhatsApp link');
+  // Phase Q leftover (PLAN.md §5) — the 429 and 400 states are WhatsApp
+  // escape hatches too: a rate-limited visitor is sent to WhatsApp now,
+  // not left retrying a limit that will fail again.
+  assert.ok(app.includes("{enquiry.error === 'ratelimited' ? <p role=\"alert\">{c.enquiryRateLimited} <a href={whatsapp}>"), 'rate-limited state has no WhatsApp link');
+  assert.ok(app.includes("{enquiry.error === 'invalid' ? <p role=\"alert\">{c.enquiryInvalid} <a href={whatsapp}>"), 'invalid-details state has no WhatsApp link');
   // No-API is a WhatsApp card, not a paragraph.
   assert.ok(app.includes('className="enquiry-noapi"'), 'no-API WhatsApp card missing');
   assert.ok(app.includes('href={whatsappEnquiry}>{c.whatsappLabel}'), 'no-API card has no WhatsApp button');
   // Lookup errors point to WhatsApp too.
   assert.ok(app.includes("{lookup.error === 'notfound' ? <p role=\"alert\">{c.lookupNotFound} <a href={whatsapp}>"), 'lookup not-found has no WhatsApp link');
   assert.ok(app.includes("{lookup.error === 'failed' ? <p role=\"alert\">{c.lookupFailed} <a href={whatsapp}>"), 'lookup failed has no WhatsApp link');
+  assert.ok(app.includes("{lookup.error === 'ratelimited' ? <p role=\"alert\">{c.lookupRateLimited} <a href={whatsapp}>"), 'lookup rate-limited has no WhatsApp link');
   // The reference is never put into a WhatsApp message (needs Ahmed's
   // explicit approval for that specific message — not given here).
   const prefill = app.slice(app.indexOf('const whatsappEnquiry ='), app.indexOf('const whatsappEnquiry =') + 300);
   assert.ok(!/reference|LN-/.test(prefill), 'prefilled WhatsApp text mentions a reference');
+});
+
+test('429 and 400 branch into their own error states — never the generic “connection weak” failure', () => {
+  // The API's public rate limits are real: 3 enquiry submissions and 10
+  // lookups per hour per IP. A Zod validation failure is a 400 on this
+  // API — its error handler maps ZodError to 400, and it never returns
+  // 422 — so the client branches on 429 and 400, not 422.
+  assert.ok(api.includes("throw fail(429,'Too many submissions."), 'API has no 429 on public lead submissions');
+  assert.ok(api.includes("throw fail(429,'Too many lookups."), 'API has no 429 on public lookups');
+  assert.ok(api.includes('err instanceof z.ZodError?400'), 'API does not map Zod errors to 400');
+  assert.ok(!/fail\(422/.test(api), 'API returns a 422 somewhere — the client branches on the wrong status');
+  const submit = fnBody(app, 'async function submitEnquiry');
+  const submitCatch = submit.slice(submit.indexOf('} catch (err) {'));
+  assert.ok(submitCatch.includes("err.status === 429 ? 'ratelimited'"), 'submit does not branch 429 into ratelimited');
+  assert.ok(submitCatch.includes("err.status === 400 ? 'invalid'"), 'submit does not branch 400 into invalid');
+  assert.ok(submitCatch.includes("err.kind === 'timeout' ? 'timeout'"), 'submit lost the timeout branch');
+  const lookup = fnBody(app, 'async function submitLookup');
+  const lookupCatch = lookup.slice(lookup.indexOf('} catch (err) {'));
+  assert.ok(lookupCatch.includes("err.status === 429 ? 'ratelimited'"), 'lookup does not branch 429 into ratelimited');
+  assert.ok(lookupCatch.includes("err.status === 404"), 'lookup lost the 404 not-found branch');
+  // Copy: both languages, and the rate-limit line never blames the
+  // connection — it tells the visitor to wait, with WhatsApp now.
+  assert.ok(app.includes("enquiryRateLimited: 'بعتّ طلبات كتير في وقت قصير — استنى شوية وحاول تاني، أو ابعت لنا على واتساب على طول: 01554684553.'"), 'Arabic enquiry rate-limit copy missing or changed');
+  assert.ok(app.includes("enquiryRateLimited: 'Too many requests in a short time — wait a little and try again, or message us on WhatsApp right away: 01554684553.'"), 'English enquiry rate-limit copy missing or changed');
+  assert.ok(app.includes("enquiryInvalid: 'البيانات اللي بعتّها ما اتقبلتش — راجع الاسم ورقم الموبايل، وحاول تاني.'"), 'Arabic invalid-details copy missing or changed');
+  assert.ok(app.includes("enquiryInvalid: 'The details weren’t accepted — check your name and mobile number, then try again.'"), 'English invalid-details copy missing or changed');
+  assert.ok(app.includes("lookupRateLimited: 'بتدور كتير في وقت قصير — استنى شوية وحاول تاني، أو كلّمنا على واتساب.'"), 'Arabic lookup rate-limit copy missing or changed');
+  assert.ok(app.includes("lookupRateLimited: 'Too many checks in a short time — wait a little and try again, or message us on WhatsApp.'"), 'English lookup rate-limit copy missing or changed');
+  // The new states render as role="alert" like the other error states.
+  assert.ok(app.includes("{enquiry.error === 'ratelimited' ? <p role=\"alert\">{c.enquiryRateLimited}"), 'ratelimited enquiry state is not rendered');
+  assert.ok(app.includes("{enquiry.error === 'invalid' ? <p role=\"alert\">{c.enquiryInvalid}"), 'invalid enquiry state is not rendered');
+  assert.ok(app.includes("{lookup.error === 'ratelimited' ? <p role=\"alert\">{c.lookupRateLimited}"), 'ratelimited lookup state is not rendered');
 });
 
 test('the reply promise is the published one (2 working days) — the design’s same-day promise is unconfirmed (§5.7.13)', () => {

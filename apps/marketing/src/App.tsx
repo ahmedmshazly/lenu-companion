@@ -428,6 +428,8 @@ const copy = {
     enquiryPhoneError: 'That number looks incomplete — write an Egyptian mobile number, 11 digits, like 01xxxxxxxxx.',
     enquiryFailed: 'Your message didn’t go through — your connection may be weak. Try again, or message us on WhatsApp right away: 01554684553.',
     enquiryTimeout: 'Your message took too long and didn’t go through — your connection may be weak. Try again, or message us on WhatsApp right away: 01554684553.',
+    enquiryRateLimited: 'Too many requests in a short time — wait a little and try again, or message us on WhatsApp right away: 01554684553.',
+    enquiryInvalid: 'The details weren’t accepted — check your name and mobile number, then try again.',
     enquiryNoApi: 'The online form is not working right now — message us on WhatsApp right away and tell us what you need.',
     enquiryWhatsAppInstead: 'Or message us on WhatsApp instead:',
     lookupTitle: 'Check an enquiry',
@@ -438,6 +440,7 @@ const copy = {
     lookupNotFound: 'No enquiry matches that reference and phone number. Check the details, or message us on WhatsApp.',
     lookupFailed: 'Could not check right now. Try again, or message us on WhatsApp.',
     lookupTimeout: 'Checking took too long — your connection may be weak. Try again, or message us on WhatsApp.',
+    lookupRateLimited: 'Too many checks in a short time — wait a little and try again, or message us on WhatsApp.',
     lookupFormat: 'Check the mobile number format — it must be an Egyptian mobile number, 11 digits, like 01xxxxxxxxx.',
     statusNew: 'We received your enquiry',
     statusQualified: 'We are in touch with you',
@@ -640,6 +643,8 @@ const copy = {
     enquiryPhoneError: 'الرقم ده شكله ناقص — اكتب رقم موبايل مصري 11 رقم، زي 01xxxxxxxxx.',
     enquiryFailed: 'الرسالة ما اتبعتتش — النت عندك ممكن يكون ضعيف. جرّب تاني، أو ابعت لنا على واتساب على طول: 01554684553.',
     enquiryTimeout: 'الطلب خد وقت أطول من اللازم وما اتبعتش — النت عندك ممكن يكون ضعيف. جرّب تاني، أو ابعت لنا على واتساب على طول: 01554684553.',
+    enquiryRateLimited: 'بعتّ طلبات كتير في وقت قصير — استنى شوية وحاول تاني، أو ابعت لنا على واتساب على طول: 01554684553.',
+    enquiryInvalid: 'البيانات اللي بعتّها ما اتقبلتش — راجع الاسم ورقم الموبايل، وحاول تاني.',
     enquiryNoApi: 'الفورم مش شغالة دلوقتي — ابعت لنا على واتساب على طول، وقولنا عايز إيه.',
     enquiryWhatsAppInstead: 'أو ابعت لنا على واتساب على طول:',
     lookupTitle: 'تابع طلبك',
@@ -650,6 +655,7 @@ const copy = {
     lookupNotFound: 'مفيش طلب مطابق للمرجع ورقم الموبايل دول — اتأكد من البيانات، أو كلّمنا على واتساب.',
     lookupFailed: 'مقدرناش نجيب الحالة دلوقتي — حاول تاني، أو كلّمنا على واتساب.',
     lookupTimeout: 'التحقق خد وقت أطول من اللازم — النت عندك ممكن يكون ضعيف. حاول تاني، أو كلّمنا على واتساب.',
+    lookupRateLimited: 'بتدور كتير في وقت قصير — استنى شوية وحاول تاني، أو كلّمنا على واتساب.',
     lookupFormat: 'رقم الموبايل مش مظبوط — لازم يبقى رقم مصري 11 رقم، زي 01xxxxxxxxx.',
     statusNew: 'وصلنا طلبك',
     statusQualified: 'بنتواصل معاك',
@@ -1304,10 +1310,18 @@ export default function App() {
       setEnquiry({ sending: false, reference: d.reference || '', error: '', noApi: false, name: nameTrimmed });
       e.currentTarget.reset();
     } catch (err) {
-      // Phase Q R1 — a timeout is its own error state (the visitor is
-      // told the send took too long, with the WhatsApp escape hatch),
-      // never an endless "جارٍ الإرسال…".
-      setEnquiry({ sending: false, reference: '', error: err instanceof ApiError && err.kind === 'timeout' ? 'timeout' : 'failed', noApi: false, name: nameTrimmed });
+      // Phase Q leftover (PLAN.md §5) — a 429 or a 400 is not a
+      // "connection may be weak" failure, and saying so would be wrong:
+      // 429 is the API's public rate limit (3 submissions/hour per IP —
+      // retrying at once fails again, so the visitor is told to wait and
+      // given WhatsApp now); 400 is the API's validation failure (its
+      // error handler maps Zod errors to 400 — it never returns 422 — so
+      // the visitor is told to check the details, not the connection).
+      // The form is never reset here, so a retry keeps what was typed.
+      const error = err instanceof ApiError && err.status === 429 ? 'ratelimited'
+        : err instanceof ApiError && err.status === 400 ? 'invalid'
+        : err instanceof ApiError && err.kind === 'timeout' ? 'timeout' : 'failed';
+      setEnquiry({ sending: false, reference: '', error, noApi: false, name: nameTrimmed });
     }
   }
 
@@ -1331,9 +1345,13 @@ export default function App() {
     } catch (err) {
       // fetchJson throws the HTTP status through ApiError, so the 404
       // "not found" branch survives the helper; a timeout is its own
-      // error state, like the enquiry's.
+      // error state, like the enquiry's. 429 is the API's public lookup
+      // rate limit (10/hour per IP) — retrying at once fails again, so
+      // the visitor is told to wait instead of blaming the connection.
       if (err instanceof ApiError && err.status === 404) { setLookup({ checking: false, result: '', error: 'notfound' }); return; }
-      setLookup({ checking: false, result: '', error: err instanceof ApiError && err.kind === 'timeout' ? 'timeout' : 'failed' });
+      const error = err instanceof ApiError && err.status === 429 ? 'ratelimited'
+        : err instanceof ApiError && err.kind === 'timeout' ? 'timeout' : 'failed';
+      setLookup({ checking: false, result: '', error });
     }
   }
 
@@ -1942,6 +1960,8 @@ export default function App() {
                   <p className="enquiry-whatsapp">{c.enquiryWhatsAppInstead} <a href={whatsappEnquiry}>{c.whatsappLabel} · <span dir="ltr">{whatsappNumber}</span></a></p>
                   {enquiry.error === 'timeout' ? <p role="alert">{c.enquiryTimeout} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
                   {enquiry.error === 'failed' ? <p role="alert">{c.enquiryFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
+                  {enquiry.error === 'ratelimited' ? <p role="alert">{c.enquiryRateLimited} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
+                  {enquiry.error === 'invalid' ? <p role="alert">{c.enquiryInvalid} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
                 </form>
               )}
 
@@ -1956,6 +1976,7 @@ export default function App() {
               {lookup.error === 'notfound' ? <p role="alert">{c.lookupNotFound} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
               {lookup.error === 'timeout' ? <p role="alert">{c.lookupTimeout} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
               {lookup.error === 'failed' ? <p role="alert">{c.lookupFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
+              {lookup.error === 'ratelimited' ? <p role="alert">{c.lookupRateLimited} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
             </div>
 
             {/* Phase Q R2 — the brand film is CUT (DESIGN.md §8.14 left the
