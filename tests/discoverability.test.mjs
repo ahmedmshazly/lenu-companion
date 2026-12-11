@@ -27,13 +27,15 @@ const cssByFile = Object.fromEntries(
 // --- 1. CSP: the /demos/** rule is LAST in the marketing headers array ---
 // (Rule-ordering bug fixed at 289a52e — do not regress it. Firebase applies
 // the first matching rule, so the lax demos rule must come after the strict
-// **/*.html and ** rules.)
+// **/*.html and ** rules. The /assets/** immutable-cache rule sits between
+// **/*.html and ** so it wins for hashed assets under either matching
+// semantics, and carries the same strict CSP as **.)
 
 test('CSP /demos/** rule is last in the marketing headers array', () => {
   const marketing = firebase.hosting.find((h) => h.target === 'marketing');
   assert.ok(marketing, 'marketing hosting target not found in firebase.json');
   const sources = marketing.headers.map((r) => r.source);
-  assert.deepEqual(sources, ['**/*.html', '**', '/demos/**'], `marketing header sources out of order: ${sources.join(', ')}`);
+  assert.deepEqual(sources, ['**/*.html', '/assets/**', '**', '/demos/**'], `marketing header sources out of order: ${sources.join(', ')}`);
   const last = marketing.headers[marketing.headers.length - 1];
   assert.equal(last.source, '/demos/**', 'the last marketing header rule is not /demos/**');
   const lastCsp = last.headers.find((h) => h.key === 'Content-Security-Policy').value;
@@ -45,6 +47,31 @@ test('CSP /demos/** rule is last in the marketing headers array', () => {
     assert.ok(csp.includes('sha256-Vnk8QkSShy8jV3Hw1hFXez6Ip7NtJ2fZCFMGUsMVusI='), `strict rule ${rule.source} lost the inline-script hash`);
   }
   assert.ok(!lastCsp.includes('sha256-'), 'demos CSP rule must not carry the inline-script hash');
+});
+
+// --- 1b. Performance: hashed /assets/** are cached immutably for a year ---
+// (Performance-budget slice, 2026-12-11: the JS bundle was re-downloaded
+// every hour — Firebase's default max-age=3600 — because no Cache-Control
+// rule covered it. Vite emits content-hashed names into /assets (a new
+// hash per build), so a year-long immutable cache is safe: HTML stays
+// max-age=0 and always points at the current hash. The rule must mirror
+// the ** rule's strict CSP, or the phase-q-r1 hash test fails.)
+
+test('immutable cache for /assets/** (hashed Vite output, one year)', () => {
+  const marketing = firebase.hosting.find((h) => h.target === 'marketing');
+  assert.ok(marketing, 'marketing hosting target not found in firebase.json');
+  const assets = marketing.headers.find((r) => r.source === '/assets/**');
+  assert.ok(assets, 'no /assets/** header rule in firebase.json');
+  const cc = assets.headers.find((h) => h.key === 'Cache-Control');
+  assert.ok(cc, '/assets/** rule carries no Cache-Control');
+  assert.equal(cc.value, 'public, max-age=31536000, immutable', '/assets/** Cache-Control is not the one-year immutable value');
+  const catchAll = marketing.headers.find((r) => r.source === '**');
+  const assetsCsp = assets.headers.find((h) => h.key === 'Content-Security-Policy').value;
+  const catchAllCsp = catchAll.headers.find((h) => h.key === 'Content-Security-Policy').value;
+  assert.equal(assetsCsp, catchAllCsp, '/assets/** CSP must mirror the ** rule exactly');
+  const html = marketing.headers.find((r) => r.source === '**/*.html');
+  const htmlCc = html.headers.find((h) => h.key === 'Cache-Control').value;
+  assert.ok(htmlCc.includes('max-age=0'), 'HTML must stay max-age=0 so new deploys are picked up immediately');
 });
 
 // --- 2. OG/social art: original mascot art, correct meta ---
