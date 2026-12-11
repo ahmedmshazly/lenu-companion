@@ -14,6 +14,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const PUBLIC = join(ROOT, 'apps/marketing/public');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const indexHtml = readFileSync(join(ROOT, 'apps/marketing/index.html'), 'utf8');
 const firebase = JSON.parse(readFileSync(join(ROOT, 'firebase.json'), 'utf8'));
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
@@ -187,7 +188,7 @@ test('sitemap lists only real routes; robots points at it', () => {
 const EXPECTED_NAV = ['demos', 'services', 'work', 'pricing', 'faq'];
 
 function navArrays() {
-  const found = [...app.matchAll(/^\s*nav: \[([^\]]*)\],$/gm)].map((m) =>
+  const found = [...copySrc.matchAll(/^\s*nav: \[([^\]]*)\],$/gm)].map((m) =>
     [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]),
   );
   assert.equal(found.length, 2, `expected nav in both languages, found ${found.length}`);

@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 
 // The home view starts at the bare <main id="main" tabIndex={-1}> (the
 // legal and post views use <main className="wrap legal" id="main"> above
@@ -81,7 +82,7 @@ test('every nav anchor resolves to a section that exists', () => {
 // the hero audit: no invented numbers, no city-origin claim about Ahmed) ---
 function copyValues(key) {
   const re = new RegExp(`^\\s*${key}:\\s*'((?:[^'\\\\]|\\\\.)*)',`, 'gm');
-  const out = [...app.matchAll(re)].map((m) => m[1].replace(/\\'/g, "'"));
+  const out = [...copySrc.matchAll(re)].map((m) => m[1].replace(/\\'/g, "'"));
   assert.ok(out.length === 2, `copy key '${key}' should appear once per language, found ${out.length}`);
   return out;
 }

@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const componentsCss = readFileSync(join(SRC, 'components.css'), 'utf8');
 const api = readFileSync(join(ROOT, 'apps/api/index.mjs'), 'utf8');
 
@@ -33,9 +34,9 @@ test('the form has exactly the design’s four fields — business and budget ar
   }
   assert.ok(!app.includes('name="business"'), 'old business-name field still in App.tsx');
   assert.ok(!app.includes('name="budget"'), 'old budget field still in App.tsx');
-  assert.ok(!app.includes('enquiryBusiness'), 'enquiryBusiness copy key still in App.tsx');
-  assert.ok(!app.includes('enquiryBudget'), 'enquiryBudget copy key still in App.tsx');
-  assert.ok(!app.includes('budgetLabel'), 'budgetLabel table still in App.tsx');
+  assert.ok(!app.includes('enquiryBusiness') && !copySrc.includes('enquiryBusiness'), 'enquiryBusiness copy key still present');
+  assert.ok(!app.includes('enquiryBudget') && !copySrc.includes('enquiryBudget'), 'enquiryBudget copy key still present');
+  assert.ok(!app.includes('budgetLabel') && !copySrc.includes('budgetLabel'), 'budgetLabel table still present');
   // Phase Q R2 — the sector dropdown covers ALL 15 demo sectors, not the
   // design's seven: it is the shared API sector list itself (the 15 demo
   // sectors plus `other`). A sector must never exist in the demos and be
@@ -54,13 +55,13 @@ test('validation runs on blur, in عامية, and never wipes input on error', (
   assert.ok(app.includes("onBlur={(e) => blurEnquiryField('phone', e.currentTarget.value)}"), 'phone field has no blur validation');
   assert.ok(app.includes('noValidate'), 'form does not disable native validation (native bubbles would replace the عامية errors)');
   // Inline errors name the problem and the fix, in the visitor's words.
-  assert.ok(app.includes("enquiryNameError: 'اكتب اسمك عشان نعرف نرد عليك باسمك.'"), 'Arabic name error is not the design’s copy');
-  assert.ok(app.includes("enquiryPhoneError: 'الرقم ده شكله ناقص — اكتب رقم موبايل مصري 11 رقم، زي 01xxxxxxxxx.'"), 'Arabic phone error is not the design’s copy');
+  assert.ok(copySrc.includes("enquiryNameError: 'اكتب اسمك عشان نعرف نرد عليك باسمك.'"), 'Arabic name error is not the design’s copy');
+  assert.ok(copySrc.includes("enquiryPhoneError: 'الرقم ده شكله ناقص — اكتب رقم موبايل مصري 11 رقم، زي 01xxxxxxxxx.'"), 'Arabic phone error is not the design’s copy');
   // Phase Q R2 — the message field has NO validation: it is labelled
   // optional and it is optional. No message error key, no message blur
   // validation, no aria-invalid on the textarea — a short message is
   // accepted, never an error.
-  assert.ok(!app.includes('enquiryMessageError'), 'message error key still in App.tsx');
+  assert.ok(!app.includes('enquiryMessageError') && !copySrc.includes('enquiryMessageError'), 'message error key still present');
   assert.ok(!app.includes("blurEnquiryField('message'"), 'message field still has blur validation');
   assert.ok(!app.includes("enquiryErrors.message"), 'message field still carries an error state');
   // The form is reset only after a successful submit — never on error.
@@ -86,8 +87,8 @@ test('phone is validated as an Egyptian mobile — 11 digits starting 01', () =>
 });
 
 test('the WhatsApp escape hatch is on the form, the success state, and every error state', () => {
-  assert.ok(app.includes("enquiryWhatsAppInstead: 'أو ابعت لنا على واتساب على طول:'"), 'Arabic escape-hatch line missing');
-  assert.ok(app.includes("enquiryWhatsAppInstead: 'Or message us on WhatsApp instead:'"), 'English escape-hatch line missing');
+  assert.ok(copySrc.includes("enquiryWhatsAppInstead: 'أو ابعت لنا على واتساب على طول:'"), 'Arabic escape-hatch line missing');
+  assert.ok(copySrc.includes("enquiryWhatsAppInstead: 'Or message us on WhatsApp instead:'"), 'English escape-hatch line missing');
   assert.ok(app.includes('<p className="enquiry-whatsapp">{c.enquiryWhatsAppInstead}'), 'escape hatch is not rendered on the form');
   assert.ok(app.includes('whatsappEnquiry'), 'pre-filled WhatsApp link (visitor sends it themself) missing');
   // Success repeats the WhatsApp link, next to the reference.
@@ -97,8 +98,8 @@ test('the WhatsApp escape hatch is on the form, the success state, and every err
   // the generic failure and the timeout state (Phase Q R1).
   // The number is the real Lenu number (+20 115 468 4553 → local
   // 01154684553); the old 01554684553 was a wrong number in the copy.
-  assert.ok(app.includes('01154684553'), 'failure copy does not carry the WhatsApp number');
-  assert.ok(!app.includes('01554684553'), 'failure copy still carries the wrong WhatsApp number 01554684553');
+  assert.ok(copySrc.includes('01154684553'), 'failure copy does not carry the WhatsApp number');
+  assert.ok(!copySrc.includes('01554684553'), 'failure copy still carries the wrong WhatsApp number 01554684553');
   assert.ok(app.includes("{enquiry.error === 'failed' ? <p role=\"alert\">{c.enquiryFailed} <a href={whatsapp}>"), 'failure state has no WhatsApp link');
   assert.ok(app.includes("{enquiry.error === 'timeout' ? <p role=\"alert\">{c.enquiryTimeout} <a href={whatsapp}>"), 'timeout state has no WhatsApp link');
   // Phase Q leftover (PLAN.md §5) — the 429 and 400 states are WhatsApp
@@ -139,12 +140,12 @@ test('429 and 400 branch into their own error states — never the generic “co
   assert.ok(lookupCatch.includes("err.status === 404"), 'lookup lost the 404 not-found branch');
   // Copy: both languages, and the rate-limit line never blames the
   // connection — it tells the visitor to wait, with WhatsApp now.
-  assert.ok(app.includes("enquiryRateLimited: 'بعتّ طلبات كتير في وقت قصير — استنى شوية وحاول تاني، أو ابعت لنا على واتساب على طول: 01154684553.'"), 'Arabic enquiry rate-limit copy missing or changed');
-  assert.ok(app.includes("enquiryRateLimited: 'Too many requests in a short time — wait a little and try again, or message us on WhatsApp right away: 01154684553.'"), 'English enquiry rate-limit copy missing or changed');
-  assert.ok(app.includes("enquiryInvalid: 'البيانات اللي بعتّها ما اتقبلتش — راجع الاسم ورقم الموبايل، وحاول تاني.'"), 'Arabic invalid-details copy missing or changed');
-  assert.ok(app.includes("enquiryInvalid: 'The details weren’t accepted — check your name and mobile number, then try again.'"), 'English invalid-details copy missing or changed');
-  assert.ok(app.includes("lookupRateLimited: 'بتدور كتير في وقت قصير — استنى شوية وحاول تاني، أو كلّمنا على واتساب.'"), 'Arabic lookup rate-limit copy missing or changed');
-  assert.ok(app.includes("lookupRateLimited: 'Too many checks in a short time — wait a little and try again, or message us on WhatsApp.'"), 'English lookup rate-limit copy missing or changed');
+  assert.ok(copySrc.includes("enquiryRateLimited: 'بعتّ طلبات كتير في وقت قصير — استنى شوية وحاول تاني، أو ابعت لنا على واتساب على طول: 01154684553.'"), 'Arabic enquiry rate-limit copy missing or changed');
+  assert.ok(copySrc.includes("enquiryRateLimited: 'Too many requests in a short time — wait a little and try again, or message us on WhatsApp right away: 01154684553.'"), 'English enquiry rate-limit copy missing or changed');
+  assert.ok(copySrc.includes("enquiryInvalid: 'البيانات اللي بعتّها ما اتقبلتش — راجع الاسم ورقم الموبايل، وحاول تاني.'"), 'Arabic invalid-details copy missing or changed');
+  assert.ok(copySrc.includes("enquiryInvalid: 'The details weren’t accepted — check your name and mobile number, then try again.'"), 'English invalid-details copy missing or changed');
+  assert.ok(copySrc.includes("lookupRateLimited: 'بتدور كتير في وقت قصير — استنى شوية وحاول تاني، أو كلّمنا على واتساب.'"), 'Arabic lookup rate-limit copy missing or changed');
+  assert.ok(copySrc.includes("lookupRateLimited: 'Too many checks in a short time — wait a little and try again, or message us on WhatsApp.'"), 'English lookup rate-limit copy missing or changed');
   // The new states render as role="alert" like the other error states.
   assert.ok(app.includes("{enquiry.error === 'ratelimited' ? <p role=\"alert\">{c.enquiryRateLimited}"), 'ratelimited enquiry state is not rendered');
   assert.ok(app.includes("{enquiry.error === 'invalid' ? <p role=\"alert\">{c.enquiryInvalid}"), 'invalid enquiry state is not rendered');
@@ -159,8 +160,8 @@ test('lookup has its own no-API state — never the generic “could not check�
   const lookup = fnBody(app, 'async function submitLookup');
   assert.ok(lookup.includes("if (!apiUrl) { setLookup({ checking: false, result: '', error: 'noapi' }); return; }"), 'lookup does not branch unconfigured API into noapi');
   assert.ok(!lookup.includes("if (!apiUrl) { setLookup({ checking: false, result: '', error: 'failed' }); return; }"), 'lookup still collapses unconfigured API into failed');
-  assert.ok(app.includes("lookupNoApi: 'Status checks aren’t available right now — message us on WhatsApp right away with your reference number.'"), 'English lookup no-API copy missing or changed');
-  assert.ok(app.includes("lookupNoApi: 'متابعة الحالة مش شغالة دلوقتي — ابعت لنا على واتساب على طول، وقولنا رقم المرجع.'"), 'Arabic lookup no-API copy missing or changed');
+  assert.ok(copySrc.includes("lookupNoApi: 'Status checks aren’t available right now — message us on WhatsApp right away with your reference number.'"), 'English lookup no-API copy missing or changed');
+  assert.ok(copySrc.includes("lookupNoApi: 'متابعة الحالة مش شغالة دلوقتي — ابعت لنا على واتساب على طول، وقولنا رقم المرجع.'"), 'Arabic lookup no-API copy missing or changed');
   assert.ok(app.includes("{lookup.error === 'noapi' ? <p role=\"alert\">{c.lookupNoApi} <a href={whatsapp}>"), 'no-API lookup state is not rendered with a WhatsApp link');
 });
 
@@ -182,10 +183,10 @@ test('comment submit 429 and 400 branch into their own error states — never th
   assert.ok(submit.includes("setCommentError('');"), 'comment submit does not clear the error before sending');
   // Copy: both languages, and the rate-limit line never blames the
   // connection — it tells the visitor to wait, with WhatsApp now.
-  assert.ok(app.includes("commentRateLimited: 'بعتّ تعليقات كتير في وقت قصير — استنى شوية وحاول تاني، أو ابعت لنا على واتساب على طول.'"), 'Arabic comment rate-limit copy missing or changed');
-  assert.ok(app.includes("commentRateLimited: 'Too many comments in a short time — wait a little and try again, or message us on WhatsApp right away.'"), 'English comment rate-limit copy missing or changed');
-  assert.ok(app.includes("commentInvalid: 'التعليق ما اتقبلش — راجع الاسم والتعليق، وحاول تاني.'"), 'Arabic comment invalid copy missing or changed');
-  assert.ok(app.includes("commentInvalid: 'The comment wasn’t accepted — check your name and comment, then try again.'"), 'English comment invalid copy missing or changed');
+  assert.ok(copySrc.includes("commentRateLimited: 'بعتّ تعليقات كتير في وقت قصير — استنى شوية وحاول تاني، أو ابعت لنا على واتساب على طول.'"), 'Arabic comment rate-limit copy missing or changed');
+  assert.ok(copySrc.includes("commentRateLimited: 'Too many comments in a short time — wait a little and try again, or message us on WhatsApp right away.'"), 'English comment rate-limit copy missing or changed');
+  assert.ok(copySrc.includes("commentInvalid: 'التعليق ما اتقبلش — راجع الاسم والتعليق، وحاول تاني.'"), 'Arabic comment invalid copy missing or changed');
+  assert.ok(copySrc.includes("commentInvalid: 'The comment wasn’t accepted — check your name and comment, then try again.'"), 'English comment invalid copy missing or changed');
   // The new states render as role="alert" with a WhatsApp escape hatch,
   // and the generic failure keeps its own state.
   assert.ok(app.includes("{commentError === 'ratelimited' ? <p role=\"alert\">{c.commentRateLimited} <a href={whatsapp}>"), 'ratelimited comment state is not rendered');
@@ -203,15 +204,15 @@ test('the reply promise is the published one (2 working days) — the design’s
   assert.ok(token.includes("ar: 'خلال يومي عمل'"), 'token must carry the published Arabic promise');
   assert.ok(token.includes("en: 'within 2 working days'"), 'token must carry the published English promise');
   assert.ok(!/في نفس اليوم|same working day|same day/.test(token), 'the unconfirmed same-day promise shipped as fact');
-  assert.ok(app.includes('import { REPLY_PROMISE }'), 'App.tsx does not import the reply-promise token');
-  assert.ok(app.includes('enquiryReply: `'), 'form reply line does not interpolate the token');
-  assert.ok(app.includes('enquirySuccessReply: `'), 'success reply line does not interpolate the token');
-  assert.ok(app.includes('${REPLY_PROMISE.ar}'), 'Arabic reply line does not interpolate the token');
-  assert.ok(app.includes('${REPLY_PROMISE.en}'), 'English reply line does not interpolate the token');
+  assert.ok(copySrc.includes('import { REPLY_PROMISE }'), 'lib/copy.ts does not import the reply-promise token');
+  assert.ok(copySrc.includes('enquiryReply: `'), 'form reply line does not interpolate the token');
+  assert.ok(copySrc.includes('enquirySuccessReply: `'), 'success reply line does not interpolate the token');
+  assert.ok(copySrc.includes('${REPLY_PROMISE.ar}'), 'Arabic reply line does not interpolate the token');
+  assert.ok(copySrc.includes('${REPLY_PROMISE.en}'), 'English reply line does not interpolate the token');
   // The literal wording lives in the token file and nowhere else as a
   // rendered string in App.tsx — not even in a comment.
-  assert.ok(!app.includes('within 2 working days'), 'the English promise is restated outside the token (App.tsx)');
-  assert.ok(!app.includes('خلال يومي عمل'), 'the Arabic promise is restated outside the token (App.tsx)');
+  assert.ok(!app.includes('within 2 working days') && !copySrc.includes('within 2 working days'), 'the English promise is restated outside the token');
+  assert.ok(!app.includes('خلال يومي عمل') && !copySrc.includes('خلال يومي عمل'), 'the Arabic promise is restated outside the token');
 });
 
 test('the mascot is wired into the enquiry flow — focus / delight / oops', () => {
@@ -240,10 +241,10 @@ test('submit returns a reference and the lookup keeps working against the existi
   assert.ok(lookup.includes("'?phone=' + encodeURIComponent(phone)"), 'lookup does not pass the phone');
   // The five API statuses map to the design's four display states (§5.6).
   for (const s of ['وصلنا طلبك', 'بنتواصل معاك', 'بعتنا لك الديمو', 'تم الاتفاق', 'مغلق — لم يتم الاتفاق']) {
-    assert.ok(app.includes(s), `lookup display state missing: ${s}`);
+    assert.ok(copySrc.includes(s), `lookup display state missing: ${s}`);
   }
   for (const s of ['We received your enquiry', 'We are in touch with you', 'We sent you the demo', 'Agreed', 'Closed — no agreement']) {
-    assert.ok(app.includes(s), `lookup display state missing: ${s}`);
+    assert.ok(copySrc.includes(s), `lookup display state missing: ${s}`);
   }
 });
 

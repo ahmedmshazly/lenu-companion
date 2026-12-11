@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const guide = readFileSync(join(SRC, 'CompanionGuide.tsx'), 'utf8');
 const indexHtml = readFileSync(join(ROOT, 'apps/marketing/index.html'), 'utf8');
 const token = readFileSync(join(SRC, 'lib/replyPromise.ts'), 'utf8');
@@ -23,6 +24,7 @@ const css = cssFiles
   .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
   .join('\n');
 const strippedApp = app.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+const strippedCopy = copySrc.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
 
 test('reply promise: ONE shared token, used by every surface, published wording only', () => {
   // The token file is the single source: the published wording, both
@@ -38,47 +40,49 @@ test('reply promise: ONE shared token, used by every surface, published wording 
     ['FAQ breakage answer', /\['(?:لو السيستم وقف فجأة أعمل إيه\?|If the system suddenly stops, what do I do\?)', `[^`]*\$\{REPLY_PROMISE\.(ar|en)\}[^`]*`\]/],
   ];
   for (const [name, re] of sites) {
-    assert.ok(re.test(app), `${name} does not interpolate the reply-promise token`);
+    assert.ok(re.test(copySrc), `${name} does not interpolate the reply-promise token`);
   }
   assert.ok(guide.includes('${REPLY_PROMISE.en}'), 'guide does not interpolate the English promise');
   assert.ok(guide.includes('${REPLY_PROMISE.ar}'), 'guide does not interpolate the Arabic promise');
-  assert.ok(app.includes('import { REPLY_PROMISE }'), 'App.tsx does not import the token');
+  assert.ok(copySrc.includes('import { REPLY_PROMISE }'), 'lib/copy.ts does not import the token');
   assert.ok(guide.includes("import {REPLY_PROMISE} from './lib/replyPromise'"), 'guide does not import the token');
   // The literal wording appears in no rendered string outside the token
-  // file — not in App.tsx, not in the guide (comments excluded: the token
-  // file's own header comment quotes it as a record).
+  // file — not in App.tsx, not in lib/copy.ts, not in the guide (comments
+  // excluded: the token file's own header comment quotes it as a record).
   assert.ok(!strippedApp.includes('within 2 working days'), 'English promise restated outside the token (App.tsx)');
   assert.ok(!strippedApp.includes('خلال يومي عمل'), 'Arabic promise restated outside the token (App.tsx)');
+  assert.ok(!strippedCopy.includes('within 2 working days'), 'English promise restated outside the token (lib/copy.ts)');
+  assert.ok(!strippedCopy.includes('خلال يومي عمل'), 'Arabic promise restated outside the token (lib/copy.ts)');
   const strippedGuide = guide.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!strippedGuide.includes('within 2 working days'), 'English promise restated outside the token (guide)');
   assert.ok(!strippedGuide.includes('خلال يومي عمل'), 'Arabic promise restated outside the token (guide)');
   // The FAQ no longer promises "بنرد في ساعات الشغل" with no timeframe.
-  assert.ok(!app.includes('بنرد في ساعات الشغل'), 'FAQ still promises a reply "in working hours" with no timeframe');
-  assert.ok(!app.includes('We reply in working hours'), 'FAQ still promises a reply "in working hours" with no timeframe');
+  assert.ok(!copySrc.includes('بنرد في ساعات الشغل'), 'FAQ still promises a reply "in working hours" with no timeframe');
+  assert.ok(!copySrc.includes('We reply in working hours'), 'FAQ still promises a reply "in working hours" with no timeframe');
 });
 
 test('عامية pockets are gone: work intro, contact intro, comments, pricing + FAQ titles, meta description', () => {
   // Work intro + title, in عامية.
-  assert.ok(app.includes("workTitle: 'شغل تقدر تتأكد منه بنفسك.'"), 'Arabic work title is not عامية');
-  assert.ok(app.includes('مفيش عملاء مختلَقين، ولا شهادات مش قادرين نثبتها. دي أعمال حقيقية بأسمائها — افتحها وتأكد بنفسك.'), 'Arabic work intro is not عامية');
-  assert.ok(!app.includes('أعمال يمكنك التحقق منها.'), 'فصحى work title remains');
-  assert.ok(!app.includes('لا عملاء مختلَقين، ولا شهادات لا نستطيع إثباتها.'), 'فصحى work intro remains');
+  assert.ok(copySrc.includes("workTitle: 'شغل تقدر تتأكد منه بنفسك.'"), 'Arabic work title is not عامية');
+  assert.ok(copySrc.includes('مفيش عملاء مختلَقين، ولا شهادات مش قادرين نثبتها. دي أعمال حقيقية بأسمائها — افتحها وتأكد بنفسك.'), 'Arabic work intro is not عامية');
+  assert.ok(!copySrc.includes('أعمال يمكنك التحقق منها.'), 'فصحى work title remains');
+  assert.ok(!copySrc.includes('لا عملاء مختلَقين، ولا شهادات لا نستطيع إثباتها.'), 'فصحى work intro remains');
   // Pricing + FAQ titles, in عامية.
-  assert.ok(app.includes("pricingTitle: 'اعرف فئة سعرك قبل ما تقرر.'"), 'Arabic pricing title is not عامية');
-  assert.ok(!app.includes('بداية بتكلفة واضحة.'), 'فصحى pricing title remains');
-  assert.ok(app.includes("faqTitle: 'الأسئلة اللي بتدور في دماغك.'"), 'Arabic FAQ title is not عامية');
-  assert.ok(!app.includes('أسئلة مهمة وإجابات واضحة.'), 'فصحى FAQ title remains');
+  assert.ok(copySrc.includes("pricingTitle: 'اعرف فئة سعرك قبل ما تقرر.'"), 'Arabic pricing title is not عامية');
+  assert.ok(!copySrc.includes('بداية بتكلفة واضحة.'), 'فصحى pricing title remains');
+  assert.ok(copySrc.includes("faqTitle: 'الأسئلة اللي بتدور في دماغك.'"), 'Arabic FAQ title is not عامية');
+  assert.ok(!copySrc.includes('أسئلة مهمة وإجابات واضحة.'), 'فصحى FAQ title remains');
   // The entire comments block, in عامية.
-  assert.ok(app.includes("commentsEmpty: 'لسه مفيش تعليقات. اسأل سؤال — هيظهر بعد المراجعة.'"), 'comments empty state is not عامية');
-  assert.ok(app.includes("commentSent: 'شكرًا — تعليقك مستني المراجعة، وهيظهر بعد ما نوافق عليه.'"), 'comment sent state is not عامية');
-  assert.ok(app.includes("commentHint: 'التعليقات بتتراجع قبل ما تظهر. ومش محتاج حساب.'"), 'comment hint is not عامية');
-  assert.ok(app.includes("commentSend: 'ابعت التعليق'"), 'comment send button is not عامية');
-  assert.ok(!app.includes('لا توجد تعليقات بعد. اسأل سؤالاً — سيظهر بعد المراجعة.'), 'فصحى comments empty state remains');
-  assert.ok(!app.includes('شكراً — تعليقك بانتظار المراجعة وسيظهر بعد الموافقة عليه.'), 'فصحى comment sent state remains');
-  assert.ok(!app.includes('تُراجع التعليقات قبل ظهورها. لا حاجة إلى حساب.'), 'فصحى comment hint remains');
-  assert.ok(!app.includes("commentSend: 'أرسل التعليق'"), 'فصحى comment send button remains');
+  assert.ok(copySrc.includes("commentsEmpty: 'لسه مفيش تعليقات. اسأل سؤال — هيظهر بعد المراجعة.'"), 'comments empty state is not عامية');
+  assert.ok(copySrc.includes("commentSent: 'شكرًا — تعليقك مستني المراجعة، وهيظهر بعد ما نوافق عليه.'"), 'comment sent state is not عامية');
+  assert.ok(copySrc.includes("commentHint: 'التعليقات بتتراجع قبل ما تظهر. ومش محتاج حساب.'"), 'comment hint is not عامية');
+  assert.ok(copySrc.includes("commentSend: 'ابعت التعليق'"), 'comment send button is not عامية');
+  assert.ok(!copySrc.includes('لا توجد تعليقات بعد. اسأل سؤالاً — سيظهر بعد المراجعة.'), 'فصحى comments empty state remains');
+  assert.ok(!copySrc.includes('شكراً — تعليقك بانتظار المراجعة وسيظهر بعد الموافقة عليه.'), 'فصحى comment sent state remains');
+  assert.ok(!copySrc.includes('تُراجع التعليقات قبل ظهورها. لا حاجة إلى حساب.'), 'فصحى comment hint remains');
+  assert.ok(!copySrc.includes("commentSend: 'أرسل التعليق'"), 'فصحى comment send button remains');
   // Contact intro, in عامية (and it carries the §5.1 fear line — see below).
-  assert.ok(!app.includes('احكِ لنا عن العمل الذي تريد تطويره، ونستكشف الحلول العملية معاً'), 'فصحى contact intro remains');
+  assert.ok(!copySrc.includes('احكِ لنا عن العمل الذي تريد تطويره، ونستكشف الحلول العملية معاً'), 'فصحى contact intro remains');
   // Meta description (and the OG/Twitter descriptions), in عامية.
   assert.ok(indexHtml.includes('جرّب ديمو شغّال قبل ما تقرر.'), 'meta description is not عامية');
   assert.ok(indexHtml.includes('جرّب ديمو شغّال معمول لشغلك قبل ما تقرر.'), 'OG description is not عامية');
@@ -92,12 +96,12 @@ test('§5.1 fear line appears once, in the contact intro', () => {
   // three times).
   const arLine = 'مش لازم تفهم في التكنولوجيا، ده شغلنا إحنا؛ إنت بس قولنا شغلك ماشي إزاي.';
   const enLine = 'you don’t need to understand the technology, that’s our job; just tell us how your business runs.';
-  assert.ok(app.includes(arLine), '§5.1 fear line missing (ar)');
-  assert.ok(app.includes(enLine), '§5.1 fear line missing (en)');
-  assert.equal(app.split(arLine).length - 1, 1, 'fear line must appear exactly once (ar)');
-  assert.equal(app.split(enLine).length - 1, 1, 'fear line must appear exactly once (en)');
+  assert.ok(copySrc.includes(arLine), '§5.1 fear line missing (ar)');
+  assert.ok(copySrc.includes(enLine), '§5.1 fear line missing (en)');
+  assert.equal(copySrc.split(arLine).length - 1, 1, 'fear line must appear exactly once (ar)');
+  assert.equal(copySrc.split(enLine).length - 1, 1, 'fear line must appear exactly once (en)');
   // It sits in the contact intro, not in the pain section.
-  const contactText = app.slice(app.indexOf('contactText:'), app.indexOf('contactText:') + 400);
+  const contactText = copySrc.slice(copySrc.indexOf('contactText:'), copySrc.indexOf('contactText:') + 400);
   assert.ok(contactText.includes(arLine) || contactText.includes(enLine), 'fear line is not in the contact intro');
   const pain = app.slice(app.indexOf('id="pain"'), app.indexOf('id="demos"'));
   assert.ok(!pain.includes('مش لازم تفهم في التكنولوجيا'), 'fear line leaked into the pain section');
@@ -150,7 +154,7 @@ test('section heads vary: work quiet, pricing inverted, FAQ big-statement', () =
 test('process is one real drawn artefact: the handover note', () => {
   assert.ok(app.includes('className="process-artefact process-handover"'), 'handover artefact missing');
   assert.ok(!app.includes('process-intake') && !app.includes('process-before-after'), 'cut process artefacts remain');
-  assert.ok(!app.includes('processIntake') && !app.includes('processBeforeAfter'), 'cut process copy keys remain');
+  assert.ok(!app.includes('processIntake') && !app.includes('processBeforeAfter') && !copySrc.includes('processIntake') && !copySrc.includes('processBeforeAfter'), 'cut process copy keys remain');
   assert.ok(app.includes('<ProcessHandoverIllustration />'), 'drawn handover document does not render');
   assert.ok(css.includes('.process-document svg{'), 'drawn document is not styled');
   assert.ok(css.includes('.process-handover{grid-column:1/8'), 'handover must span 7/12 at the reading edge');
@@ -169,8 +173,8 @@ test('case notes: hcjohn link on the row, no repeated disclaimer', () => {
   assert.ok(rowLink.includes('href={n.href}'), 'row link does not link the note’s href');
   assert.ok(css.includes('.case-row-link a{'), 'row link is not styled');
   // The verbatim-identical "no measured figures" sentence is gone.
-  assert.ok(!app.includes('مفيش أرقام مقاسة منشورة.'), 'verbatim "no measured figures" sentence remains (ar)');
-  assert.ok(!app.includes('No measured figures are published.'), 'verbatim "no measured figures" sentence remains (en)');
+  assert.ok(!copySrc.includes('مفيش أرقام مقاسة منشورة.'), 'verbatim "no measured figures" sentence remains (ar)');
+  assert.ok(!copySrc.includes('No measured figures are published.'), 'verbatim "no measured figures" sentence remains (en)');
 });
 
 test('sector dropdown covers all 15 demo sectors; short messages are accepted', () => {
@@ -180,7 +184,7 @@ test('sector dropdown covers all 15 demo sectors; short messages are accepted', 
     assert.ok(sectorList.includes(`'${s}'`), `demo sector not in the shared list: ${s}`);
   }
   // The message field has no min-10 rejection anywhere in the path.
-  assert.ok(!app.includes('enquiryMessageError'), 'message error key remains');
+  assert.ok(!app.includes('enquiryMessageError') && !copySrc.includes('enquiryMessageError'), 'message error key remains');
   assert.ok(!app.includes("blurEnquiryField('message'"), 'message blur validation remains');
   assert.ok(!app.includes('enquiryErrors.message'), 'message error state remains');
   // Submit maps a short message verbatim + a system note (API min-10 is
@@ -191,7 +195,7 @@ test('sector dropdown covers all 15 demo sectors; short messages are accepted', 
 
 test('no new facts, no changed figures: prices, split, fixes, care untouched', () => {
   for (const fig of ['6,000–12,000', '15,000–40,000', '500–1,200', '1,200–4,000', '50% للبدء و50% عند التسليم', '30 يوم إصلاحات بعد التسليم']) {
-    assert.ok(app.includes(fig), `published figure changed or missing: ${fig}`);
+    assert.ok(copySrc.includes(fig), `published figure changed or missing: ${fig}`);
   }
   // The cut film files are GONE from public/brand/ (removed 2026-12-11,
   // refinement slice — 272KB dead deploy weight, unreferenced since the

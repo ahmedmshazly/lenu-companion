@@ -22,6 +22,7 @@ import {fileURLToPath} from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
   .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
@@ -31,12 +32,12 @@ function pricingCopyBlocks() {
   // Everything pricing lives between pricingEyebrow and faqTitle in each
   // language block (en first, then ar) — the key order is fixed so the
   // numeral audit can slice the region exactly.
-  const starts = [...app.matchAll(/pricingEyebrow:/g)].map((m) => m.index);
+  const starts = [...copySrc.matchAll(/pricingEyebrow:/g)].map((m) => m.index);
   assert.equal(starts.length, 2, 'pricing copy must exist in both languages (en + ar)');
   const blocks = starts.map((start) => {
-    const end = app.indexOf('faqTitle:', start);
+    const end = copySrc.indexOf('faqTitle:', start);
     assert.ok(end !== -1, 'pricing copy block has no end');
-    return app.slice(start, end);
+    return copySrc.slice(start, end);
   });
   return blocks;
 }

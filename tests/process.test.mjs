@@ -19,13 +19,14 @@ import {fileURLToPath} from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
   .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
   .join('\n');
 
 function processCopyBlocks() {
-  const blocks = [...app.matchAll(/processEyebrow:[\s\S]*?processClose: '[^']*',/g)].map((m) => m[0]);
+  const blocks = [...copySrc.matchAll(/processEyebrow:[\s\S]*?processClose: '[^']*',/g)].map((m) => m[0]);
   assert.equal(blocks.length, 2, 'process copy must exist in both languages (en + ar)');
   return blocks;
 }

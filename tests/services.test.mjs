@@ -16,6 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const DEMOS_DIR = join(ROOT, 'apps/marketing/public/demos');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
   .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
@@ -123,8 +124,8 @@ test('job-named عامية copy: real sector situations, no invented numbers, no
     assert.ok(!src.includes(s), `origin claim in services copy: ${s}`);
   }
   // The section's hard line (DESIGN.md §5.3) is present in both languages.
-  assert.ok(app.includes('مش عارف تبدأ منين؟ ابعت لنا على واتساب وهنقولك.'), 'Arabic closing line missing');
-  assert.ok(app.includes('Not sure where to start? Message us on WhatsApp and we will tell you.'), 'English closing line missing');
+  assert.ok(copySrc.includes('مش عارف تبدأ منين؟ ابعت لنا على واتساب وهنقولك.'), 'Arabic closing line missing');
+  assert.ok(copySrc.includes('Not sure where to start? Message us on WhatsApp and we will tell you.'), 'English closing line missing');
   // The closing line links to WhatsApp (it is the escape hatch, not a dead end).
   assert.ok(app.includes('<p className="services-close"><a href={whatsapp}>'), 'closing line must link to WhatsApp');
 });

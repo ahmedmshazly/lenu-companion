@@ -36,6 +36,7 @@ import {fileURLToPath} from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
   .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
@@ -44,12 +45,12 @@ const css = cssFiles
 const ORIGIN_CLAIMS = ['from Sohag', 'from Asyut', 'من سوهاج', 'من أسيوط'];
 
 function copyBlocks(startMarker, endMarker) {
-  const starts = [...app.matchAll(new RegExp(startMarker, 'g'))].map((m) => m.index);
+  const starts = [...copySrc.matchAll(new RegExp(startMarker, 'g'))].map((m) => m.index);
   assert.equal(starts.length, 2, `${startMarker} must exist in both languages (en + ar)`);
   return starts.map((start) => {
-    const end = app.indexOf(endMarker, start);
+    const end = copySrc.indexOf(endMarker, start);
     assert.ok(end !== -1, `${startMarker} block has no end (${endMarker})`);
-    return app.slice(start, end);
+    return copySrc.slice(start, end);
   });
 }
 
@@ -98,8 +99,8 @@ test('FAQ: 16 questions in each language, unspoken questions first', () => {
   assert.ok(blocks.some((b) => faqEntries(b)[2][0].includes('Kigali')), 'third FAQ question must be Kigali (en)');
   // A WhatsApp link follows every answer; the section keeps its anchor.
   assert.ok(app.includes('className="faq-ask"'), 'FAQ answers must end in a WhatsApp link');
-  assert.ok(app.includes("faqAsk: 'Ask us on WhatsApp'"), 'FAQ WhatsApp link missing (en)');
-  assert.ok(app.includes("faqAsk: 'اسألنا على واتساب'"), 'FAQ WhatsApp link missing (ar)');
+  assert.ok(copySrc.includes("faqAsk: 'Ask us on WhatsApp'"), 'FAQ WhatsApp link missing (en)');
+  assert.ok(copySrc.includes("faqAsk: 'اسألنا على واتساب'"), 'FAQ WhatsApp link missing (ar)');
   assert.ok(app.includes('id="faq"'), 'the #faq anchor must remain');
 });
 
@@ -185,7 +186,7 @@ test('notes: typographic list, one problem per note, published date', () => {
 
 test('notes: designed loading, empty and failed states — no bare "…"', () => {
   assert.ok(!app.includes('? <p className="quiet">…</p>'), 'the bare "…" loading state must be gone');
-  assert.ok(app.includes("notesLoading:"), 'a loading line must exist in copy');
+  assert.ok(copySrc.includes("notesLoading:"), 'a loading line must exist in copy');
   assert.ok(app.includes('className="eyes-loader"'), 'loading must use the two-eyes loader');
   assert.ok(css.includes('.eyes-loader span{'), 'the two-eyes loader must be styled');
   assert.ok(css.includes('@keyframes eyes-blink'), 'the eyes loader must blink (CSS only)');
@@ -231,7 +232,7 @@ test('comments flow is unchanged (moderated, held for approval)', () => {
   assert.ok(app.includes('c.commentHint'), 'the "reviewed before they appear" hint must remain');
   // Phase Q R2 — the hint is عامية now, same fact: comments are reviewed
   // before they appear, and no account is needed.
-  assert.ok(app.includes('comments are reviewed before they appear') || app.includes('التعليقات بتتراجع قبل ما تظهر'), 'the moderation hint must remain in copy');
+  assert.ok(copySrc.includes('comments are reviewed before they appear') || copySrc.includes('التعليقات بتتراجع قبل ما تظهر'), 'the moderation hint must remain in copy');
   const notes = copyBlocks('notesTitle:', 'founderTitle:');
   assert.ok(notes.some((b) => b.includes('commentHint:')), 'comment hint key must remain');
 });

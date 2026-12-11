@@ -15,6 +15,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const guide = readFileSync(join(SRC, 'CompanionGuide.tsx'), 'utf8');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const companionCss = readFileSync(join(SRC, 'companion.css'), 'utf8');
 
 const CONTEXTS = ['home', 'demos', 'services', 'work', 'process', 'pricing', 'notes', 'faq', 'founder', 'contact', 'legal'];
@@ -96,16 +97,19 @@ test('every marketing section has a guide entry, in both languages', () => {
 });
 
 test('the guide says something the page does not already say', () => {
-  // No guide title or body appears verbatim anywhere in App.tsx — the
-  // acceptance test for slice 15 (DESIGN.md §7, §8 risk 10). Option
-  // labels are actions, not content, and may reuse the page's verb-first
-  // CTA wording; they are checked against the nav instead, below.
+  // No guide title or body appears verbatim anywhere in the page copy —
+  // the acceptance test for slice 15 (DESIGN.md §7, §8 risk 10). The page
+  // copy lives in lib/copy.ts now, so the check runs against App.tsx plus
+  // the copy source. Option labels are actions, not content, and may reuse
+  // the page's verb-first CTA wording; they are checked against the nav
+  // instead, below.
+  const page = app + copySrc;
   for (const s of [...titles, ...bodies]) {
-    assert.ok(!app.includes(s), `guide content duplicates page copy verbatim: ${s.slice(0, 60)}…`);
+    assert.ok(!page.includes(s), `guide content duplicates page copy verbatim: ${s.slice(0, 60)}…`);
   }
   // No option is a nav item restated: the five nav labels (both
   // languages) must not appear as option labels.
-  const navs = [...app.matchAll(/nav: \[([^\]]+)\]/g)].flatMap((m) =>
+  const navs = [...copySrc.matchAll(/nav: \[([^\]]+)\]/g)].flatMap((m) =>
     [...m[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((x) => x[1]),
   );
   assert.ok(navs.length >= 10, 'nav labels not found in App.tsx');
@@ -152,7 +156,7 @@ test('guide copy matches the current process, enquiry and pricing', () => {
   assert.ok(guide.includes('${REPLY_PROMISE.ar}'), 'guide does not interpolate the Arabic promise');
   assert.ok(!guide.includes('within 2 working days'), 'the English promise is restated outside the token (guide)');
   assert.ok(!guide.includes('خلال يومي عمل'), 'the Arabic promise is restated outside the token (guide)');
-  assert.ok(app.includes('import { REPLY_PROMISE }'), 'App.tsx does not import the reply-promise token — the guide may be stale');
+  assert.ok(copySrc.includes('import { REPLY_PROMISE }'), 'lib/copy.ts does not import the reply-promise token — the guide may be stale');
   // Process: the next steps in order — reply, first call, demo, written
   // quote before any payment. No 4-step diagram, no step numbers.
   const processBodies = bodies.filter((b) => b.includes('agree a first call') || b.includes('ونتفق على مكالمة'));

@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const guide = readFileSync(join(SRC, 'CompanionGuide.tsx'), 'utf8');
 const hook = readFileSync(join(SRC, 'lib/useReducedMotion.ts'), 'utf8');
 const mascot = readFileSync(join(SRC, 'components/Mascot.tsx'), 'utf8');
@@ -98,10 +99,10 @@ test('mobile menu: button + focus-trapped panel, Escape, aria, closes on navigat
   assert.ok(app.includes('aria-controls="mobile-menu"'), 'the menu button must expose aria-controls');
   assert.ok(app.includes('aria-label={menuOpen ? c.menuClose : c.menuOpen}'), 'the menu button must be labelled Open/Close menu');
   assert.ok(app.includes("onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}"), 'the button must toggle the menu');
-  assert.ok(app.includes("menuOpen: 'Open menu'"), 'Open menu copy missing (en)');
-  assert.ok(app.includes("menuClose: 'Close menu'"), 'Close menu copy missing (en)');
-  assert.ok(app.includes("menuOpen: 'افتح القائمة'"), 'Open menu copy missing (ar)');
-  assert.ok(app.includes("menuClose: 'أغلق القائمة'"), 'Close menu copy missing (ar)');
+  assert.ok(copySrc.includes("menuOpen: 'Open menu'"), 'Open menu copy missing (en)');
+  assert.ok(copySrc.includes("menuClose: 'Close menu'"), 'Close menu copy missing (en)');
+  assert.ok(copySrc.includes("menuOpen: 'افتح القائمة'"), 'Open menu copy missing (ar)');
+  assert.ok(copySrc.includes("menuClose: 'أغلق القائمة'"), 'Close menu copy missing (ar)');
   // The panel: conditionally rendered, labelled nav, all 8 destinations.
   assert.ok(app.includes('id="mobile-menu"'), 'the panel must carry id="mobile-menu"');
   assert.ok(app.includes('ref={menuPanelRef}'), 'the panel must be ref-tracked for the trap');
@@ -112,10 +113,10 @@ test('mobile menu: button + focus-trapped panel, Escape, aria, closes on navigat
   assert.ok(panel.includes("handleMenuLink(e, '#notes')"), 'the panel must list Notes (DESIGN.md §4.2)');
   assert.ok(panel.includes("handleMenuLink(e, '#founder')"), 'the panel must list Founder (DESIGN.md §4.2)');
   assert.ok(panel.includes('handleMenuLink(e, link)'), 'the panel must list the workspace link (DESIGN.md §4.2)');
-  assert.ok(panel.includes("menuNotes: 'Notes'") || app.includes("menuNotes: 'Notes'"), 'Notes menu label missing (en)');
-  assert.ok(app.includes("menuNotes: 'ملاحظات'"), 'Notes menu label missing (ar)');
-  assert.ok(app.includes("menuFounder: 'Founder'"), 'Founder menu label missing (en)');
-  assert.ok(app.includes("menuFounder: 'المؤسس'"), 'Founder menu label missing (ar)');
+  assert.ok(copySrc.includes("menuNotes: 'Notes'"), 'Notes menu label missing (en)');
+  assert.ok(copySrc.includes("menuNotes: 'ملاحظات'"), 'Notes menu label missing (ar)');
+  assert.ok(copySrc.includes("menuFounder: 'Founder'"), 'Founder menu label missing (en)');
+  assert.ok(copySrc.includes("menuFounder: 'المؤسس'"), 'Founder menu label missing (ar)');
   // Focus discipline: focus moves in on open, Escape closes + restores.
   assert.ok(app.includes("menuPanelRef.current?.querySelector<HTMLAnchorElement>('a')?.focus()"), 'opening the menu must move focus to its first link');
   assert.ok(app.includes("e.key === 'Escape'"), 'the menu must close on Escape');
@@ -307,10 +308,10 @@ test('reduced motion: OS preference + stored manual choice, footer toggle, class
   assert.ok(app.includes('className="footer-motion"'), 'the footer must carry the motion toggle');
   assert.ok(app.includes('aria-pressed={reducedMotion}'), 'the toggle must expose its pressed state');
   assert.ok(app.includes('setMotionPreference(!reducedMotion)'), 'the toggle must flip the stored choice');
-  assert.ok(app.includes("motionPause: 'Pause motion'"), 'pause copy missing (en)');
-  assert.ok(app.includes("motionResume: 'Enable motion'"), 'resume copy missing (en)');
-  assert.ok(app.includes("motionPause: 'إيقاف الحركة'"), 'pause copy missing (ar)');
-  assert.ok(app.includes("motionResume: 'تشغيل الحركة'"), 'resume copy missing (ar)');
+  assert.ok(copySrc.includes("motionPause: 'Pause motion'"), 'pause copy missing (en)');
+  assert.ok(copySrc.includes("motionResume: 'Enable motion'"), 'resume copy missing (en)');
+  assert.ok(copySrc.includes("motionPause: 'إيقاف الحركة'"), 'pause copy missing (ar)');
+  assert.ok(copySrc.includes("motionResume: 'تشغيل الحركة'"), 'resume copy missing (ar)');
   // The manual choice reaches the CSS: App mirrors it onto <html>,
   // and motion.css kills all animation under that class.
   assert.ok(app.includes("document.documentElement.classList.toggle('reduce-motion', reducedMotion)"), 'App must mirror reduced motion onto <html>');
@@ -333,8 +334,8 @@ test('reduced motion: OS preference + stored manual choice, footer toggle, class
 test('Arabic: the ownership line uses بتوعك — the form in the design, FAQ and summary table', () => {
   // DESIGN.md §4.1.7, §5.3 and §5.4 all write the plural-antecedent
   // line as "الكود والبيانات بتوعك من أول يوم." — the breathing-zone
-  // line in App.tsx said بتاعك, the only inconsistent one.
-  assert.ok(app.includes("breathingZone2: 'الكود والبيانات بتوعك من أول يوم.'"), 'breathingZone2 must use بتوعك (DESIGN.md §4.1.7 verbatim)');
+  // line in lib/copy.ts said بتاعك, the only inconsistent one.
+  assert.ok(copySrc.includes("breathingZone2: 'الكود والبيانات بتوعك من أول يوم.'"), 'breathingZone2 must use بتوعك (DESIGN.md §4.1.7 verbatim)');
   const designPath = join(ROOT, '..', '..', 'site-upgrade', 'hidden_files', 'DESIGN.md');
   if (existsSync(designPath)) {
     const design = readFileSync(designPath, 'utf8');
@@ -344,9 +345,9 @@ test('Arabic: the ownership line uses بتوعك — the form in the design, FAQ
   // بتاعك appears exactly once — the handover item, where the
   // antecedent is singular ("الكود كامل — بتاعك"), so the singular
   // form is grammatically correct there and is intentionally kept.
-  assert.equal((app.match(/بتوعك/g) || []).length, 3, `expected 3 بتوعك (breathing zone + 2 FAQ), found ${(app.match(/بتوعك/g) || []).length}`);
-  assert.equal((app.match(/بتاعك/g) || []).length, 1, `expected 1 بتاعك (the singular handover item), found ${(app.match(/بتاعك/g) || []).length}`);
-  assert.ok(app.includes("'الكود كامل — بتاعك من أول يوم.'"), 'the single remaining بتاعك must be the singular handover item');
+  assert.equal((copySrc.match(/بتوعك/g) || []).length, 3, `expected 3 بتوعك (breathing zone + 2 FAQ), found ${(copySrc.match(/بتوعك/g) || []).length}`);
+  assert.equal((copySrc.match(/بتاعك/g) || []).length, 1, `expected 1 بتاعك (the singular handover item), found ${(copySrc.match(/بتاعك/g) || []).length}`);
+  assert.ok(copySrc.includes("'الكود كامل — بتاعك من أول يوم.'"), 'the single remaining بتاعك must be the singular handover item');
 });
 
 // --- 8. Phone width: structural overflow sweep at 390px ---

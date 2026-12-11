@@ -18,6 +18,7 @@ import {fileURLToPath} from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
   .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
@@ -31,8 +32,8 @@ function caseNotesSource() {
 
 function workCopyValues() {
   // Every work* string value in both language blocks of the copy object.
-  const values = [...app.matchAll(/work[A-Z]\w*:\s*'([^']*)'/g)].map((m) => m[1]);
-  assert.ok(values.length > 0, 'no work* copy keys found in App.tsx');
+  const values = [...copySrc.matchAll(/work[A-Z]\w*:\s*'([^']*)'/g)].map((m) => m[1]);
+  assert.ok(values.length > 0, 'no work* copy keys found in lib/copy.ts');
   return values;
 }
 
@@ -110,7 +111,7 @@ test('DealerIQ is labelled as a demo with synthetic data, on the note', () => {
   assert.ok(src.includes("isDemo: true"), 'DealerIQ must be the demo note');
   // The label is in both languages and renders on the row (not a footnote).
   for (const label of ['ديمو شغّال · بيانات تجريبية', 'Live demo · synthetic data']) {
-    assert.ok(app.includes(label), `DealerIQ label missing: ${label}`);
+    assert.ok(copySrc.includes(label), `DealerIQ label missing: ${label}`);
   }
   assert.ok(app.includes('{n.isDemo ? c.workDemoLabel : \'\'}'), 'the demo label must render on the row');
   // Its condition is framed as the situation the demo models — never as
@@ -127,13 +128,13 @@ test('Sohag newness stated once, plainly, in the design’s own words', () => {
   const values = workCopyValues();
   const arNewness = 'في سوهاج إحنا في البداية: أول عملاء سوهاج بيتبنوا دلوقتي، وعشان كده كل عميل بياخد اهتمام حقيقي، وديمو معمول لنشاطه قبل أي قرار.';
   const enNewness = 'In Sohag we are at the start: our first Sohag businesses are being built now, which is why each one gets real attention — and a demo built for their business before any decision.';
-  assert.ok(app.includes(arNewness), 'Arabic Sohag-newness line must be the design’s sentence');
-  assert.ok(app.includes(enNewness), 'English Sohag-newness line must be the genuine version');
+  assert.ok(copySrc.includes(arNewness), 'Arabic Sohag-newness line must be the design’s sentence');
+  assert.ok(copySrc.includes(enNewness), 'English Sohag-newness line must be the genuine version');
   // Once: the sentence appears exactly once per language, in its own line.
-  assert.equal(app.split(arNewness).length - 1, 1, 'Arabic newness line must appear exactly once');
-  assert.equal(app.split(enNewness).length - 1, 1, 'English newness line must appear exactly once');
+  assert.equal(copySrc.split(arNewness).length - 1, 1, 'Arabic newness line must appear exactly once');
+  assert.equal(copySrc.split(enNewness).length - 1, 1, 'English newness line must appear exactly once');
   assert.ok(app.includes('className="work-newness"'), 'the newness line must render as its own line');
-  assert.ok(!app.includes('عملاؤنا في سوهاج'), 'never "our clients in Sohag"');
+  assert.ok(!copySrc.includes('عملاؤنا في سوهاج'), 'never "our clients in Sohag"');
   // No city-origin claim about Ahmed anywhere in the work copy.
   for (const v of values) {
     for (const s of ['from Sohag', 'from Asyut', 'من سوهاج', 'من أسيوط']) {

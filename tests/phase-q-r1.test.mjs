@@ -17,6 +17,7 @@ import { ApiError, TIMEOUTS, createInFlightGuard, fetchJson } from '../apps/mark
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const indexHtml = readFileSync(join(ROOT, 'apps/marketing/index.html'), 'utf8');
 const componentsCss = readFileSync(join(SRC, 'components.css'), 'utf8');
 const firebase = JSON.parse(readFileSync(join(ROOT, 'firebase.json'), 'utf8'));
@@ -190,7 +191,7 @@ test('wiring: comment submit has a sending guard, a disabled-while-sending butto
 
 test('wiring: timeout + format error states exist in copy (both languages) and render with the WhatsApp hatch', () => {
   for (const key of ['enquiryTimeout', 'lookupTimeout', 'lookupFormat', 'postDetailLoading', 'postDetailFailed', 'commentSending', 'commentFailed']) {
-    assert.equal((app.match(new RegExp(`${key}: '`, 'g')) || []).length, 2, `copy key ${key} must exist in both languages`);
+    assert.equal((copySrc.match(new RegExp(`${key}: '`, 'g')) || []).length, 2, `copy key ${key} must exist in both languages`);
   }
   assert.ok(app.includes("{enquiry.error === 'timeout' ? <p role=\"alert\">{c.enquiryTimeout} <a href={whatsapp}>"), 'enquiry timeout state missing');
   assert.ok(app.includes("{lookup.error === 'format' ? <p role=\"alert\">{c.lookupFormat} <a href={whatsapp}>"), 'lookup format state missing');

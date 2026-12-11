@@ -16,6 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const DEMOS_DIR = join(ROOT, 'apps/marketing/public/demos');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
   .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
@@ -63,8 +64,8 @@ test('featured clinic entry is a framed preview, not a rebuilt wizard', () => {
     assert.ok(!app.includes(s), `App.tsx rebuilds demo internals: ${s}`);
   }
   // The featured entry says plainly that it opens the real demo.
-  assert.ok(app.includes('ده بيفتح الديمو الحقيقي في صفحته — مش نسخة منه هنا.'), 'Arabic featured honesty note missing');
-  assert.ok(app.includes('This opens the real demo on its own page — not a copy of it here.'), 'English featured honesty note missing');
+  assert.ok(copySrc.includes('ده بيفتح الديمو الحقيقي في صفحته — مش نسخة منه هنا.'), 'Arabic featured honesty note missing');
+  assert.ok(copySrc.includes('This opens the real demo on its own page — not a copy of it here.'), 'English featured honesty note missing');
 });
 
 test('the card-grid pattern is gone from source and CSS', () => {
@@ -73,8 +74,8 @@ test('the card-grid pattern is gone from source and CSS', () => {
 });
 
 test('every demo entry carries the honesty label', () => {
-  assert.ok(app.includes('تصور مستقل · بيانات تجريبية'), 'Arabic honesty label missing');
-  assert.ok(app.includes('Independent concept · sample data'), 'English honesty label missing');
+  assert.ok(copySrc.includes('تصور مستقل · بيانات تجريبية'), 'Arabic honesty label missing');
+  assert.ok(copySrc.includes('Independent concept · sample data'), 'English honesty label missing');
   // Rendered twice: once on the featured entry, once on every index row.
   assert.equal(app.split('{c.demoLabel}').length - 1, 2, 'honesty label must render on the featured entry and on the index rows');
 });
@@ -100,10 +101,10 @@ test('no invented numbers in the new demo copy', () => {
   assert.ok(readFileSync(join(DEMOS_DIR, 'education-enrolment/index.html'), 'utf8').includes('٤ خطوات'), 'education demo must state 4 steps');
   assert.ok(readFileSync(join(DEMOS_DIR, 'car-rental-booking/index.html'), 'utf8').includes('٤ خطوات'), 'car rental demo must state 4 steps');
   // The featured line repeats the clinic's real 5 steps, in both languages.
-  const featured = [...app.matchAll(/featuredLine:\s*'([^']+)'/g)].map((m) => m[1]);
+  const featured = [...copySrc.matchAll(/featuredLine:\s*'([^']+)'/g)].map((m) => m[1]);
   assert.deepEqual(featured.flatMap((s) => [...s.matchAll(/\d+/g)].map((m) => m[0])), ['5', '5']);
   // The intro's 15 is the real count of demos (Arabic uses Western digits
   // per the copy rules; English spells it out).
-  const intros = [...app.matchAll(/demosIntro:\s*'([^']+)'/g)].map((m) => m[1]);
+  const intros = [...copySrc.matchAll(/demosIntro:\s*'([^']+)'/g)].map((m) => m[1]);
   assert.deepEqual(intros.flatMap((s) => [...s.matchAll(/\d+/g)].map((m) => m[0])), ['15']);
 });

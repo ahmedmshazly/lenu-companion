@@ -24,6 +24,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const PUBLIC = join(ROOT, 'apps/marketing/public');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const mascot = readFileSync(join(SRC, 'components/Mascot.tsx'), 'utf8');
 const motion = readFileSync(join(SRC, 'motion.css'), 'utf8');
 const guide = readFileSync(join(SRC, 'CompanionGuide.tsx'), 'utf8');
@@ -218,7 +219,7 @@ test('OG: PNG is really 1200x630, SVG re-composed for thumbnail legibility', () 
 // --- 6. Lookup errors in عامية ---
 
 test('lookup errors are عامية, same meaning, same facts', () => {
-  const ar = app.slice(app.indexOf('lookupTitle: \'تابع طلبك\''), app.indexOf('statusNew: \'وصلنا طلبك\''));
+  const ar = copySrc.slice(copySrc.indexOf('lookupTitle: \'تابع طلبك\''), copySrc.indexOf('statusNew: \'وصلنا طلبك\''));
   const get = (key) => {
     const m = ar.match(new RegExp(`${key}: '((?:[^'\\\\]|\\\\.)*)'`));
     assert.ok(m, `Arabic copy key ${key} not found`);
@@ -242,8 +243,8 @@ test('lookup errors are عامية, same meaning, same facts', () => {
     assert.ok(get(key).includes('واتساب'), `${key} lost the WhatsApp escape hatch`);
   }
   // The English strings are untouched (same meaning, same facts).
-  assert.ok(app.includes("lookupNotFound: 'No enquiry matches that reference and phone number. Check the details, or message us on WhatsApp.'"), 'English lookupNotFound changed');
-  assert.ok(app.includes("lookupFailed: 'Could not check right now. Try again, or message us on WhatsApp.'"), 'English lookupFailed changed');
+  assert.ok(copySrc.includes("lookupNotFound: 'No enquiry matches that reference and phone number. Check the details, or message us on WhatsApp.'"), 'English lookupNotFound changed');
+  assert.ok(copySrc.includes("lookupFailed: 'Could not check right now. Try again, or message us on WhatsApp.'"), 'English lookupFailed changed');
 });
 
 // --- 7. Fonts: instanced + subset, not the full-axis files ---

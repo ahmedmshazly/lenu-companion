@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const componentsCss = readFileSync(join(SRC, 'components.css'), 'utf8');
 const motionCss = readFileSync(join(SRC, 'motion.css'), 'utf8');
 
@@ -96,12 +97,12 @@ test('the breathing zone sits between the hero and the pain section', () => {
 
 // --- Numeral audit over the new hero copy (DESIGN.md §5.2; no invented
 // numbers anywhere) ---
-// Extracts every single-quoted copy value for a key from App.tsx (one per
+// Extracts every single-quoted copy value for a key from lib/copy.ts (one per
 // language — handling escaped quotes, e.g. "customers\' enquiries") and
 // returns them unescaped.
 function copyValues(key) {
   const re = new RegExp(`^\\s*${key}:\\s*'((?:[^'\\\\]|\\\\.)*)',`, 'gm');
-  const out = [...app.matchAll(re)].map((m) => m[1].replace(/\\'/g, "'"));
+  const out = [...copySrc.matchAll(re)].map((m) => m[1].replace(/\\'/g, "'"));
   assert.ok(out.length === 2, `copy key '${key}' should appear once per language, found ${out.length}`);
   return out;
 }
@@ -145,8 +146,8 @@ test('no city-origin claim about Ahmed in the hero', () => {
 
 test('the hero copy is the §5.2 copy plan (Arabic first, genuine English)', () => {
   // Tagline is the brand line, unchanged, in both languages.
-  assert.ok(app.includes("title: 'Technology on your side.'"), 'English H1 is not the tagline');
-  assert.ok(app.includes("title: 'التقنية في صفّك.'"), 'Arabic H1 is not the tagline');
+  assert.ok(copySrc.includes("title: 'Technology on your side.'"), 'English H1 is not the tagline');
+  assert.ok(copySrc.includes("title: 'التقنية في صفّك.'"), 'Arabic H1 is not the tagline');
   // Lede names the pain and the demo-first promise in both languages.
   const ledes = copyValues('sub');
   assert.ok(ledes.some((v) => v.includes('طلبات عملائك بتضيع')), 'Arabic lede does not name the enquiry loss');
