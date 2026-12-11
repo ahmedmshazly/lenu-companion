@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const guide = readFileSync(join(SRC, 'CompanionGuide.tsx'), 'utf8');
 const hook = readFileSync(join(SRC, 'lib/useReducedMotion.ts'), 'utf8');
@@ -195,14 +196,16 @@ test('headings: one h1 per view, no skipped levels, no h4-h6', () => {
 });
 
 test('images and icons: alt text on every image, aria-hidden on every decorative SVG, labels on icon-only controls', () => {
-  const imgs = [...app.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
+  // (App.tsx split step 5: the footer logo lives in SiteFooter.tsx now,
+  // so the <img> scan covers App.tsx + the footer component.)
+  const imgs = [...(app + footer).matchAll(/<img[^>]*>/g)].map((m) => m[0]);
   assert.equal(imgs.length, 3, `expected 3 <img> renders, found ${imgs.length}`);
   for (const img of imgs) assert.ok(img.includes('alt='), `<img> without alt: ${img}`);
   // The header logo sits inside a labelled link, so its alt is empty
   // (the name comes from the link); the footer logo and the contact
   // mascot carry theirs (the mascot is decorative, alt="").
   assert.ok(app.includes('<img src="/brand/logo.svg" alt="" width="136" />'), 'the header logo must have an empty alt inside its labelled link');
-  assert.ok(app.includes('<img src="/brand/logo.svg" alt="Lenu" width="110" />'), 'the footer logo must carry alt="Lenu"');
+  assert.ok(footer.includes('<img src="/brand/logo.svg" alt="Lenu" width="110" />'), 'the footer logo must carry alt="Lenu"');
   assert.ok(app.includes('<img src="/brand/hero-mascot.svg" alt="" />'), 'the contact mascot must be decorative (empty alt)');
   // Every <svg> in the marketing source is decorative and aria-hidden.
   const tsx = [join(SRC, 'CompanionGuide.tsx'), join(SRC, 'components/Mascot.tsx'),
@@ -305,9 +308,10 @@ test('reduced motion: OS preference + stored manual choice, footer toggle, class
   assert.ok(hook.includes("window.matchMedia('(prefers-reduced-motion: reduce)')"), 'the hook must still read the OS setting');
   assert.ok(hook.includes("addEventListener('change'"), 'the hook must listen for mid-session OS flips');
   // The footer toggle: visible pause control, persisted, pressed state.
-  assert.ok(app.includes('className="footer-motion"'), 'the footer must carry the motion toggle');
-  assert.ok(app.includes('aria-pressed={reducedMotion}'), 'the toggle must expose its pressed state');
-  assert.ok(app.includes('setMotionPreference(!reducedMotion)'), 'the toggle must flip the stored choice');
+  // (App.tsx split step 5: the toggle lives in SiteFooter.tsx now.)
+  assert.ok(footer.includes('className="footer-motion"'), 'the footer must carry the motion toggle');
+  assert.ok(footer.includes('aria-pressed={reducedMotion}'), 'the toggle must expose its pressed state');
+  assert.ok(footer.includes('setMotionPreference(!reducedMotion)'), 'the toggle must flip the stored choice');
   assert.ok(copySrc.includes("motionPause: 'Pause motion'"), 'pause copy missing (en)');
   assert.ok(copySrc.includes("motionResume: 'Enable motion'"), 'resume copy missing (en)');
   assert.ok(copySrc.includes("motionPause: 'إيقاف الحركة'"), 'pause copy missing (ar)');

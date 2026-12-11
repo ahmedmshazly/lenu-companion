@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const sectorsSrc = readFileSync(join(SRC, 'lib/sectors.ts'), 'utf8');
 const guide = readFileSync(join(SRC, 'CompanionGuide.tsx'), 'utf8');
@@ -112,10 +113,15 @@ test('footer is the editorial moment (DESIGN.md §4.1.14)', () => {
   // The tagline set large in Arabic, the antenna-fold mark above it,
   // then one line — one named person + one number + one email — then
   // legal links and the motion toggle, quiet, underneath.
-  assert.ok(app.includes('<AntennaMark className="footer-mark" />'), 'footer has no antenna-fold mark');
-  assert.ok(app.includes('<p className="footer-tagline">{c.foot}</p>'), 'footer tagline is not the large typographic moment');
-  assert.ok(app.includes('<p className="footer-contact">{c.founderName}'), 'footer contact line does not name the person');
-  assert.ok(app.includes('{whatsappNumber}'), 'footer contact line has no number');
+  // Wiring pin (App.tsx split step 5): App.tsx mounts the extracted
+  // footer with copy + language + contact email.
+  assert.ok(app.includes('<SiteFooter c={c} lang={lang} email={email} emailHref={emailHref} />'), 'App.tsx does not mount SiteFooter with copy, lang, email');
+  // (App.tsx split step 5, PLAN.md §5: the footer markup moved to
+  // components/SiteFooter.tsx — these assertions read that file now.)
+  assert.ok(footer.includes('<AntennaMark className="footer-mark" />'), 'footer has no antenna-fold mark');
+  assert.ok(footer.includes('<p className="footer-tagline">{c.foot}</p>'), 'footer tagline is not the large typographic moment');
+  assert.ok(footer.includes('<p className="footer-contact">{c.founderName}'), 'footer contact line does not name the person');
+  assert.ok(footer.includes('{whatsappNumber}'), 'footer contact line has no number');
   assert.ok(css.includes('.footer-tagline{font-size:clamp(34px,5vw,64px)'), 'footer tagline is not set large');
   assert.ok(css.includes('.footer-mark{'), 'footer mark is not styled');
   assert.ok(css.includes('.footer-contact{'), 'footer contact line is not styled');
@@ -123,11 +129,11 @@ test('footer is the editorial moment (DESIGN.md §4.1.14)', () => {
   assert.ok(!/\.footer\{display:flex/.test(css), 'footer is still the old flex row');
   // All footer content is kept: logo, legal links, founder link,
   // WhatsApp, email, motion toggle, ©.
-  assert.ok(app.includes('<img src="/brand/logo.svg" alt="Lenu" width="110" />'), 'footer logo missing');
-  assert.ok(app.includes('<a href="#privacy">{c.privacy}</a>'), 'footer privacy link missing');
-  assert.ok(app.includes('<a href="#terms">{c.terms}</a>'), 'footer terms link missing');
-  assert.ok(app.includes('className="footer-motion"'), 'footer motion toggle missing');
-  assert.ok(app.includes('{`© ${new Date().getFullYear()} Lenu`}'), 'footer © missing');
+  assert.ok(footer.includes('<img src="/brand/logo.svg" alt="Lenu" width="110" />'), 'footer logo missing');
+  assert.ok(footer.includes('<a href="#privacy">{c.privacy}</a>'), 'footer privacy link missing');
+  assert.ok(footer.includes('<a href="#terms">{c.terms}</a>'), 'footer terms link missing');
+  assert.ok(footer.includes('className="footer-motion"'), 'footer motion toggle missing');
+  assert.ok(footer.includes('{`© ${new Date().getFullYear()} Lenu`}'), 'footer © missing');
 });
 
 test('section heads vary: work quiet, pricing inverted, FAQ big-statement', () => {

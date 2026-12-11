@@ -3,6 +3,7 @@ import Mascot, { type MascotState } from './components/Mascot';
 import AntennaMark from './components/illustrations/AntennaMark';
 import ServiceArt from './components/ServiceArt';
 import CaseArtefact from './components/CaseArtefact';
+import SiteFooter from './components/SiteFooter';
 import { sectorLabel, enquirySectors, type Sector } from './lib/sectors';
 import { whatsapp, whatsappNumber, demoWhatsApp, engagementWhatsApp } from './lib/whatsapp';
 import { sectionIds } from './lib/navigation';
@@ -1221,33 +1222,10 @@ export default function App() {
         </main>
       )}
 
-      {/* Phase Q R2 — the footer is the editorial moment (DESIGN.md
-          §4.1.14; REVIEW.md Pass 2, finding 13): the tagline set large,
-          the antenna-fold mark above it, then one line — one named
-          person + one number + one email — then the legal links and the
-          motion toggle, quiet, underneath. Not the 13px muted flex row
-          it was. All footer content is kept (logo, legal links, founder
-          link, WhatsApp, email, motion toggle, ©); restyled and
-          restructured only. */}
-      <footer className="wrap footer" data-reveal="true">
-        <AntennaMark className="footer-mark" />
-        <p className="footer-tagline">{c.foot}</p>
-        <p className="footer-contact">{c.founderName} · <a href={whatsapp}>WhatsApp · <span dir="ltr">{whatsappNumber}</span></a> · <a href={emailHref} dir="ltr">{email}</a></p>
-        <div className="footer-quiet">
-          <img src="/brand/logo.svg" alt="Lenu" width="110" />
-          <span className="footer-links">
-            <a href="#privacy">{c.privacy}</a> · <a href="#terms">{c.terms}</a> · <a href="https://ahmdmshazly.me">{lang === 'ar' ? 'المؤسس' : 'Founder'}</a> · <a href={whatsapp}>WhatsApp</a> · <a href={emailHref} dir="ltr">{email}</a>
-          </span>
-          <button className="footer-motion" type="button" aria-pressed={reducedMotion} onClick={() => setMotionPreference(!reducedMotion)}>
-            {reducedMotion ? c.motionResume : c.motionPause}
-          </button>
-          {/* Foundry refinement (PLAN.md §5b): the copyright line is Latin
-              text on an Arabic-first (RTL) page — the JSX fragments
-              "© ", year, " Lenu" rendered as "©2026Lenu" in the browser.
-              One LTR template string guarantees "© 2026 Lenu" with spaces. */}
-          <small dir="ltr">{`© ${new Date().getFullYear()} Lenu`}</small>
-        </div>
-      </footer>
+      {/* App.tsx split step 5 (PLAN.md §5): the footer lives in
+          components/SiteFooter.tsx — same markup, same copy, same
+          behaviour; it reads WhatsApp + motion from the shared libs. */}
+      <SiteFooter c={c} lang={lang} email={email} emailHref={emailHref} />
       <CompanionGuide lang={lang} context={legal ? 'legal' : 'home'} whatsappUrl={whatsapp} observe />
     </>
   );

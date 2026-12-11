@@ -24,6 +24,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const PUBLIC = join(ROOT, 'apps/marketing/public');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const mascot = readFileSync(join(SRC, 'components/Mascot.tsx'), 'utf8');
 const motion = readFileSync(join(SRC, 'motion.css'), 'utf8');
@@ -173,7 +174,8 @@ test('reveal coverage: every home section + breathing zones + footer reveal; her
     assert.ok(sectionTag(id).includes('data-reveal="true"'), `section #${id} has no data-reveal`);
   }
   assert.equal((app.match(/<div className="breathing-zone wrap" data-reveal="true">/g) || []).length, 2, 'both breathing zones must reveal');
-  assert.ok(app.includes('<footer className="wrap footer" data-reveal="true">'), 'footer has no data-reveal');
+  // (App.tsx split step 5: the footer lives in SiteFooter.tsx now.)
+  assert.ok(footer.includes('<footer className="wrap footer" data-reveal="true">'), 'footer has no data-reveal');
   // The hero owns its own entrance (greet rise-in) and must not also reveal.
   assert.ok(!sectionTag('home').includes('data-reveal'), 'hero must not carry data-reveal (greet owns its entrance)');
   // The one genuine peer group — the three pricing engagements — staggers.
