@@ -5,8 +5,13 @@
 // run records them. Homepage domContentLoaded < 2000 ms on localhost is a
 // soft assertion: a failure reports the measured number in the message and
 // the budget is NOT raised silently. Cache-Control immutable is asserted
-// ONLY against an https origin (E2E_BASE_URL set); localhost vite preview
-// sends no such header, so that test skips locally. Finally, the two heavy
+// ONLY against a non-localhost origin (E2E_BASE_URL set to an https URL);
+// localhost vite preview sends no such header, so that test skips locally
+// — including when the manual-server workaround sets E2E_BASE_URL to a
+// localhost URL (2026-12-11: the skip used to check only whether
+// E2E_BASE_URL was set, so workaround runs failed this test 3× per run).
+// The header itself is curl-verified live on lenu.me after every deploy
+// instead. Finally, the two heavy
 // files that existed in public/ but were cut from the film (hello-human.mp4,
 // film-poster.png) were removed from public/brand/ in the 2026-12-11
 // dead-weight refinement slice (272KB, unreferenced; originals preserved at
@@ -92,9 +97,22 @@ test('perf: homepage domContentLoaded is under 2000 ms on localhost', async ({ p
 });
 
 test('perf: Cache-Control immutable on /assets/* (https origin only)', async ({ page, consoleErrors }) => {
+  // Localhost-aware skip: the manual-server workaround sets E2E_BASE_URL to
+  // a localhost URL, and vite preview on localhost sends no Cache-Control
+  // header at all — asserting there fails 3× per run (once per project)
+  // for a header the local server can never send. The header is asserted
+  // only against a real (non-localhost) origin, and curl-verified live.
+  const baseUrl = process.env.E2E_BASE_URL ?? '';
+  let isLocalhost = false;
+  try {
+    const host = new URL(baseUrl).hostname;
+    isLocalhost = host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+  } catch {
+    isLocalhost = false;
+  }
   test.skip(
-    !process.env.E2E_BASE_URL,
-    'localhost vite preview sends no Cache-Control header; only asserted against an https origin (E2E_BASE_URL)',
+    !baseUrl || isLocalhost,
+    'localhost vite preview sends no Cache-Control header; only asserted against a non-localhost origin (E2E_BASE_URL)',
   );
   const js = fs.readdirSync(ASSETS_DIR).find((f) => f.endsWith('.js'));
   expect(js, 'a built JS asset must exist').toBeTruthy();
