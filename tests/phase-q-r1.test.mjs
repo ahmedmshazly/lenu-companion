@@ -181,8 +181,8 @@ test('wiring: comment submit has a sending guard, a disabled-while-sending butto
   assert.ok(app.includes('commentGuardRef.current.tryStart()'), 'comment submit has no in-flight guard');
   assert.ok(app.includes('disabled={commentSending}'), 'comment button is not disabled while sending');
   assert.ok(app.includes('{commentSending ? c.commentSending : c.commentSend}'), 'comment button shows no sending label');
-  assert.ok(app.includes('{commentError ? <p role="alert">{c.commentFailed}'), 'failed comment shows no error UI');
-  assert.ok(app.includes('setCommentError(true)'), 'failed comment never sets its error flag');
+  assert.ok(app.includes("{commentError === 'failed' ? <p role=\"alert\">{c.commentFailed}"), 'failed comment shows no error UI');
+  assert.ok(app.includes("setCommentError(err instanceof ApiError && err.status === 429 ? 'ratelimited'"), 'failed comment never sets its branched error state');
   // The form is not reset on failure, so the input is preserved for retry.
   const commentFn = app.slice(app.indexOf('async function submitComment'), app.indexOf('async function submitEnquiry'));
   assert.ok(commentFn.includes('commentGuardRef.current.finish()'), 'guard is never released — a failed comment could never retry');

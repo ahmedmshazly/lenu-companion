@@ -148,6 +148,36 @@ test('429 and 400 branch into their own error states — never the generic “co
   assert.ok(app.includes("{lookup.error === 'ratelimited' ? <p role=\"alert\">{c.lookupRateLimited}"), 'ratelimited lookup state is not rendered');
 });
 
+test('comment submit 429 and 400 branch into their own error states — never the generic “connection weak” failure', () => {
+  // PLAN.md §5 follow-up, found during the enquiry 429/400 slice: the
+  // comment submit collapsed every failure into commentFailed. The API
+  // rate-limits public comments the same way as leads — 3 per hour per
+  // IP — and its error handler maps Zod failures to 400, never 422.
+  assert.ok(api.includes("throw fail(429,'Too many comments."), 'API has no 429 on public comment submissions');
+  assert.ok(api.includes('err instanceof z.ZodError?400'), 'API does not map Zod errors to 400');
+  const submit = fnBody(app, 'async function submitComment');
+  const submitCatch = submit.slice(submit.indexOf('} catch (err) {'));
+  assert.ok(submitCatch.includes("err.status === 429 ? 'ratelimited'"), 'comment submit does not branch 429 into ratelimited');
+  assert.ok(submitCatch.includes("err.status === 400 ? 'invalid'"), 'comment submit does not branch 400 into invalid');
+  assert.ok(submitCatch.includes(": 'failed'"), 'comment submit lost the generic failed branch');
+  // The error state is a string like the enquiry's, reset on open and
+  // on each new submit — never a boolean, never left stale.
+  assert.ok(app.includes("const [commentError, setCommentError] = useState('');"), 'commentError is not a string state');
+  assert.ok(submit.includes("setCommentError('');"), 'comment submit does not clear the error before sending');
+  // Copy: both languages, and the rate-limit line never blames the
+  // connection — it tells the visitor to wait, with WhatsApp now.
+  assert.ok(app.includes("commentRateLimited: 'بعتّ تعليقات كتير في وقت قصير — استنى شوية وحاول تاني، أو ابعت لنا على واتساب على طول.'"), 'Arabic comment rate-limit copy missing or changed');
+  assert.ok(app.includes("commentRateLimited: 'Too many comments in a short time — wait a little and try again, or message us on WhatsApp right away.'"), 'English comment rate-limit copy missing or changed');
+  assert.ok(app.includes("commentInvalid: 'التعليق ما اتقبلش — راجع الاسم والتعليق، وحاول تاني.'"), 'Arabic comment invalid copy missing or changed');
+  assert.ok(app.includes("commentInvalid: 'The comment wasn’t accepted — check your name and comment, then try again.'"), 'English comment invalid copy missing or changed');
+  // The new states render as role="alert" with a WhatsApp escape hatch,
+  // and the generic failure keeps its own state.
+  assert.ok(app.includes("{commentError === 'ratelimited' ? <p role=\"alert\">{c.commentRateLimited} <a href={whatsapp}>"), 'ratelimited comment state is not rendered');
+  assert.ok(app.includes("{commentError === 'invalid' ? <p role=\"alert\">{c.commentInvalid} <a href={whatsapp}>"), 'invalid comment state is not rendered');
+  assert.ok(app.includes("{commentError === 'failed' ? <p role=\"alert\">{c.commentFailed} <a href={whatsapp}>"), 'failed comment state is not rendered');
+  assert.ok(!app.includes("{commentError ? <p role=\"alert\">{c.commentFailed}"), 'boolean commentError render still present');
+});
+
 test('the reply promise is the published one (2 working days) — the design’s same-day promise is unconfirmed (§5.7.13)', () => {
   // Phase Q R2 — the promise is ONE shared token (lib/replyPromise.ts):
   // the published wording lives there and nowhere else as a rendered

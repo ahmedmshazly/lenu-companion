@@ -395,6 +395,8 @@ const copy = {
     commentSending: 'Sending…',
     commentSent: 'Thank you — your comment is awaiting review and will appear once approved.',
     commentFailed: 'Your comment didn’t go through — your connection may be weak. Try again, or message us on WhatsApp.',
+    commentRateLimited: 'Too many comments in a short time — wait a little and try again, or message us on WhatsApp right away.',
+    commentInvalid: 'The comment wasn’t accepted — check your name and comment, then try again.',
     commentHint: 'Comments are reviewed before they appear. No accounts needed.',
     founderTitle: 'Who builds this.',
     founderEyebrow: 'FOUNDER',
@@ -605,6 +607,8 @@ const copy = {
     commentSending: 'بيتبعت…',
     commentSent: 'شكرًا — تعليقك مستني المراجعة، وهيظهر بعد ما نوافق عليه.',
     commentFailed: 'التعليق ما اتبعتش — النت عندك ممكن يكون ضعيف. جرّب تاني، أو ابعت لنا على واتساب.',
+    commentRateLimited: 'بعتّ تعليقات كتير في وقت قصير — استنى شوية وحاول تاني، أو ابعت لنا على واتساب على طول.',
+    commentInvalid: 'التعليق ما اتقبلش — راجع الاسم والتعليق، وحاول تاني.',
     commentHint: 'التعليقات بتتراجع قبل ما تظهر. ومش محتاج حساب.',
     founderTitle: 'مين اللي بيبني ده؟',
     founderEyebrow: 'المؤسس',
@@ -906,9 +910,12 @@ export default function App() {
   // Phase Q R1 — comment submit: a sending guard (the in-flight guard
   // in lib/api, so a second click cannot fire a second POST) and a
   // failure state with retry — the form stays mounted and the input is
-  // preserved, so a failed comment is never silent.
+  // preserved, so a failed comment is never silent. PLAN.md §5 follow-up
+  // (comment 429 slice): the error is a string like the enquiry's, so a
+  // 429 (rate limit) and a 400 (validation) get their own states instead
+  // of collapsing into the generic "connection weak" failure.
   const [commentSending, setCommentSending] = useState(false);
-  const [commentError, setCommentError] = useState(false);
+  const [commentError, setCommentError] = useState('');
   const commentGuardRef = useRef(createInFlightGuard());
   const [enquiry, setEnquiry] = useState<{ sending: boolean; reference: string; error: string; noApi: boolean; name: string }>({ sending: false, reference: '', error: '', noApi: false, name: '' });
   const [lookup, setLookup] = useState<{ checking: boolean; result: string; error: string }>({ checking: false, result: '', error: '' });
@@ -1232,7 +1239,7 @@ export default function App() {
       transitionView(() => {
         setOpenPost({ post: d.post, comments: d.comments || [] });
         setCommentSent(false);
-        setCommentError(false);
+        setCommentError('');
       });
     } catch {
       setPostDetailFailed(true);
@@ -1256,15 +1263,24 @@ export default function App() {
     const fd = new FormData(e.currentTarget);
     const body = { authorName: String(fd.get('authorName') || ''), authorBusiness: String(fd.get('authorBusiness') || ''), body: String(fd.get('body') || ''), website: '' };
     setCommentSending(true);
-    setCommentError(false);
+    setCommentError('');
     try {
       await fetchJson(apiUrl + '/v1/public/posts/' + slug + '/comments', { method: 'POST', body, timeoutMs: TIMEOUTS.commentSubmitMs });
       setCommentSent(true);
       e.currentTarget.reset();
-    } catch {
-      // The form stays mounted with the input preserved, and the error
-      // UI below offers a retry — a failed comment is never silent.
-      setCommentError(true);
+    } catch (err) {
+      // PLAN.md §5 follow-up (found during the enquiry 429/400 slice) —
+      // a 429 or a 400 is not a "connection may be weak" failure, and
+      // saying so would be wrong: 429 is the API's public comment rate
+      // limit (3/hour per IP — retrying at once fails again, so the
+      // visitor is told to wait and given WhatsApp now); 400 is the
+      // API's validation failure (its error handler maps Zod errors to
+      // 400 — it never returns 422 — so the visitor is told to check
+      // the name and comment, not the connection). The form stays
+      // mounted with the input preserved, and the error UI below offers
+      // a retry — a failed comment is never silent.
+      setCommentError(err instanceof ApiError && err.status === 429 ? 'ratelimited'
+        : err instanceof ApiError && err.status === 400 ? 'invalid' : 'failed');
     } finally {
       commentGuardRef.current.finish();
       setCommentSending(false);
@@ -1413,7 +1429,9 @@ export default function App() {
                 <label>{c.commentBody}<textarea name="body" minLength={2} maxLength={1000} rows={4} required /></label>
                 <p className="quiet">{c.commentHint}</p>
                 <button disabled={commentSending} className="primary">{commentSending ? c.commentSending : c.commentSend}</button>
-                {commentError ? <p role="alert">{c.commentFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
+                {commentError === 'failed' ? <p role="alert">{c.commentFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
+                {commentError === 'ratelimited' ? <p role="alert">{c.commentRateLimited} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
+                {commentError === 'invalid' ? <p role="alert">{c.commentInvalid} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
               </form>
             )}
           </section>
