@@ -19,6 +19,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
+const header = readFileSync(join(SRC, 'components/SiteHeader.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const guide = readFileSync(join(SRC, 'CompanionGuide.tsx'), 'utf8');
 const hook = readFileSync(join(SRC, 'lib/useReducedMotion.ts'), 'utf8');
@@ -94,22 +95,28 @@ test('contrast: the coral trap is pinned — coral fails normal text, so it stay
 
 // --- 1. Mobile menu (DESIGN.md §4.2) ---
 test('mobile menu: button + focus-trapped panel, Escape, aria, closes on navigation', () => {
+  // Wiring pin (App.tsx split step 6): App.tsx mounts the extracted
+  // header with copy + language + setter + workspace link + reduced
+  // motion, and the header markup lives in SiteHeader.tsx now.
+  assert.ok(app.includes('<SiteHeader c={c} lang={lang} setLang={setLang} link={link} reducedMotion={reducedMotion} />'), 'App.tsx does not mount SiteHeader with copy, lang, setLang, link, reducedMotion');
+  assert.ok(!app.includes('className="menu-button"'), 'the menu button markup remains in App.tsx');
+  assert.ok(!app.includes('function handleMenuLink'), 'the menu link handler remains in App.tsx');
   // The button: labelled, expanded state, controls the panel.
-  assert.ok(app.includes('className="menu-button"'), 'the menu button must exist');
-  assert.ok(app.includes('aria-expanded={menuOpen}'), 'the menu button must expose aria-expanded');
-  assert.ok(app.includes('aria-controls="mobile-menu"'), 'the menu button must expose aria-controls');
-  assert.ok(app.includes('aria-label={menuOpen ? c.menuClose : c.menuOpen}'), 'the menu button must be labelled Open/Close menu');
-  assert.ok(app.includes("onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}"), 'the button must toggle the menu');
+  assert.ok(header.includes('className="menu-button"'), 'the menu button must exist');
+  assert.ok(header.includes('aria-expanded={menuOpen}'), 'the menu button must expose aria-expanded');
+  assert.ok(header.includes('aria-controls="mobile-menu"'), 'the menu button must expose aria-controls');
+  assert.ok(header.includes('aria-label={menuOpen ? c.menuClose : c.menuOpen}'), 'the menu button must be labelled Open/Close menu');
+  assert.ok(header.includes("onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}"), 'the button must toggle the menu');
   assert.ok(copySrc.includes("menuOpen: 'Open menu'"), 'Open menu copy missing (en)');
   assert.ok(copySrc.includes("menuClose: 'Close menu'"), 'Close menu copy missing (en)');
   assert.ok(copySrc.includes("menuOpen: 'افتح القائمة'"), 'Open menu copy missing (ar)');
   assert.ok(copySrc.includes("menuClose: 'أغلق القائمة'"), 'Close menu copy missing (ar)');
   // The panel: conditionally rendered, labelled nav, all 8 destinations.
-  assert.ok(app.includes('id="mobile-menu"'), 'the panel must carry id="mobile-menu"');
-  assert.ok(app.includes('ref={menuPanelRef}'), 'the panel must be ref-tracked for the trap');
-  assert.ok(app.includes('onKeyDown={onMenuKeyDown}'), 'the panel must handle its own keys');
-  assert.ok(app.includes('<nav aria-label={c.menuLabel}>'), 'the panel nav must be labelled');
-  const panel = app.slice(app.indexOf('id="mobile-menu"'), app.indexOf('</header>'));
+  assert.ok(header.includes('id="mobile-menu"'), 'the panel must carry id="mobile-menu"');
+  assert.ok(header.includes('ref={menuPanelRef}'), 'the panel must be ref-tracked for the trap');
+  assert.ok(header.includes('onKeyDown={onMenuKeyDown}'), 'the panel must handle its own keys');
+  assert.ok(header.includes('<nav aria-label={c.menuLabel}>'), 'the panel nav must be labelled');
+  const panel = header.slice(header.indexOf('id="mobile-menu"'), header.indexOf('</header>'));
   assert.ok(panel.includes('c.nav.map((n, i) => ('), 'the panel must list the same 5 nav items as the desktop nav');
   assert.ok(panel.includes("handleMenuLink(e, '#notes')"), 'the panel must list Notes (DESIGN.md §4.2)');
   assert.ok(panel.includes("handleMenuLink(e, '#founder')"), 'the panel must list Founder (DESIGN.md §4.2)');
@@ -119,28 +126,28 @@ test('mobile menu: button + focus-trapped panel, Escape, aria, closes on navigat
   assert.ok(copySrc.includes("menuFounder: 'Founder'"), 'Founder menu label missing (en)');
   assert.ok(copySrc.includes("menuFounder: 'المؤسس'"), 'Founder menu label missing (ar)');
   // Focus discipline: focus moves in on open, Escape closes + restores.
-  assert.ok(app.includes("menuPanelRef.current?.querySelector<HTMLAnchorElement>('a')?.focus()"), 'opening the menu must move focus to its first link');
-  assert.ok(app.includes("e.key === 'Escape'"), 'the menu must close on Escape');
-  assert.ok(app.includes('function closeMenu()'), 'closing must go through the focus-restoring close');
-  assert.ok(app.includes('menuButtonRef.current?.focus()'), 'closing must return focus to the menu button');
+  assert.ok(header.includes("menuPanelRef.current?.querySelector<HTMLAnchorElement>('a')?.focus()"), 'opening the menu must move focus to its first link');
+  assert.ok(header.includes("e.key === 'Escape'"), 'the menu must close on Escape');
+  assert.ok(header.includes('function closeMenu()'), 'closing must go through the focus-restoring close');
+  assert.ok(header.includes('menuButtonRef.current?.focus()'), 'closing must return focus to the menu button');
   // The trap: Tab cycles first <-> last.
-  assert.ok(app.includes("e.key !== 'Tab'"), 'the trap must only handle Tab');
-  assert.ok(app.includes('document.activeElement === first'), 'Shift+Tab on the first link must wrap to the last');
-  assert.ok(app.includes('last.focus()'), 'the trap must wrap focus to the last link');
-  assert.ok(app.includes('first.focus()'), 'the trap must wrap focus to the first link');
+  assert.ok(header.includes("e.key !== 'Tab'"), 'the trap must only handle Tab');
+  assert.ok(header.includes('document.activeElement === first'), 'Shift+Tab on the first link must wrap to the last');
+  assert.ok(header.includes('last.focus()'), 'the trap must wrap focus to the last link');
+  assert.ok(header.includes('first.focus()'), 'the trap must wrap focus to the first link');
   // Closes on navigation — and focus follows to the section heading,
   // because the clicked link unmounts with the panel.
-  assert.ok(app.includes('function handleMenuLink'), 'menu navigation must go through the close handler');
-  assert.ok(app.includes('setMenuOpen(false)'), 'navigation must close the menu');
-  assert.ok(app.includes("scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })"), 'menu navigation must scroll (instant under reduced motion)');
-  assert.ok(app.includes("heading.setAttribute('tabindex', '-1')"), 'menu navigation must make the section heading focusable');
-  assert.ok(app.includes('heading.focus({ preventScroll: true })'), 'menu navigation must move focus to the section heading');
-  assert.ok(app.includes("history.replaceState(null, '', '#' + id)"), 'menu navigation must update the URL hash');
+  assert.ok(header.includes('function handleMenuLink'), 'menu navigation must go through the close handler');
+  assert.ok(header.includes('setMenuOpen(false)'), 'navigation must close the menu');
+  assert.ok(header.includes("scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })"), 'menu navigation must scroll (instant under reduced motion)');
+  assert.ok(header.includes("heading.setAttribute('tabindex', '-1')"), 'menu navigation must make the section heading focusable');
+  assert.ok(header.includes('heading.focus({ preventScroll: true })'), 'menu navigation must move focus to the section heading');
+  assert.ok(header.includes("history.replaceState(null, '', '#' + id)"), 'menu navigation must update the URL hash');
   // While open: body scroll locked; tap outside closes; resize past
   // 880px closes.
-  assert.ok(app.includes("document.body.style.overflow = 'hidden'"), 'the open menu must lock body scroll');
-  assert.ok(app.includes("document.addEventListener('pointerdown', onPointerDown)"), 'tapping outside the menu must close it');
-  assert.ok(app.includes('window.innerWidth > 880'), 'resizing past the breakpoint must close the menu');
+  assert.ok(header.includes("document.body.style.overflow = 'hidden'"), 'the open menu must lock body scroll');
+  assert.ok(header.includes("document.addEventListener('pointerdown', onPointerDown)"), 'tapping outside the menu must close it');
+  assert.ok(header.includes('window.innerWidth > 880'), 'resizing past the breakpoint must close the menu');
 });
 
 test('mobile menu: CSS hides the desktop nav and shows the button below 880px', () => {
@@ -157,7 +164,7 @@ test('mobile menu: CSS hides the desktop nav and shows the button below 880px', 
   assert.ok(css.includes('.nav{position:sticky;top:0}'), 'the header must anchor the absolutely-positioned panel (sticky is a positioned ancestor, and the header is sticky per DESIGN §4.1.0)');
   // The hamburger becomes an x while open; the bars are decoration.
   assert.ok(css.includes('.menu-button[aria-expanded="true"] .menu-icon span:nth-child(2){opacity:0}'), 'the open button must show an x');
-  assert.ok(app.includes('<span className="menu-icon" aria-hidden="true">'), 'the hamburger icon must be hidden from assistive tech');
+  assert.ok(header.includes('<span className="menu-icon" aria-hidden="true">'), 'the hamburger icon must be hidden from assistive tech');
 });
 
 // --- 2. Skip link + focus-visible + heading order + alt/aria ---
@@ -196,15 +203,15 @@ test('headings: one h1 per view, no skipped levels, no h4-h6', () => {
 });
 
 test('images and icons: alt text on every image, aria-hidden on every decorative SVG, labels on icon-only controls', () => {
-  // (App.tsx split step 5: the footer logo lives in SiteFooter.tsx now,
-  // so the <img> scan covers App.tsx + the footer component.)
-  const imgs = [...(app + footer).matchAll(/<img[^>]*>/g)].map((m) => m[0]);
+  // (App.tsx split step 6: the header logo lives in SiteHeader.tsx now,
+  // so the <img> scan covers App.tsx + the header + the footer.)
+  const imgs = [...(app + header + footer).matchAll(/<img[^>]*>/g)].map((m) => m[0]);
   assert.equal(imgs.length, 3, `expected 3 <img> renders, found ${imgs.length}`);
   for (const img of imgs) assert.ok(img.includes('alt='), `<img> without alt: ${img}`);
   // The header logo sits inside a labelled link, so its alt is empty
   // (the name comes from the link); the footer logo and the contact
   // mascot carry theirs (the mascot is decorative, alt="").
-  assert.ok(app.includes('<img src="/brand/logo.svg" alt="" width="136" />'), 'the header logo must have an empty alt inside its labelled link');
+  assert.ok(header.includes('<img src="/brand/logo.svg" alt="" width="136" />'), 'the header logo must have an empty alt inside its labelled link');
   assert.ok(footer.includes('<img src="/brand/logo.svg" alt="Lenu" width="110" />'), 'the footer logo must carry alt="Lenu"');
   assert.ok(app.includes('<img src="/brand/hero-mascot.svg" alt="" />'), 'the contact mascot must be decorative (empty alt)');
   // Every <svg> in the marketing source is decorative and aria-hidden.
@@ -217,7 +224,7 @@ test('images and icons: alt text on every image, aria-hidden on every decorative
     }
   }
   // Icon-only controls are labelled; decorative arrows are hidden.
-  assert.ok(app.includes('aria-label={menuOpen ? c.menuClose : c.menuOpen}'), 'the menu button must be labelled');
+  assert.ok(header.includes('aria-label={menuOpen ? c.menuClose : c.menuOpen}'), 'the menu button must be labelled');
   assert.ok(guide.includes("aria-label={rtl?'إغلاق المساعدة':'Close help'}"), 'the guide close button must be labelled');
   assert.ok(guide.includes("aria-label={open?(rtl?'إغلاق دليل لينو':'Close Lenu guide')"), 'the guide launcher must be labelled');
   // Every ↗ arrow is decorative and hidden: no line containing one may
