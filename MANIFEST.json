@@ -77,16 +77,6 @@
       "sha256": "3e8ab99cc711cf859a8d85d456f46076b8570a2b87697c3f993ef793b74c43b5"
     },
     {
-      "path": "apps/marketing/public/brand/film-poster.png",
-      "bytes": 38859,
-      "sha256": "b57facbc9f8abdbadd08aed8142475b40cc3f6248dc3eb9f59b01525a1a5785a"
-    },
-    {
-      "path": "apps/marketing/public/brand/hello-human.mp4",
-      "bytes": 233675,
-      "sha256": "9fa31905f6075fdffd85cd8b60724dc6164b10c378e744446623c7eee32a88c9"
-    },
-    {
       "path": "apps/marketing/public/brand/hero-mascot.svg",
       "bytes": 544,
       "sha256": "fe56768dcde44253395232fbf52a8036d2ba5258fa05dc263a24dad2dd0ba553"

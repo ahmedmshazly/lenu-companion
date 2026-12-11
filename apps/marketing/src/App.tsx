@@ -2008,9 +2008,11 @@ export default function App() {
                 was the most generic line on the page; its job is done
                 better by the mascot, a living character. No film block,
                 no poster reference, no video element remains in the
-                marketing source. The files stay in public/brand/
-                (hello-human.mp4, film-poster.png) — unreferenced, not
-                deleted in this slice. */}
+                marketing source. The files were removed from public/brand/
+                in the 2026-12-11 dead-weight refinement slice (272KB,
+                unreferenced since the cut; byte-identical originals
+                preserved at brand/motion/hello-human.mp4 and
+                brand/motion/poster.png). */}
           </section>
         </main>
       )}

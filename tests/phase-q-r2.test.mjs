@@ -193,7 +193,10 @@ test('no new facts, no changed figures: prices, split, fixes, care untouched', (
   for (const fig of ['6,000–12,000', '15,000–40,000', '500–1,200', '1,200–4,000', '50% للبدء و50% عند التسليم', '30 يوم إصلاحات بعد التسليم']) {
     assert.ok(app.includes(fig), `published figure changed or missing: ${fig}`);
   }
-  // The film files are left in place, unreferenced (not deleted here).
-  assert.ok(existsSync(join(ROOT, 'apps/marketing/public/brand/film-poster.png')), 'film-poster.png deleted — it must stay in place in this slice');
-  assert.ok(existsSync(join(ROOT, 'apps/marketing/public/brand/hello-human.mp4')), 'hello-human.mp4 deleted — it must stay in place in this slice');
+  // The cut film files are GONE from public/brand/ (removed 2026-12-11,
+  // refinement slice — 272KB dead deploy weight, unreferenced since the
+  // film was cut; byte-identical originals preserved at
+  // brand/motion/hello-human.mp4 and brand/motion/poster.png).
+  assert.ok(!existsSync(join(ROOT, 'apps/marketing/public/brand/film-poster.png')), 'film-poster.png present — the cut film files must stay removed from public/brand/');
+  assert.ok(!existsSync(join(ROOT, 'apps/marketing/public/brand/hello-human.mp4')), 'hello-human.mp4 present — the cut film files must stay removed from public/brand/');
 });
