@@ -36,21 +36,33 @@ test('the form has exactly the design’s four fields — business and budget ar
   assert.ok(!app.includes('enquiryBusiness'), 'enquiryBusiness copy key still in App.tsx');
   assert.ok(!app.includes('enquiryBudget'), 'enquiryBudget copy key still in App.tsx');
   assert.ok(!app.includes('budgetLabel'), 'budgetLabel table still in App.tsx');
-  // The sector dropdown is the design's seven options, not the old sixteen.
-  assert.ok(app.includes("const enquirySectors = ['clinic', 'lab', 'retail', 'hotel', 'restaurant', 'travel', 'other']"), 'sector dropdown is not the design’s seven options');
+  // Phase Q R2 — the sector dropdown covers ALL 15 demo sectors, not the
+  // design's seven: it is the shared API sector list itself (the 15 demo
+  // sectors plus `other`). A sector must never exist in the demos and be
+  // missing from the form.
+  assert.ok(app.includes('const enquirySectors = sectors;'), 'sector dropdown is not the shared API sector list');
   assert.ok(app.includes('enquirySectors.map((s)'), 'sector select does not use enquirySectors');
+  for (const s of ['clinic', 'lab', 'furniture', 'education', 'real-estate', 'automotive', 'hotel', 'retail', 'gym', 'travel', 'pharmacy', 'restaurant', 'wedding', 'car-rental', 'printing']) {
+    assert.ok(app.includes(`'${s}'`), `demo sector missing from the sector list: ${s}`);
+  }
+  assert.ok(app.includes("'other'"), 'the `other` escape hatch must remain in the sector list');
 });
 
 test('validation runs on blur, in عامية, and never wipes input on error', () => {
   assert.ok(app.includes('blurEnquiryField'), 'no blur-validation handler');
   assert.ok(app.includes("onBlur={(e) => blurEnquiryField('name', e.currentTarget.value)}"), 'name field has no blur validation');
   assert.ok(app.includes("onBlur={(e) => blurEnquiryField('phone', e.currentTarget.value)}"), 'phone field has no blur validation');
-  assert.ok(app.includes("onBlur={(e) => blurEnquiryField('message', e.currentTarget.value)}"), 'message field has no blur validation');
   assert.ok(app.includes('noValidate'), 'form does not disable native validation (native bubbles would replace the عامية errors)');
   // Inline errors name the problem and the fix, in the visitor's words.
   assert.ok(app.includes("enquiryNameError: 'اكتب اسمك عشان نعرف نرد عليك باسمك.'"), 'Arabic name error is not the design’s copy');
   assert.ok(app.includes("enquiryPhoneError: 'الرقم ده شكله ناقص — اكتب رقم موبايل مصري 11 رقم، زي 01xxxxxxxxx.'"), 'Arabic phone error is not the design’s copy');
-  assert.ok(app.includes('enquiryMessageError'), 'message error key missing');
+  // Phase Q R2 — the message field has NO validation: it is labelled
+  // optional and it is optional. No message error key, no message blur
+  // validation, no aria-invalid on the textarea — a short message is
+  // accepted, never an error.
+  assert.ok(!app.includes('enquiryMessageError'), 'message error key still in App.tsx');
+  assert.ok(!app.includes("blurEnquiryField('message'"), 'message field still has blur validation');
+  assert.ok(!app.includes("enquiryErrors.message"), 'message field still carries an error state');
   // The form is reset only after a successful submit — never on error.
   const submit = fnBody(app, 'async function submitEnquiry');
   assert.equal((submit.match(/\.reset\(\)/g) || []).length, 1, 'submitEnquiry must reset exactly once (on success)');
@@ -99,11 +111,23 @@ test('the WhatsApp escape hatch is on the form, the success state, and every err
 });
 
 test('the reply promise is the published one (2 working days) — the design’s same-day promise is unconfirmed (§5.7.13)', () => {
-  const replies = [...app.matchAll(/enquiryReply: '([^']+)'/g)].map((m) => m[1]);
-  assert.equal(replies.length, 2, 'enquiryReply must exist in both languages');
-  assert.ok(replies.some((r) => r.includes('يومي عمل')), 'Arabic reply promise is not the published "within 2 working days" wording');
-  assert.ok(replies.some((r) => r.includes('2 working days')), 'English reply promise is not the published "within 2 working days" wording');
-  assert.ok(!replies.some((r) => r.includes('في نفس اليوم') || r.includes('same working day') || r.includes('same day')), 'the unconfirmed same-day promise shipped as fact');
+  // Phase Q R2 — the promise is ONE shared token (lib/replyPromise.ts):
+  // the published wording lives there and nowhere else as a rendered
+  // string. App.tsx interpolates it in the form line and the success
+  // screen; the literal must not appear in App.tsx outside comments.
+  const token = readFileSync(join(SRC, 'lib/replyPromise.ts'), 'utf8');
+  assert.ok(token.includes("ar: 'خلال يومي عمل'"), 'token must carry the published Arabic promise');
+  assert.ok(token.includes("en: 'within 2 working days'"), 'token must carry the published English promise');
+  assert.ok(!/في نفس اليوم|same working day|same day/.test(token), 'the unconfirmed same-day promise shipped as fact');
+  assert.ok(app.includes('import { REPLY_PROMISE }'), 'App.tsx does not import the reply-promise token');
+  assert.ok(app.includes('enquiryReply: `'), 'form reply line does not interpolate the token');
+  assert.ok(app.includes('enquirySuccessReply: `'), 'success reply line does not interpolate the token');
+  assert.ok(app.includes('${REPLY_PROMISE.ar}'), 'Arabic reply line does not interpolate the token');
+  assert.ok(app.includes('${REPLY_PROMISE.en}'), 'English reply line does not interpolate the token');
+  // The literal wording lives in the token file and nowhere else as a
+  // rendered string in App.tsx — not even in a comment.
+  assert.ok(!app.includes('within 2 working days'), 'the English promise is restated outside the token (App.tsx)');
+  assert.ok(!app.includes('خلال يومي عمل'), 'the Arabic promise is restated outside the token (App.tsx)');
 });
 
 test('the mascot is wired into the enquiry flow — focus / delight / oops', () => {
@@ -151,6 +175,12 @@ test('the API contract is satisfied inside the marketing app — the API is unto
   assert.ok(submit.includes("'غير محدد'"), 'submit has no fallback business value for an unpicked sector');
   // An empty message becomes a system note — never a fabricated message.
   assert.ok(submit.includes("'طلب من الموقع — بدون تفاصيل إضافية.'"), 'empty message has no system-note fallback');
+  // Phase Q R2 — a short message is accepted, never an error: it is sent
+  // verbatim with a system note appended, so the visitor's own words are
+  // kept and the API's 10-char minimum is met by the system note.
+  assert.ok(submit.includes("messageTrimmed.length < 10"), 'submit does not handle a short message');
+  assert.ok(submit.includes("messageTrimmed + ' — طلب من الموقع.'"), 'short message is not sent verbatim with a system note appended');
+  assert.ok(!submit.includes('enquiryMessageError'), 'submit still references the deleted message error');
   // The lookup normalises the phone the same way as the submit.
   const lookupFn = fnBody(app, 'async function submitLookup');
   assert.ok(lookupFn.includes('normalizeEgyptianPhone'), 'lookup does not normalise the phone like the submit does');

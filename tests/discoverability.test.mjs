@@ -191,28 +191,34 @@ test('nav is the 5-item DESIGN §4.2 nav, in page order, in both languages', () 
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b), 'nav order does not mirror page order');
 });
 
-// --- 7. Brand film: inside contact as a quiet element, content unchanged ---
+// --- 7. Brand film: CUT (Phase Q R2, DESIGN.md §8.14) ---
 
-test('brand film is inside contact, after enquiry + lookup, no longer a standalone section', () => {
-  assert.ok(!app.includes('<section className="wrap brand-film">'), 'brand film must not be a standalone section');
+test('brand film is cut: no film block, no video, no poster reference', () => {
+  // The Phase Q decision is to cut the film entirely: it was demoted to
+  // inside contact in slice 13 and still read as a full two-column block
+  // with the most generic copy on the page. The files stay in public/
+  // (unreferenced, not deleted in this slice) — the source must not
+  // reference them. The cut is recorded in a comment in App.tsx, so the
+  // copy assertions run on comment-stripped source.
+  const stripped = app.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!stripped.includes('brand-film'), 'brand-film markup or class remains in App.tsx');
+  assert.ok(!stripped.includes('<video'), 'a video element remains in App.tsx');
+  assert.ok(!stripped.includes('film-poster'), 'film poster still referenced in App.tsx');
+  assert.ok(!stripped.includes('hello-human'), 'film video still referenced in App.tsx');
+  assert.ok(!stripped.includes('وجه قريب لتقنية جادّة.'), 'brand-film Arabic heading remains in App.tsx');
+  assert.ok(!stripped.includes('The friendly face of serious engineering.'), 'brand-film English heading remains in App.tsx');
+  assert.ok(!stripped.includes('فيلم هوية لينو'), 'brand-film Arabic label remains in App.tsx');
+  assert.ok(!stripped.includes('تعرّف على لينو'), 'brand-film Arabic eyebrow remains in App.tsx');
+  assert.ok(!css.includes('.brand-film'), 'brand-film rules remain in the marketing CSS');
+  // The contact section ends at the enquiry + lookup: nothing after it.
   const homeMain = app.indexOf('<main id="main"');
   const home = app.slice(homeMain);
   const contactStart = home.indexOf('<section id="contact"');
   assert.ok(contactStart > 0, 'contact section not found');
   const contactEnd = home.indexOf('</section>', contactStart);
   assert.ok(contactEnd > contactStart, 'contact section has no closing tag');
-  const film = home.indexOf('className="brand-film"');
-  assert.ok(film > contactStart, 'brand film is not inside the contact section');
-  assert.ok(film < contactEnd, 'brand film is not inside the contact section (after its close)');
   const lookup = home.indexOf('className="lookup-form"');
-  assert.ok(lookup > 0 && film > lookup, 'brand film must sit after the enquiry + lookup, at the bottom of contact');
+  assert.ok(lookup > 0 && lookup < contactEnd, 'lookup must still be inside contact');
   const founder = home.indexOf('<section id="founder"');
   assert.ok(founder > 0 && founder < contactStart, 'founder section must still precede contact');
-  assert.ok(!(film > founder && film < contactStart), 'brand film must not sit between founder and contact');
-  // Content unchanged: same poster, video, copy.
-  assert.ok(app.includes('poster="/brand/film-poster.png"'), 'brand-film poster changed');
-  assert.ok(app.includes('src="/brand/hello-human.mp4"'), 'brand-film video source changed');
-  assert.ok(app.includes('فيلم هوية لينو'), 'brand-film Arabic label changed');
-  assert.ok(app.includes('وجه قريب لتقنية جادّة.'), 'brand-film Arabic heading changed');
-  assert.ok(app.includes('The friendly face of serious engineering.'), 'brand-film English heading changed');
 });

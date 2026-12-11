@@ -20,12 +20,26 @@ const companionCss = readFileSync(join(SRC, 'companion.css'), 'utf8');
 const CONTEXTS = ['home', 'demos', 'services', 'work', 'process', 'pricing', 'notes', 'faq', 'founder', 'contact', 'legal'];
 const SCROLL_CONTEXTS = ['home', 'demos', 'services', 'work', 'process', 'pricing', 'notes', 'faq', 'founder', 'contact'];
 
-// Single-quoted copy values, with \' escapes unescaped.
+// Single-quoted copy values, with \' escapes unescaped. Bodies may
+// also be template literals (Phase Q R2: the process + contact bodies
+// interpolate the reply-promise token) — those are resolved against the
+// token file so the content assertions below see the rendered wording.
+const tokenSrc = readFileSync(join(SRC, 'lib/replyPromise.ts'), 'utf8');
+const tokenAr = /ar: '([^']+)'/.exec(tokenSrc)?.[1];
+const tokenEn = /en: '([^']+)'/.exec(tokenSrc)?.[1];
+assert.ok(tokenAr && tokenEn, 'reply-promise token not found in lib/replyPromise.ts');
+function resolveToken(s) {
+  return s.replaceAll('${REPLY_PROMISE.ar}', tokenAr).replaceAll('${REPLY_PROMISE.en}', tokenEn);
+}
 function quoted(re, src) {
-  return [...src.matchAll(re)].map((m) => m[1].replace(/\\'/g, "'"));
+  return [...src.matchAll(re)].map((m) => resolveToken(m[1].replace(/\\'/g, "'")));
+}
+function bodiesOf(src) {
+  return [...src.matchAll(/body:(?:'((?:[^'\\]|\\.)*)'|`([\s\S]*?)`)/g)]
+    .map((m) => resolveToken((m[1] ?? m[2]).replace(/\\'/g, "'")));
 }
 const titles = quoted(/title:'((?:[^'\\]|\\.)*)'/g, guide);
-const bodies = quoted(/body:'((?:[^'\\]|\\.)*)'/g, guide);
+const bodies = bodiesOf(guide);
 const optionLabels = quoted(/label:'((?:[^'\\]|\\.)*)'/g, guide);
 const waTexts = quoted(/text:'((?:[^'\\]|\\.)*)'/g, guide);
 const guideStrings = [...titles, ...bodies, ...optionLabels, ...waTexts];
@@ -130,8 +144,15 @@ test('guide copy matches the current process, enquiry and pricing', () => {
       assert.ok(body.includes('WhatsApp') || body.includes('واتساب'), 'contact body has no WhatsApp escape hatch');
     }
   }
-  assert.ok(app.includes('within 2 working days'), 'App.tsx reply promise changed — the guide may be stale');
-  assert.ok(guide.includes('within 2 working days') && guide.includes('خلال يومي عمل'), 'guide reply promise does not match the page in both languages');
+  // Phase Q R2 — the reply promise is the one shared token: the guide
+  // imports it and interpolates it in the process + contact bodies, and
+  // the literal wording lives in the token file, not in the guide.
+  assert.ok(guide.includes("import {REPLY_PROMISE} from './lib/replyPromise'"), 'guide does not import the reply-promise token');
+  assert.ok(guide.includes('${REPLY_PROMISE.en}'), 'guide does not interpolate the English promise');
+  assert.ok(guide.includes('${REPLY_PROMISE.ar}'), 'guide does not interpolate the Arabic promise');
+  assert.ok(!guide.includes('within 2 working days'), 'the English promise is restated outside the token (guide)');
+  assert.ok(!guide.includes('خلال يومي عمل'), 'the Arabic promise is restated outside the token (guide)');
+  assert.ok(app.includes('import { REPLY_PROMISE }'), 'App.tsx does not import the reply-promise token — the guide may be stale');
   // Process: the next steps in order — reply, first call, demo, written
   // quote before any payment. No 4-step diagram, no step numbers.
   const processBodies = bodies.filter((b) => b.includes('agree a first call') || b.includes('ونتفق على مكالمة'));

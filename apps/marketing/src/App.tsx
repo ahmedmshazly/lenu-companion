@@ -12,6 +12,8 @@ import PresenceIllustration from './components/illustrations/Presence';
 import { useLanguage } from './useLanguage';
 import { useReducedMotion, setMotionPreference } from './lib/useReducedMotion';
 import { normalizeEgyptianPhone } from './lib/phone';
+import { REPLY_PROMISE } from './lib/replyPromise';
+import ProcessHandoverIllustration from './components/illustrations/ProcessHandover';
 import { ApiError, TIMEOUTS, createInFlightGuard, fetchJson } from './lib/api';
 import { flushSync } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react';
@@ -51,34 +53,41 @@ const sectorLabel: Record<'ar' | 'en', Record<Sector, string>> = {
 // the visitor sees, and the normalised 01… form is what is sent (and what
 // the lookup matches against, so +20/01 spellings of one number agree).
 
-// The design's seven sector options (DESIGN.md §5.6). `محل` maps to the
-// API's `retail`; an unpicked sector is sent as `other` — the API's
-// unspecified bucket — never as a fabricated sector.
-const enquirySectors = ['clinic', 'lab', 'retail', 'hotel', 'restaurant', 'travel', 'other'] as const;
+// Phase Q R2 — the sector dropdown covers ALL 15 demo sectors, not the
+// design's seven (DESIGN.md §5.6 listed seven; REVIEW.md Pass 2,
+// finding 9: a furniture shop, a pharmacy, a gym, a wedding hall or a
+// car-rental office had to pick "something else"). The dropdown is the
+// shared API sector list itself (`sectors` above): the 15 demo sectors
+// plus `other` as the escape hatch — so a sector can never exist in the
+// demos and be missing from the form. An unpicked sector is sent as
+// `other` — the API's unspecified bucket — never as a fabricated sector.
+const enquirySectors = sectors;
 
 // (Phone normalisation lives in ./lib/phone — exported and unit-tested;
 // the module-private copy it replaces had zero behavioural coverage.)
 
-type EnquiryErrors = { name?: string; phone?: string; message?: string };
+type EnquiryErrors = { name?: string; phone?: string };
 
-function enquiryFieldError(field: 'name' | 'phone' | 'message', value: string): string | undefined {
+function enquiryFieldError(field: 'name' | 'phone', value: string): string | undefined {
   if (field === 'name') return value.trim().length < 2 ? 'name' : undefined;
   if (field === 'phone') return normalizeEgyptianPhone(value) ? undefined : 'phone';
-  const msg = value.trim();
-  // Optional field — but a non-empty message shorter than 10 chars is
-  // rejected by the API, so it is asked for a little more, not silently
-  // dropped or padded.
-  return msg.length > 0 && msg.length < 10 ? 'message' : undefined;
+  return undefined;
 }
 
-function validateEnquiry(values: { name: string; phone: string; message: string }): EnquiryErrors {
+// Phase Q R2 — the message field has NO validation of its own. It is
+// labelled optional and it is optional: an empty message and a message
+// shorter than 10 characters are both accepted, never an error (REVIEW.md
+// Pass 2, finding 9: an "optional" field that rejects "حجز" is not
+// optional). The API still requires message (min 10) — that contract is
+// satisfied in submitEnquiry, not by correcting the visitor: an empty
+// message becomes a system note, and a short one is sent verbatim with a
+// system note appended, so the visitor's own words are never dropped.
+function validateEnquiry(values: { name: string; phone: string }): EnquiryErrors {
   const errors: EnquiryErrors = {};
   const n = enquiryFieldError('name', values.name);
   if (n) errors.name = n;
   const p = enquiryFieldError('phone', values.phone);
   if (p) errors.phone = p;
-  const m = enquiryFieldError('message', values.message);
-  if (m) errors.message = m;
   return errors;
 }
 
@@ -287,21 +296,9 @@ const copy = {
     servicesClose: 'Not sure where to start? Message us on WhatsApp and we will tell you.',
     processEyebrow: 'HOW WE WORK',
     processTitle: 'Not steps on a slide — the actual paperwork of the work.',
-    processIntro: 'Before you decide anything, you see the demo working, and you see these things with your own eyes. The demo comes before the decision — not after.',
+    processIntro: 'Before you decide anything, you see the demo working — and you see the handover note you will receive, with your own eyes. The demo comes before the decision — not after.',
     processCaptionLabel: 'The decision here:',
-    processIntakeKicker: 'PAPER ONE · THE FIRST CALL',
-    processIntakeTitle: 'The questions we ask on the first call',
-    processIntakeItems: ['What is your business — and how does a normal day run?', 'Who are your customers — and how do they reach you now: Facebook, phone, or WhatsApp?', 'What breaks today? What eats your time?', 'What does “better” look like? If the system worked, how would your day run?'],
-    processIntakeCaption: 'Do we actually understand your work — or are we just talking in generalities?',
-    processBeforeAfterKicker: 'PAPER TWO · THE PAGE ITSELF',
-    processBeforeAfterTitle: 'Booking — before and after',
-    processBeforeLabel: 'Before',
-    processBefore: 'The patient messages on Facebook, then calls, then calls again to confirm — and in between, the booking gets lost.',
-    processAfterLabel: 'After',
-    processAfter: 'One page: service, doctor, time, confirmation. The patient books alone, and you see the booking right in front of you.',
-    processBeforeAfterNote: 'This describes the page structure in the real clinic demo — not a second demo built here.',
-    processBeforeAfterCaption: 'Has booking got easier for your customer — or does it still need a phone call?',
-    processHandoverKicker: 'PAPER THREE · DELIVERY DAY',
+    processHandoverKicker: 'THE HANDOVER NOTE · DELIVERY DAY',
     processHandoverTitle: 'The handover note: what do you receive?',
     processHandoverItems: ['The full code — yours from day one.', 'All the data — your customers, sales and bookings.', 'Written guidance in simple steps — for your staff.', '30 days of fixes after delivery — at no charge.'],
     processHandoverCaption: 'If we stopped working together tomorrow — would your business keep running? The answer has to be yes.',
@@ -318,7 +315,6 @@ const copy = {
     featuredLine: 'Booking in 5 steps: pick the service, pick the doctor, pick the time, leave your details, get the confirmation.',
     featuredNote: 'This opens the real demo on its own page — not a copy of it here.',
     featuredOpen: 'Open the clinic demo',
-    workEyebrow: 'WORK',
     workTitle: 'Work you can check.',
     workIntro: 'No invented clients, no testimonials we cannot show you. Here is real work, named and checkable.',
     workNewness: 'In Sohag we are at the start: our first Sohag businesses are being built now, which is why each one gets real attention — and a demo built for their business before any decision.',
@@ -333,7 +329,7 @@ const copy = {
     viewLive: 'View live',
     viewCode: 'View code',
     pricingEyebrow: 'PRICING',
-    pricingTitle: 'A clear starting point.',
+    pricingTitle: 'Know the ballpark before you decide.',
     pricingNote: 'These prices are indicative — they help you know the ballpark, not a final quote.',
     pricingFinal: 'The final price is set once we understand exactly what you need, and written in a quote before you pay anything.',
     vatNote: 'Prices exclude 14% VAT, added to the invoice.',
@@ -366,7 +362,7 @@ const copy = {
       ['Can I see your work before I pay anything?', 'Yes — that is how we work. You see a demo built for a business like yours before any decision, and the demo is free and does not commit you to anything.'],
       ['You will be in Kigali from January to May 2027 — will my work stop?', 'No. The work continues online as normal from January to May 2027, and support stays on WhatsApp. The only difference is that any in-person visit in Sohag is scheduled before the travel or after the return. The code is documented and the data is with you, so your work does not depend on one place.'],
       ['What if something happens to you?', 'The code and the data are yours from day one, and the code is documented so any engineer can continue from it. You also receive a written handover plan with the system.'],
-      ['If the system suddenly stops, what do I do?', 'Message us on WhatsApp right away — that is the fastest way. We reply in working hours, and if the fault stops your work, we start on it first.'],
+      ['If the system suddenly stops, what do I do?', `Message us on WhatsApp right away — that is the fastest way. We reply ${REPLY_PROMISE.en}, and if the fault stops your work, we start on it first.`],
       ['Does support cost money?', 'Fixes caused by a mistake of ours are free, including 30 days of fixes after delivery at no charge. Monthly care is optional and covers updates and ongoing support — its price is written on its own in the pricing section.'],
       ['Who owns the data and the code?', 'Yours from day one, and it is written that way in the contract. Your customers\' data and your sales are with you, and you can take a copy at any time.'],
       ['What if we stop working together?', 'You receive the code, the data and all the passwords, and the system keeps working for you. Nothing is locked and nothing is deleted.'],
@@ -409,7 +405,7 @@ const copy = {
     founderPortfolio: 'Ahmed\'s site: ahmdmshazly.me',
     founderPaper: 'Published paper: EduBridge Analytica',
     contact: 'Let’s make the next step simpler.',
-    contactText: 'Tell us what you want to improve. We’ll explore the practical options together — or check an enquiry you already sent.',
+    contactText: 'Tell us what you want to improve in your business — you don’t need to understand the technology, that’s our job; just tell us how your business runs. Or check an enquiry you already sent.',
     enquiryTitle: 'Send an enquiry',
     enquiryName: 'Your name',
     enquiryPhone: 'Your mobile number (WhatsApp)',
@@ -418,13 +414,17 @@ const copy = {
     enquirySend: 'Send your enquiry — we’ll reply on WhatsApp',
     enquirySending: 'Sending…',
     enquirySuccessName: 'Got your message,',
-    enquirySuccessReply: 'We will reply on WhatsApp within 2 working days.',
+    // Phase Q R2 — the reply promise is the ONE shared token
+    // (./lib/replyPromise): the published wording, in both languages,
+    // interpolated here — never restated.
+    // The design's same-working-day promise is §5.7.13, unconfirmed,
+    // and is not shipped (see replyPromise.ts).
+    enquirySuccessReply: `We will reply on WhatsApp ${REPLY_PROMISE.en}.`,
     enquirySuccessRef: 'Your reference number:',
     enquirySuccessKeep: 'Keep it — you can ask about your enquiry below.',
-    enquiryReply: 'Ahmed replies within 2 working days. Asking costs nothing and commits you to nothing.',
+    enquiryReply: `Ahmed replies ${REPLY_PROMISE.en}. Asking costs nothing and commits you to nothing.`,
     enquiryNameError: 'Write your name so we can reply to you by name.',
     enquiryPhoneError: 'That number looks incomplete — write an Egyptian mobile number, 11 digits, like 01xxxxxxxxx.',
-    enquiryMessageError: 'Write one line about what you need, even two words — so we can reply with something useful.',
     enquiryFailed: 'Your message didn’t go through — your connection may be weak. Try again, or message us on WhatsApp right away: 01554684553.',
     enquiryTimeout: 'Your message took too long and didn’t go through — your connection may be weak. Try again, or message us on WhatsApp right away: 01554684553.',
     enquiryNoApi: 'The online form is not working right now — message us on WhatsApp right away and tell us what you need.',
@@ -503,21 +503,9 @@ const copy = {
     servicesClose: 'مش عارف تبدأ منين؟ ابعت لنا على واتساب وهنقولك.',
     processEyebrow: 'طريقة العمل',
     processTitle: 'دي مش خطوات — دي ورق الشغل نفسه.',
-    processIntro: 'قبل ما تقرر أي حاجة، بتشوف الديمو شغّال، وبتشوف الحاجات دي بعينك. الديمو بييجي قبل القرار — مش بعده.',
+    processIntro: 'قبل ما تقرر أي حاجة، بتشوف الديمو شغّال، وبتشوف ورقة التسليم اللي هتستلمها بعينك. الديمو بييجي قبل القرار — مش بعده.',
     processCaptionLabel: 'القرار هنا:',
-    processIntakeKicker: 'الورقة الأولى · أول مكالمة',
-    processIntakeTitle: 'قايمة الأسئلة اللي بنسألها أول مرة',
-    processIntakeItems: ['نشاطك إيه؟ ويومك ماشي إزاي؟', 'عملائك مين؟ وبيوصلوا لك إزاي — فيسبوك ولا تليفون ولا واتساب؟', 'إيه اللي بيبوظ دلوقتي؟ وإيه اللي بيضيّع وقتك؟', '«أحسن» شكله إيه؟ لو النظام اشتغل صح، يومك هيبقى عامل إزاي؟'],
-    processIntakeCaption: 'هل إحنا فاهمين شغلك بجد — ولا بنتكلم كلام عام؟',
-    processBeforeAfterKicker: 'الورقة التانية · شكل الصفحة',
-    processBeforeAfterTitle: 'الحجز — قبل وبعد',
-    processBeforeLabel: 'قبل',
-    processBefore: 'العميل بيبعت رسالة على فيسبوك، وبعدين يكلّم على التليفون، وبعدين يكلّم تاني عشان يأكّد — وفي النص، الحجز بيضيع.',
-    processAfterLabel: 'بعد',
-    processAfter: 'صفحة واحدة: الخدمة، الدكتور، المعاد، والتأكيد. العميل بيحجز لوحده، وإنت بتشوف الحجز قدّامك على طول.',
-    processBeforeAfterNote: 'الوصف ده من شكل الصفحة في الديمو الحقيقي للعيادة — مش ديمو تاني معمول هنا.',
-    processBeforeAfterCaption: 'الحجز بقى أسهل لعميلك — ولا لسه محتاج مكالمة؟',
-    processHandoverKicker: 'الورقة التالتة · يوم التسليم',
+    processHandoverKicker: 'ورقة التسليم · يوم التسليم',
     processHandoverTitle: 'ورقة التسليم: بتستلم إيه؟',
     processHandoverItems: ['الكود كامل — بتاعك من أول يوم.', 'البيانات كلها — عملائك ومبيعاتك وحجوزاتك.', 'شرح مكتوب بخطوات بسيطة — لموظفينك.', '30 يوم إصلاحات بعد التسليم — من غير فلوس.'],
     processHandoverCaption: 'لو بطلنا نشتغل مع بعض بكرة — شغلك هيفضل شغال؟ الإجابة لازم تكون أيوه.',
@@ -534,9 +522,8 @@ const copy = {
     featuredLine: 'حجز في 5 خطوات: اختار الخدمة، اختار الدكتور، اختار المعاد، سيب بياناتك، واستلم التأكيد.',
     featuredNote: 'ده بيفتح الديمو الحقيقي في صفحته — مش نسخة منه هنا.',
     featuredOpen: 'افتح ديمو العيادة',
-    workEyebrow: 'الأعمال',
-    workTitle: 'أعمال يمكنك التحقق منها.',
-    workIntro: 'لا عملاء مختلَقين، ولا شهادات لا نستطيع إثباتها. هذه أعمال حقيقية بأسمائها، يمكنك فتحها والتحقق منها.',
+    workTitle: 'شغل تقدر تتأكد منه بنفسك.',
+    workIntro: 'مفيش عملاء مختلَقين، ولا شهادات مش قادرين نثبتها. دي أعمال حقيقية بأسمائها — افتحها وتأكد بنفسك.',
     workNewness: 'في سوهاج إحنا في البداية: أول عملاء سوهاج بيتبنوا دلوقتي، وعشان كده كل عميل بياخد اهتمام حقيقي، وديمو معمول لنشاطه قبل أي قرار.',
     workCondition: 'الوضع',
     workConstraint: 'القيد',
@@ -549,7 +536,7 @@ const copy = {
     viewLive: 'شاهد الموقع',
     viewCode: 'شاهد الكود',
     pricingEyebrow: 'الأسعار',
-    pricingTitle: 'بداية بتكلفة واضحة.',
+    pricingTitle: 'اعرف فئة سعرك قبل ما تقرر.',
     pricingNote: 'الأسعار دي استرشادية — تساعدك تعرف الفئة، ومش عرض سعر نهائي.',
     pricingFinal: 'السعر النهائي بيتحدد بعد ما نشوف المطلوب بالظبط، وبيتكتب في عرض سعر قبل ما تدفع أي حاجة.',
     vatNote: 'الأسعار غير شاملة ضريبة القيمة المضافة 14%، وبتتضاف على الفاتورة.',
@@ -573,7 +560,7 @@ const copy = {
       {name: 'إدارة العمليات', outcome: 'نظام يظبّط المخزون والحسابات بدل الدفاتر.', description: 'نظام لشغلك اليومي: مخزون، حسابات، حجوزات، أو متابعة عملاء — مبني على طريقة شغلك إنت، مش على قالب جاهز.', price: '15,000–40,000', priceUnit: 'جنيه · مرة واحدة', levers: ['عدد المستخدمين وصلاحياتهم', 'الربط مع واتساب أو غيره', 'حجم البيانات اللي هننقلها من دفاترك', 'تعقيد خطوات الشغل نفسه'], exclusions: ['الدومين والاستضافة', 'رسوم أي خدمة خارجية', 'أجهزة'], care: '1,200–4,000 جنيه/شهر'},
       {name: 'شراكة تقنية', outcome: 'شغل مستمر مع بعض: تطوير وتحسينات على مدار السنة.', description: 'بنبدأ بجلسة نفهم فيها شغلك، وبعدين عرض سعر مكتوب قبل أي التزام.', price: 'حسب النطاق', priceUnit: '', levers: ['نطاق الشغل المستمر اللي بنتفق عليه', 'عدد الأنظمة والخدمات اللي هنطوّرها'], exclusions: ['أي تكلفة خارجية بتتحدد لوحدها في عرض السعر'], care: 'حسب النطاق'},
     ],
-    faqTitle: 'أسئلة مهمة وإجابات واضحة.',
+    faqTitle: 'الأسئلة اللي بتدور في دماغك.',
     faqEyebrow: 'الأسئلة',
     faqAsk: 'اسألنا على واتساب',
     faqPricingLink: 'التفاصيل الكاملة في قسم الأسعار',
@@ -582,7 +569,7 @@ const copy = {
       ['قبل ما أدفع أي حاجة، أقدر أشوف شغلكم؟', 'أيوه — ده أصل شغلنا. بتشوف ديمو معمول لنشاط زي نشاطك قبل أي قرار، والديمو مجاني ومش بيلزمك بحاجة.'],
       ['هتسافر كيغالي من يناير لمايو 2027 — شغلي هيقف؟', 'لأ — من يناير لمايو 2027 الشغل بيمشي أونلاين عادي، والدعم على واتساب زي ما هو. الفرق الوحيد إن أي زيارة حضورية في سوهاج بتتحدد قبل السفر أو بعد الرجوع. والكود موثّق والبيانات عندك، فشغلك مش واقف على مكان واحد.'],
       ['ولو حصلك حاجة؟', 'الكود والبيانات بتوعك من أول يوم، والكود موثّق عشان أي مهندس يكمل من بعده. وبتستلم كمان خطة تسليم مكتوبة مع النظام.'],
-      ['لو السيستم وقف فجأة أعمل إيه؟', 'ابعت على واتساب على طول — ده أسرع طريق. بنرد في ساعات الشغل، ولو العطل وقّف شغلك بنبدأ فيه أول حاجة.'],
+      ['لو السيستم وقف فجأة أعمل إيه؟', `ابعت على واتساب على طول — ده أسرع طريق. بنرد ${REPLY_PROMISE.ar}، ولو العطل وقّف شغلك بنبدأ فيه أول حاجة.`],
       ['الدعم ده بفلوس؟', 'الإصلاحات اللي سببها خطأ من عندنا مجانية، ومنهم 30 يوم إصلاحات بعد التسليم من غير فلوس. الرعاية الشهرية اختيارية وبتغطي التحديثات والدعم المستمر — وسعرها مكتوب لوحده في قسم الأسعار.'],
       ['البيانات والكود بتوع مين؟', 'بتوعك من أول يوم، ومكتوب كده في العقد. بيانات عملائك ومبيعاتك عندك، وتقدر تاخد نسخة منها في أي وقت.'],
       ['لو بطلنا نشتغل مع بعض؟', 'بتستلم الكود والبيانات وكل كلمات السر، والنظام يفضل شغال عندك. مفيش حاجة بتتقفل ولا بتتمسح.'],
@@ -606,15 +593,15 @@ const copy = {
     readMore: 'اقرأ',
     backToNotes: 'عودة إلى الملاحظات',
     commentsTitle: 'التعليقات',
-    commentsEmpty: 'لا توجد تعليقات بعد. اسأل سؤالاً — سيظهر بعد المراجعة.',
+    commentsEmpty: 'لسه مفيش تعليقات. اسأل سؤال — هيظهر بعد المراجعة.',
     commentName: 'اسمك',
     commentBusiness: 'النشاط (اختياري)',
     commentBody: 'تعليقك أو سؤالك',
-    commentSend: 'أرسل التعليق',
-    commentSending: 'جارٍ الإرسال…',
-    commentSent: 'شكراً — تعليقك بانتظار المراجعة وسيظهر بعد الموافقة عليه.',
+    commentSend: 'ابعت التعليق',
+    commentSending: 'بيتبعت…',
+    commentSent: 'شكرًا — تعليقك مستني المراجعة، وهيظهر بعد ما نوافق عليه.',
     commentFailed: 'التعليق ما اتبعتش — النت عندك ممكن يكون ضعيف. جرّب تاني، أو ابعت لنا على واتساب.',
-    commentHint: 'تُراجع التعليقات قبل ظهورها. لا حاجة إلى حساب.',
+    commentHint: 'التعليقات بتتراجع قبل ما تظهر. ومش محتاج حساب.',
     founderTitle: 'مين اللي بيبني ده؟',
     founderEyebrow: 'المؤسس',
     founderName: 'أحمد الشاذلي',
@@ -625,7 +612,12 @@ const copy = {
     founderPortfolio: 'موقع أحمد: ahmdmshazly.me',
     founderPaper: 'البحث المنشور: EduBridge Analytica',
     contact: 'خلّينا نسهّل الخطوة الجاية.',
-    contactText: 'احكِ لنا عن العمل الذي تريد تطويره، ونستكشف الحلول العملية معاً — أو تابع طلباً أرسلته من قبل.',
+    // Phase Q R2 — the §5.1 hard line lives here, in the contact intro:
+    // it is the moment the non-technical owner hesitates before writing,
+    // and the intro is rewritten in عامية in the same pass. The design
+    // (§5.1) names the line but no placement; the pain section's turn
+    // repeats three times already, so the line goes here, once.
+    contactText: 'قولنا عايز تطوّر إيه في شغلك — مش لازم تفهم في التكنولوجيا، ده شغلنا إحنا؛ إنت بس قولنا شغلك ماشي إزاي. أو تابع طلب بعتّه قبل كده.',
     enquiryTitle: 'ابعت طلبك',
     enquiryName: 'اسمك',
     enquiryPhone: 'رقم موبايلك (واتساب)',
@@ -634,13 +626,17 @@ const copy = {
     enquirySend: 'ابعت طلبك — وهنرد عليك على واتساب',
     enquirySending: 'جارٍ الإرسال…',
     enquirySuccessName: 'وصلتنا رسالتك، يا',
-    enquirySuccessReply: 'هنرد عليك على واتساب خلال يومي عمل.',
+    // Phase Q R2 — the reply promise is the ONE shared token
+    // (./lib/replyPromise): the published wording, interpolated here —
+    // never restated. The design's same-working-day
+    // promise is §5.7.13, unconfirmed, and is not shipped (see
+    // replyPromise.ts).
+    enquirySuccessReply: `هنرد عليك على واتساب ${REPLY_PROMISE.ar}.`,
     enquirySuccessRef: 'رقم طلبك:',
     enquirySuccessKeep: 'احتفظ بيه — تقدر تسأل عنه من تحت.',
-    enquiryReply: 'أحمد بيرد خلال يومي عمل. الطلب مش بيلزمك بحاجة.',
+    enquiryReply: `أحمد بيرد ${REPLY_PROMISE.ar}. الطلب مش بيلزمك بحاجة.`,
     enquiryNameError: 'اكتب اسمك عشان نعرف نرد عليك باسمك.',
     enquiryPhoneError: 'الرقم ده شكله ناقص — اكتب رقم موبايل مصري 11 رقم، زي 01xxxxxxxxx.',
-    enquiryMessageError: 'اكتب سطر واحد عن اللي محتاجه، حتى لو كلمتين — عشان نرد عليك رد مفيد.',
     enquiryFailed: 'الرسالة ما اتبعتتش — النت عندك ممكن يكون ضعيف. جرّب تاني، أو ابعت لنا على واتساب على طول: 01554684553.',
     enquiryTimeout: 'الطلب خد وقت أطول من اللازم وما اتبعتش — النت عندك ممكن يكون ضعيف. جرّب تاني، أو ابعت لنا على واتساب على طول: 01554684553.',
     enquiryNoApi: 'الفورم مش شغالة دلوقتي — ابعت لنا على واتساب على طول، وقولنا عايز إيه.',
@@ -697,8 +693,10 @@ const sectionIds = ['demos', 'services', 'work', 'pricing', 'faq'];
 // (DESIGN.md §7 slice 10, §4.1.6, §5.3; RESEARCH_DESIGN principle 2.1;
 // RESEARCH_CONTENT_COMMERCIAL §7; FEATURE_PLAN.md §F3; identity audit).
 // Each note: condition → constraint → work owned (verbs) → what changed
-// (observable only — every note states plainly that no measured figures
-// are published, because none exists with a baseline and permission) →
+// (observable only — every note states in its own words that no measured
+// figures are published, because none exists with a baseline and
+// permission; the four phrasings differ deliberately, so the honesty does
+// not read as a template) →
 // boundary, plus one artefact (a code-drawn SVG, see CaseArtefact) and a
 // caption naming the decision. The 2×2 card grid is deleted as a pattern:
 // the notes are a typographic list, and expanding a row reveals the
@@ -751,7 +749,7 @@ const caseNotes: CaseNote[] = [
       condition: 'المبيعات والمخزون كانوا في دفاتر ورق.',
       constraint: 'مفيش نظام قائم — البداية من الورق.',
       work: 'بنينا نظام مبيعات ومخزون (Django + PostgreSQL)، ونقلنا شغل الدفاتر عليه، وبقى شغال في الاستخدام اليومي.',
-      changed: 'الدفاتر الورق اتبدلت بنظام واحد: البيع والمخزون في مكان واحد. مفيش أرقام مقاسة منشورة.',
+      changed: 'الدفاتر الورق اتبدلت بنظام واحد: البيع والمخزون في مكان واحد — والنظام لسه شغال كل يوم من 2022. ومفيش رقم مقاس منشور يقول وفّر وقت قد إيه.',
       boundary: 'مفيش رابط عام — النظام شغال داخلي عند العميل.',
       caption: 'البيع والمخزون في نظام واحد — فالبيع بيتسجل والمخزون بيتخصم في نفس المكان.',
     },
@@ -762,7 +760,7 @@ const caseNotes: CaseNote[] = [
       condition: 'Sales and stock lived in paper registers.',
       constraint: 'No system in place — the starting point was paper.',
       work: 'We built a sales and inventory system (Django + PostgreSQL), moved the register work onto it, and it runs in daily use.',
-      changed: 'The paper registers were replaced by one system: sales and stock in one place. No measured figures are published.',
+      changed: 'The paper registers were replaced by one system: sales and stock in one place — and the system is still in daily use since 2022. No published measured figure says how much time it saved.',
       boundary: 'No public link — the system runs internally at the client.',
       caption: 'Sales and stock in one system — a sale is recorded and the stock is deducted in the same place.',
     },
@@ -779,7 +777,7 @@ const caseNotes: CaseNote[] = [
       condition: 'محفظة علمية لباحث، لازم تتحدث كل ما ينشر شغل جديد.',
       constraint: 'صاحب الموقع مش مبرمج — لازم ينشر ويعدّل بنفسه، من غير ما يلمس الكود.',
       work: 'بنينا الموقع وأداة النشر بمحرر من 14 نوع بلوك — يكتب وينشر ويعدّل من نفس المكان.',
-      changed: 'صاحب الموقع بينشر بنفسه من يوليو 2026 — من غير ما يلمس كود. مفيش أرقام مقاسة منشورة.',
+      changed: 'صاحب الموقع بينشر بنفسه من يوليو 2026 — من غير ما يلمس كود. ومفيش أرقام مقاسة منشورة عن استخدامه.',
       boundary: 'الموقع والمحتوى ملك صاحبه — لينو بنت النظام، والقرارات التحريرية بتاعته.',
       caption: 'النشر ببلوكات جاهزة بدل الكود — فصاحب الموقع ينشر بنفسه، من غير ما يستنى حد.',
     },
@@ -790,7 +788,7 @@ const caseNotes: CaseNote[] = [
       condition: 'A scholar’s portfolio that has to be updated whenever he publishes new work.',
       constraint: 'The site’s owner is not a developer — he has to publish and edit on his own, without touching code.',
       work: 'We built the site and its publishing tool with an editor of 14 block types — he writes, publishes and edits from the same place.',
-      changed: 'The site’s owner has published on his own since July 2026 — without touching code. No measured figures are published.',
+      changed: 'The site’s owner has published on his own since July 2026 — without touching code. No measured figures about its use are published.',
       boundary: 'The site and its content belong to its owner — Lenu built the system; the editorial decisions are his.',
       caption: 'Publishing with ready-made blocks instead of code — so the site’s owner publishes on his own, without waiting on anyone.',
     },
@@ -807,7 +805,7 @@ const caseNotes: CaseNote[] = [
       condition: 'بيانات 25 منتج متفرقة في شيتات منفصلة عند 17 فريق — والأرقام بتتعارض بين المصادر.',
       constraint: 'مفيش مجموعة بيانات واحدة — كل فريق عنده نسخته، ومفيش طريقة تعرف الرقم الصح فين.',
       work: 'بنينا خط بيانات وحّد البيانات في مجموعة واحدة، بفحوصات تكشف تعارض الأرقام بين المصادر؛ وبعدين بنينا لوحة عمليات وتقارير اتجاهات اعتمدت عليها تقارير المتابعة والتقييم.',
-      changed: 'التقارير بقت تتبني على مجموعة بيانات واحدة بدل 17 شيت — ولما رقمين يتعارضوا، مكان التعارض بيبان. مفيش أرقام مقاسة منشورة.',
+      changed: 'التقارير بقت تتبني على مجموعة بيانات واحدة بدل 17 شيت — ولما رقمين يتعارضوا، مكان التعارض بيبان. والنتايج نفسها مش منشورة بأرقام مقاسة.',
       boundary: 'البيانات والأرقام بتاعة المنظمة — مش معروضة هنا؛ اللي مكتوب هو طبيعة الشغل، مش نتائجه.',
       caption: 'مجموعة بيانات واحدة بفحص تعارض، بدل 17 شيت منفصل — فلما رقمين يتعارضوا، يبان مكان التعارض بالظبط.',
     },
@@ -818,7 +816,7 @@ const caseNotes: CaseNote[] = [
       condition: 'Data for 25 products scattered across separate sheets held by 17 teams — and the numbers disagreed between sources.',
       constraint: 'No single dataset — each team had its own sheets, and no way to tell which number was right.',
       work: 'We built a data pipeline that consolidated the data into one dataset, with checks that catch where numbers disagree between sources; then an operations dashboard and trend reports that the monitoring & evaluation reporting ran on.',
-      changed: 'Reports came to be built on one dataset instead of 17 sheets — and when two numbers disagree, the disagreement shows up. No measured figures are published.',
+      changed: 'Reports came to be built on one dataset instead of 17 sheets — and when two numbers disagree, the disagreement shows up. The results themselves are not published as measured figures.',
       boundary: 'The data and figures belong to the organisation — they are not shown here; what is written is the nature of the work, not its results.',
       caption: 'One dataset with disagreement checks, instead of 17 separate sheets — so when two numbers disagree, exactly where they disagree shows up.',
     },
@@ -835,7 +833,7 @@ const caseNotes: CaseNote[] = [
       condition: 'الموقف اللي الديمو بيمثّله: طلبات ومخزون في أماكن مختلفة، والطلب الجاي تخمين.',
       constraint: 'مفيش عميل حقيقي ولا بيانات حقيقية — كل البيانات تجريبية، والديمو معمول عشان يوري الشكل مش النتيجة.',
       work: 'بنينا منصة معارض: دفتر واحد للطلبات والمخزون، مع تنبؤ بالطلب، وتنبيهات عند الخلل، وتقييم للعملاء المحتملين.',
-      changed: 'مفيش شغل حقيقي اتغير — الديمو يوري إيه اللي ممكن يتبني لمعرض سيارات، ببيانات تجريبية. مفيش أرقام مقاسة منشورة.',
+      changed: 'مفيش شغل حقيقي اتغير — الديمو يوري إيه اللي ممكن يتبني لمعرض سيارات، ببيانات تجريبية. والديمو مالوش أرقام مقاسة أصلًا.',
       boundary: 'ديمو ببيانات تجريبية — مش معرض حقيقي، ولا أرقامه أرقام حقيقية. الكود مفتوح على GitHub.',
       caption: 'الدفتر الأول، والتنبؤ بعده — التنبؤ على سجلات متفرقة يبقى تخمين على تخمين.',
     },
@@ -846,7 +844,7 @@ const caseNotes: CaseNote[] = [
       condition: 'The situation the demo models: orders and stock in different places, and next month’s demand a guess.',
       constraint: 'No real client and no real data — all the data is synthetic, and the demo exists to show the shape, not a result.',
       work: 'We built a dealership platform: one ledger for orders and inventory, with demand forecasts, anomaly alerts, and lead scoring.',
-      changed: 'No real business changed — the demo shows what could be built for a dealership, with synthetic data. No measured figures are published.',
+      changed: 'No real business changed — the demo shows what could be built for a dealership, with synthetic data. And a demo has no measured figures at all.',
       boundary: 'A demo with synthetic data — not a real dealership, and its numbers are not real numbers. The code is open on GitHub.',
       caption: 'The ledger first, the forecast after — a forecast on scattered records is a guess on a guess.',
     },
@@ -917,7 +915,7 @@ export default function App() {
   // information the text does not also carry.
   const [enquiryErrors, setEnquiryErrors] = useState<EnquiryErrors>({});
   const [enquiryFocus, setEnquiryFocus] = useState<{ x: number; y: number } | null>(null);
-  const enquiryHasError = Boolean(enquiry.error || enquiry.noApi || lookup.error || enquiryErrors.name || enquiryErrors.phone || enquiryErrors.message);
+  const enquiryHasError = Boolean(enquiry.error || enquiry.noApi || lookup.error || enquiryErrors.name || enquiryErrors.phone);
   const enquiryMascotState: MascotState = enquiry.reference || lookup.result ? 'delight' : enquiryHasError ? 'oops' : enquiryFocus ? 'focus' : 'follow';
 
   function handleEnquiryFocus(e: FocusEvent<HTMLElement>) {
@@ -928,7 +926,7 @@ export default function App() {
     setEnquiryFocus({ x: rtl ? r.right - r.width / 6 : r.left + r.width / 6, y: r.top + r.height / 2 });
   }
   function handleEnquiryBlur() { setEnquiryFocus(null); }
-  function blurEnquiryField(field: 'name' | 'phone' | 'message', value: string) {
+  function blurEnquiryField(field: 'name' | 'phone', value: string) {
     handleEnquiryBlur();
     const err = enquiryFieldError(field, value);
     setEnquiryErrors((cur) => {
@@ -938,7 +936,7 @@ export default function App() {
       return next;
     });
   }
-  function clearEnquiryFieldError(field: 'name' | 'phone' | 'message') {
+  function clearEnquiryFieldError(field: 'name' | 'phone') {
     setEnquiryErrors((cur) => {
       if (!cur[field]) return cur;
       const next: EnquiryErrors = { ...cur };
@@ -1271,7 +1269,7 @@ export default function App() {
     const messageRaw = String(fd.get('message') || '');
     // Validate on submit as well as on blur. On error the input is left
     // exactly as typed — nothing is wiped, nothing is reset.
-    const errors = validateEnquiry({ name, phone: phoneRaw, message: messageRaw });
+    const errors = validateEnquiry({ name, phone: phoneRaw });
     if (Object.keys(errors).length > 0) { setEnquiryErrors(errors); return; }
     setEnquiryErrors({});
     const nameTrimmed = name.trim();
@@ -1283,8 +1281,18 @@ export default function App() {
     // sector's Arabic label, so the workspace lead title reads e.g.
     // "عيادة — أحمد", or "غير محدد" when no sector was picked; an empty
     // message becomes a system note, never a fabricated visitor message;
-    // `budget` is omitted (optional in the API).
-    const body = { name: nameTrimmed, business: sectorValue === 'other' ? 'غير محدد' : sectorLabel.ar[sectorValue], phone, sector: sectorValue, message: messageRaw.trim() || 'طلب من الموقع — بدون تفاصيل إضافية.', website: '' };
+    // a short message (under the API's 10-char minimum) is sent verbatim
+    // with a system note appended — the visitor's own words are kept,
+    // and the API minimum is met by the system note, not by padding or
+    // by asking the visitor for more; `budget` is omitted (optional in
+    // the API).
+    const messageTrimmed = messageRaw.trim();
+    const message = messageTrimmed.length === 0
+      ? 'طلب من الموقع — بدون تفاصيل إضافية.'
+      : messageTrimmed.length < 10
+        ? messageTrimmed + ' — طلب من الموقع.'
+        : messageTrimmed;
+    const body = { name: nameTrimmed, business: sectorValue === 'other' ? 'غير محدد' : sectorLabel.ar[sectorValue], phone, sector: sectorValue, message, website: '' };
     setEnquiry({ sending: true, reference: '', error: '', noApi: false, name: nameTrimmed });
     try {
       const d = await fetchJson(apiUrl + '/v1/public/leads', { method: 'POST', body, timeoutMs: TIMEOUTS.enquirySubmitMs }) as { reference?: string };
@@ -1581,7 +1589,11 @@ export default function App() {
               synthetic data" on its row, not in a footnote. The section
               keeps id="work" and its nav position. */}
           <section id="work" className="wrap section work" aria-labelledby="work-title">
-            <p className="work-eyebrow"><AntennaMark />{c.workEyebrow}</p>
+            {/* Phase Q R2 — the work head is the quiet one (REVIEW.md Pass
+                2, finding 11): no eyebrow, no antenna mark, the h2 one
+                scale down — the section is announced by its content (the
+                list of checkable work), not by the same three-part head
+                every other section uses. */}
             <h2 id="work-title">{c.workTitle}</h2>
             <p className="work-intro">{c.workIntro}</p>
             <p className="work-newness">{c.workNewness}</p>
@@ -1600,6 +1612,13 @@ export default function App() {
                       </span>
                       <span className="case-row-chevron" aria-hidden="true" />
                     </button>
+                    {/* Phase Q R2 — the one live link on the page (hcjohn.com)
+                        is visible on the row itself, without expanding it:
+                        proof that needs a tap is a filing cabinet. The
+                        row expansion stays for the rest of the note. */}
+                    {n.href && !n.isDemo ? (
+                      <p className="case-row-link"><a href={n.href} target="_blank" rel="noreferrer">{c.viewLive}<span aria-hidden> ↗</span></a></p>
+                    ) : null}
                     <div className="case-detail" id={'case-detail-' + n.id} hidden={!open}>
                       <div className="case-detail-grid">
                         <figure className="case-artefact">
@@ -1636,51 +1655,31 @@ export default function App() {
             <p className="breathing-line">{c.breathingZone2}</p>
           </div>
 
-          {/* Slice 8 — Process as artefacts (DESIGN.md §4.1.8, §7 slice 8;
-              §5.3; RESEARCH_DESIGN principle 2.2; RESEARCH_CONTENT_COMMERCIAL
-              §§1–2). The dark ink band and the generic 4-step diagram are
-              DELETED: process is shown as three real artefacts, each captioned
-              with the decision it represents — the intake checklist from the
-              first call, a before/after of the clinic booking page structure
-              (described as structure, from the real demo — not a rebuilt
-              demo), and the handover note the client receives at delivery.
-              Editorial composition (DESIGN.md §2.1): hairline rules, an
-              asymmetric 12-column layout, breathing zones — no card grid,
-              no dark band. The demo-first promise stays central: the demo
-              comes before the decision. The section keeps id="process" and
-              its nav position. */}
+          {/* Phase Q R2 — Process as ONE artefact (DESIGN.md §4.1.8;
+              REVIEW.md Pass 2, finding 10). The three "artefacts" were
+              descriptions, not artefacts: the intake checklist was four
+              questions in a list, the before/after two paragraphs, the
+              handover note four claims — nothing inspectable. The
+              section is cut to the single strongest artefact, the
+              handover note (the most checkable claim: what the client
+              receives on delivery day), drawn in code as a real document
+              (components/illustrations/ProcessHandover.tsx, the slice-8
+              artefact approach) with its actual words as the checklist
+              beside it. One inspectable thing beats three described
+              ones. The intake questions and the before/after description
+              are deleted with the cut artefacts — their copy keys are
+              gone, not parked. */}
           <section id="process" className="wrap section process" aria-labelledby="process-title">
             <p className="process-eyebrow"><AntennaMark />{c.processEyebrow}</p>
             <h2 id="process-title">{c.processTitle}</h2>
             <p className="process-intro">{c.processIntro}</p>
             <div className="process-layout">
-              <article className="process-artefact process-intake">
-                <p className="process-kicker">{c.processIntakeKicker}</p>
-                <h3>{c.processIntakeTitle}</h3>
-                <ul className="process-checklist">
-                  {c.processIntakeItems.map((item) => <li key={item}>{item}</li>)}
-                </ul>
-                <p className="process-caption"><span>{c.processCaptionLabel}</span> {c.processIntakeCaption}</p>
-              </article>
-              <article className="process-artefact process-before-after">
-                <p className="process-kicker">{c.processBeforeAfterKicker}</p>
-                <h3>{c.processBeforeAfterTitle}</h3>
-                <div className="process-before-after-grid">
-                  <div className="process-before">
-                    <p className="process-state-label">{c.processBeforeLabel}</p>
-                    <p>{c.processBefore}</p>
-                  </div>
-                  <div className="process-after">
-                    <p className="process-state-label">{c.processAfterLabel}</p>
-                    <p>{c.processAfter}</p>
-                  </div>
-                </div>
-                <p className="process-note">{c.processBeforeAfterNote}</p>
-                <p className="process-caption"><span>{c.processCaptionLabel}</span> {c.processBeforeAfterCaption}</p>
-              </article>
               <article className="process-artefact process-handover">
                 <p className="process-kicker">{c.processHandoverKicker}</p>
                 <h3>{c.processHandoverTitle}</h3>
+                <figure className="process-document">
+                  <ProcessHandoverIllustration />
+                </figure>
                 <ul className="process-checklist">
                   {c.processHandoverItems.map((item) => <li key={item}>{item}</li>)}
                 </ul>
@@ -1712,13 +1711,18 @@ export default function App() {
               keeps id="pricing" and its nav position. */}
           <section id="pricing" className="wrap section pricing-section" aria-labelledby="pricing-title">
             <p className="pricing-eyebrow"><AntennaMark />{c.pricingEyebrow}</p>
-            <h2 id="pricing-title">{c.pricingTitle}</h2>
+            {/* Phase Q R2 — the pricing head is the inverted one (REVIEW.md
+                Pass 2, finding 11): the honesty furniture leads, the h2
+                follows it as the lead-in to the engagements — the section
+                opens with what the prices ARE (indicative, VAT, last
+                reviewed) before it names itself. */}
             <div className="pricing-honesty">
               <p><strong>{c.pricingNote}</strong></p>
               <p>{c.pricingFinal}</p>
               <p>{c.vatNote}</p>
               <p>{c.pricingReviewed}</p>
             </div>
+            <h2 id="pricing-title">{c.pricingTitle}</h2>
             <div className="pricing-list">
               {c.engagements.map((e) => (
                 <article key={e.name} className="pricing-engagement">
@@ -1835,7 +1839,11 @@ export default function App() {
               two sentences and link to the pricing section, where the
               fuller answers already live — linked, not duplicated. */}
           <section id="faq" className="wrap section faq" aria-labelledby="faq-title">
-            <p className="faq-eyebrow"><AntennaMark />{c.faqEyebrow}</p>
+            {/* Phase Q R2 — the FAQ head is the big-statement one (REVIEW.md
+                Pass 2, finding 11): the eyebrow carries no antenna mark,
+                and the h2 is one scale up (see .faq h2) — the left column
+                is a statement, the answers sit beside it. */}
+            <p className="faq-eyebrow">{c.faqEyebrow}</p>
             <h2 id="faq-title">{c.faqTitle}</h2>
             <div>{c.faq.map(([q, a, link], i) => (
               <details key={q} id={i === 2 ? 'faq-kigali' : undefined}>
@@ -1921,7 +1929,7 @@ export default function App() {
                   <label>{c.enquiryName}<input name="name" type="text" autoComplete="name" maxLength={80} required aria-invalid={enquiryErrors.name ? true : undefined} aria-describedby={enquiryErrors.name ? 'enquiry-name-error' : undefined} onFocus={handleEnquiryFocus} onBlur={(e) => blurEnquiryField('name', e.currentTarget.value)} onChange={() => clearEnquiryFieldError('name')} />{enquiryErrors.name ? <span className="field-error" id="enquiry-name-error">{c.enquiryNameError}</span> : null}</label>
                   <label>{c.enquiryPhone}<input name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={20} required dir="ltr" aria-invalid={enquiryErrors.phone ? true : undefined} aria-describedby={enquiryErrors.phone ? 'enquiry-phone-error' : undefined} onFocus={handleEnquiryFocus} onBlur={(e) => blurEnquiryField('phone', e.currentTarget.value)} onChange={() => clearEnquiryFieldError('phone')} />{enquiryErrors.phone ? <span className="field-error" id="enquiry-phone-error">{c.enquiryPhoneError}</span> : null}</label>
                   <label>{c.enquirySector}<select name="sector" defaultValue="" onFocus={handleEnquiryFocus} onBlur={handleEnquiryBlur}><option value="">—</option>{enquirySectors.map((s) => <option key={s} value={s}>{sectorLabel[lang][s]}</option>)}</select></label>
-                  <label className="full">{c.enquiryMessage}<textarea name="message" rows={4} maxLength={1000} aria-invalid={enquiryErrors.message ? true : undefined} aria-describedby={enquiryErrors.message ? 'enquiry-message-error' : undefined} onFocus={handleEnquiryFocus} onBlur={(e) => blurEnquiryField('message', e.currentTarget.value)} onChange={() => clearEnquiryFieldError('message')} />{enquiryErrors.message ? <span className="field-error" id="enquiry-message-error">{c.enquiryMessageError}</span> : null}</label>
+                  <label className="full">{c.enquiryMessage}<textarea name="message" rows={4} maxLength={1000} onFocus={handleEnquiryFocus} onBlur={handleEnquiryBlur} /></label>
                   <div className="full">
                     <button disabled={enquiry.sending} className="primary">{enquiry.sending ? c.enquirySending : c.enquirySend}</button>
                   </div>
@@ -1945,38 +1953,43 @@ export default function App() {
               {lookup.error === 'failed' ? <p role="alert">{c.lookupFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
             </div>
 
-            {/* Slice 13 — brand film lives inside contact as a quiet element
-                (DESIGN.md §4.1.13): never a full section, and no longer a
-                standalone section between founder and contact. Content
-                unchanged — same eyebrow, heading, copy, video and poster. */}
-            <div className="brand-film">
-              <div>
-                <span className="eyebrow">{lang === 'ar' ? 'تعرّف على لينو' : 'MEET YOUR COMPANION'}</span>
-                <h2>{lang === 'ar' ? 'وجه قريب لتقنية جادّة.' : 'The friendly face of serious engineering.'}</h2>
-                <p className="quiet">{lang === 'ar' ? 'شاهد هوية لينو المتحركة. الصوت عند تشغيل الفيديو فقط.' : 'Meet Lenu in motion. Sound plays only when you choose playback.'}</p>
-              </div>
-              <video controls playsInline preload="none" poster="/brand/film-poster.png" aria-label={lang === 'ar' ? 'فيلم هوية لينو' : 'Lenu brand film'} src="/brand/hello-human.mp4" />
-            </div>
+            {/* Phase Q R2 — the brand film is CUT (DESIGN.md §8.14 left the
+                decision to Phase Q; REVIEW.md Pass 2, finding 12: cut it).
+                It was demoted to a quiet element inside contact in slice
+                13, but it stayed a full two-column block with a 44px h2,
+                and its copy ("The friendly face of serious engineering.")
+                was the most generic line on the page; its job is done
+                better by the mascot, a living character. No film block,
+                no poster reference, no video element remains in the
+                marketing source. The files stay in public/brand/
+                (hello-human.mp4, film-poster.png) — unreferenced, not
+                deleted in this slice. */}
           </section>
         </main>
       )}
 
+      {/* Phase Q R2 — the footer is the editorial moment (DESIGN.md
+          §4.1.14; REVIEW.md Pass 2, finding 13): the tagline set large,
+          the antenna-fold mark above it, then one line — one named
+          person + one number + one email — then the legal links and the
+          motion toggle, quiet, underneath. Not the 13px muted flex row
+          it was. All footer content is kept (logo, legal links, founder
+          link, WhatsApp, email, motion toggle, ©); restyled and
+          restructured only. */}
       <footer className="wrap footer">
-        <img src="/brand/logo.svg" alt="Lenu" width="110" />
-        <span>{c.foot}</span>
-        <div>
-          <a href="#privacy">{c.privacy}</a> · <a href="#terms">{c.terms}</a> · <a href="https://ahmdmshazly.me">{lang === 'ar' ? 'المؤسس' : 'Founder'}</a> · <a href={whatsapp}>WhatsApp</a> · <a href={emailHref} dir="ltr">{email}</a>
+        <AntennaMark className="footer-mark" />
+        <p className="footer-tagline">{c.foot}</p>
+        <p className="footer-contact">{c.founderName} · <a href={whatsapp}>WhatsApp · <span dir="ltr">{whatsappNumber}</span></a> · <a href={emailHref} dir="ltr">{email}</a></p>
+        <div className="footer-quiet">
+          <img src="/brand/logo.svg" alt="Lenu" width="110" />
+          <span className="footer-links">
+            <a href="#privacy">{c.privacy}</a> · <a href="#terms">{c.terms}</a> · <a href="https://ahmdmshazly.me">{lang === 'ar' ? 'المؤسس' : 'Founder'}</a> · <a href={whatsapp}>WhatsApp</a> · <a href={emailHref} dir="ltr">{email}</a>
+          </span>
+          <button className="footer-motion" type="button" aria-pressed={reducedMotion} onClick={() => setMotionPreference(!reducedMotion)}>
+            {reducedMotion ? c.motionResume : c.motionPause}
+          </button>
+          <small>© {new Date().getFullYear()} Lenu</small>
         </div>
-        {/* Slice 14 — footer motion toggle (DESIGN.md §3.5): the visible
-            pause control for users who have not set the OS preference.
-            The choice persists (localStorage `lenu-motion`) and applies
-            to the whole page via useReducedMotion + the `reduce-motion`
-            class on <html>; the Companion guide keeps its own toggle
-            for its character (slice 15 rewrites the guide). */}
-        <button className="footer-motion" type="button" aria-pressed={reducedMotion} onClick={() => setMotionPreference(!reducedMotion)}>
-          {reducedMotion ? c.motionResume : c.motionPause}
-        </button>
-        <small>© {new Date().getFullYear()} Lenu</small>
       </footer>
       <CompanionGuide lang={lang} context={legal ? 'legal' : 'home'} whatsappUrl={whatsapp} observe />
     </>

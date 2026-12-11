@@ -147,18 +147,46 @@ test('numeral audit: only checkable dates and verified counts', () => {
   const values = workCopyValues();
   const text = src + '\n' + values.join('\n');
   const digits = [...text.matchAll(/\d+/g)].map((m) => m[0]).sort();
-  // Dates: 2022 (NaserSalem), 2023–2024 (NiaDelta), July 2026 (hcjohn).
+  // Dates: 2022 (NaserSalem — in the name and, since Phase Q R2, in the
+  // "what changed", which states the system is still in daily use since
+  // 2022), 2023–2024 (NiaDelta), July 2026 (hcjohn).
   // Counts, all verified in the identity audit: 25 products, 17 teams,
   // 14 block types. Nothing else here is counted, measured or priced.
   // (2023–2024 contributes '2023' and '2024'; the en dash is not a digit.)
   assert.deepEqual(
     digits,
-    ['14', '14', '14', '14', '17', '17', '17', '17', '17', '17', '17', '17', '2022', '2022', '2023', '2023', '2024', '2024', '2026', '2026', '2026', '2026', '25', '25', '25', '25'],
+    ['14', '14', '14', '14', '17', '17', '17', '17', '17', '17', '17', '17', '2022', '2022', '2022', '2022', '2023', '2023', '2024', '2024', '2026', '2026', '2026', '2026', '25', '25', '25', '25'],
     `no invented numbers allowed in case-note copy; found digits: ${digits.join(', ')}`,
   );
-  // Every "what changed" states plainly that no measured figures exist.
-  assert.equal((src.match(/مفيش أرقام مقاسة منشورة\./g) || []).length, 4, 'each Arabic note must state no measured figures are published');
-  assert.equal((src.match(/No measured figures are published\./g) || []).length, 4, 'each English note must state no measured figures are published');
+  // Phase Q R2 — every "what changed" still states plainly that no
+  // measured figures are published, but each in its OWN words: the four
+  // verbatim-identical sentences read as a template, so each note gets
+  // its own honest phrasing of the same fact. (Each note lists ar first,
+  // then en, so the eight matches alternate ar/en.)
+  const allChanged = [...src.matchAll(/changed: '([^']*)',/g)].map((m) => m[1]);
+  assert.equal(allChanged.length, 8, 'expected four "what changed" lines per language');
+  const arChanged = allChanged.filter((_, i) => i % 2 === 0);
+  const enChanged = allChanged.filter((_, i) => i % 2 === 1);
+  assert.equal(new Set(arChanged).size, 4, 'the four Arabic "what changed" lines must differ from each other');
+  for (const c of arChanged) {
+    assert.ok(/مقاس|مقاسة/.test(c), `Arabic "what changed" must state the no-measured-figures fact: ${c}`);
+  }
+  assert.ok(src.includes('ومفيش رقم مقاس منشور يقول وفّر وقت قد إيه.'), 'NaserSalem must state no measured figure for time saved (ar)');
+  assert.ok(src.includes('ومفيش أرقام مقاسة منشورة عن استخدامه.'), 'hcjohn must state no measured figures about its use (ar)');
+  assert.ok(src.includes('والنتايج نفسها مش منشورة بأرقام مقاسة.'), 'NiaDelta must state its results are not published as measured figures (ar)');
+  assert.ok(src.includes('والديمو مالوش أرقام مقاسة أصلًا.'), 'DealerIQ must state a demo has no measured figures (ar)');
+  assert.equal(new Set(enChanged).size, 4, 'the four English "what changed" lines must differ from each other');
+  for (const c of enChanged) {
+    assert.ok(/measured/.test(c), `English "what changed" must state the no-measured-figures fact: ${c}`);
+  }
+  assert.ok(src.includes('No published measured figure says how much time it saved.'), 'NaserSalem must state no measured figure for time saved (en)');
+  assert.ok(src.includes('No measured figures about its use are published.'), 'hcjohn must state no measured figures about its use (en)');
+  assert.ok(src.includes('The results themselves are not published as measured figures.'), 'NiaDelta must state its results are not published as measured figures (en)');
+  assert.ok(src.includes('And a demo has no measured figures at all.'), 'DealerIQ must state a demo has no measured figures (en)');
+  // NaserSalem's "what changed" states an actual change, not a
+  // restatement of the work: the system is still in daily use since 2022.
+  assert.ok(src.includes('والنظام لسه شغال كل يوم من 2022'), 'NaserSalem "what changed" must state the system is still in daily use (ar)');
+  assert.ok(src.includes('the system is still in daily use since 2022'), 'NaserSalem "what changed" must state the system is still in daily use (en)');
 });
 
 test('editorial composition: typographic list, 12-column detail, hairlines', () => {

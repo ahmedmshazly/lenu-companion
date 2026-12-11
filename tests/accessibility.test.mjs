@@ -208,8 +208,6 @@ test('images and icons: alt text on every image, aria-hidden on every decorative
       assert.ok(tag[0].includes('aria-hidden'), `${f}: <svg> without aria-hidden: ${tag[0].slice(0, 80)}`);
     }
   }
-  // The brand film is a real control: labelled, user-initiated playback.
-  assert.ok(app.includes('<video controls playsInline preload="none" poster="/brand/film-poster.png" aria-label='), 'the brand film must be labelled and user-initiated');
   // Icon-only controls are labelled; decorative arrows are hidden.
   assert.ok(app.includes('aria-label={menuOpen ? c.menuClose : c.menuOpen}'), 'the menu button must be labelled');
   assert.ok(guide.includes("aria-label={rtl?'إغلاق المساعدة':'Close help'}"), 'the guide close button must be labelled');
@@ -268,8 +266,10 @@ test('touch targets: 44px on primary actions, nav and form controls; 24px floor 
 
 // --- 5. Forms: labels + error announcements ---
 test('forms: every control is labelled; errors are announced, never silent', () => {
-  // The three validated enquiry fields wire aria-invalid + aria-describedby.
-  for (const f of ['name', 'phone', 'message']) {
+  // Phase Q R2 — TWO validated enquiry fields (name, phone): the message
+  // field is optional and has no error state, so it wires no aria-invalid
+  // and no aria-describedby.
+  for (const f of ['name', 'phone']) {
     assert.ok(app.includes(`aria-invalid={enquiryErrors.${f} ? true : undefined}`), `enquiry ${f} must expose aria-invalid`);
     assert.ok(app.includes(`aria-describedby={enquiryErrors.${f} ? 'enquiry-${f}-error' : undefined}`), `enquiry ${f} must link its error with aria-describedby`);
     assert.ok(app.includes(`id="enquiry-${f}-error"`), `enquiry ${f} must render its error with a matching id`);
@@ -375,11 +375,9 @@ test('phone width: no structural overflow at 390px — no nowrap, no hidden over
     '.demo-row-text{grid-template-columns:1fr;',
     '.post-list{grid-template-columns:1fr}',
     '.faq{grid-template-columns:1fr}',
-    '.brand-film{grid-template-columns:1fr}',
     '.contact-block{grid-template-columns:1fr;',
     '.enquiry-form,.lookup-form,.comment-form{grid-template-columns:1fr}',
     '.pricing-details{grid-template-columns:1fr}',
-    '.process-before-after-grid{grid-template-columns:1fr;',
   ]) {
     assert.ok(css.includes(rule), `phone collapse missing: ${rule}`);
   }

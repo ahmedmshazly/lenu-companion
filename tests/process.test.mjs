@@ -1,20 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync, readdirSync} from 'node:fs';
+import {readFileSync, readdirSync, existsSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 // Slice 8 — process as artefacts (DESIGN.md §7 slice 8, §4.1.8, §5.3;
 // RESEARCH_DESIGN principle 2.2; RESEARCH_CONTENT_COMMERCIAL §§1–2).
 // The dark ink band and the generic 4-step diagram are DELETED. Process
-// is three real artefacts, each captioned with the decision it
-// represents: the intake checklist from the first call, a before/after
-// of the clinic booking page structure (described as structure, from the
-// real demo — not a rebuilt demo), and the handover note the client
-// receives at delivery. Editorial composition: hairline rules, an
-// asymmetric 12-column layout, no card grid, no dark band. The section
-// keeps id="process" and its nav position; the demo-first promise stays
-// central.
+// was three real artefacts, each captioned with the decision it
+// represents. Phase Q R2 cut it to ONE artefact (REVIEW.md Pass 2,
+// finding 10: the three "artefacts" were descriptions, not artefacts —
+// nothing in the section could be inspected): the handover note, the
+// most checkable claim, drawn in code as a real document (the slice-8
+// artefact approach) with its actual words as the checklist beside it.
+// The section keeps id="process" and its nav position; the demo-first
+// promise stays central.
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
@@ -56,54 +56,44 @@ test('#process anchor is kept; process is not a nav item', () => {
   assert.ok(!m[1].includes("'process'"), 'process must not be a nav item');
 });
 
-test('three artefacts exist, each with a decision caption', () => {
-  for (const cls of ['process-intake', 'process-before-after', 'process-handover']) {
-    assert.ok(app.includes(`className="process-artefact ${cls}"`), `${cls} artefact missing from App.tsx`);
-    assert.ok(css.includes(`.${cls}{`), `${cls} must be styled in the marketing CSS`);
+test('one artefact only: the handover note, with its decision caption', () => {
+  // The intake checklist and the before/after description are cut with
+  // their artefacts — their copy keys and markup are gone, not parked.
+  for (const gone of ['process-intake', 'process-before-after', 'processIntake', 'processBeforeAfter']) {
+    assert.ok(!app.includes(gone), `cut artefact still referenced in App.tsx: ${gone}`);
+    assert.ok(!css.includes(`.${gone}{`), `cut artefact rule still in the marketing CSS: ${gone}`);
   }
-  // Three captions, one per artefact, each led by the decision label.
-  assert.equal((app.match(/className="process-caption"/g) || []).length, 3, 'each artefact needs exactly one decision caption');
+  assert.ok(app.includes('className="process-artefact process-handover"'), 'handover artefact missing from App.tsx');
+  assert.ok(css.includes('.process-handover{'), 'handover must be styled in the marketing CSS');
+  // One caption, led by the decision label.
+  assert.equal((app.match(/className="process-caption"/g) || []).length, 1, 'the single artefact needs exactly one decision caption');
   assert.ok(app.includes('processCaptionLabel'), 'the decision-caption label key is missing');
-  for (const blocks of [processCopyBlocks()]) {
-    for (const b of blocks) {
-      for (const key of ['processIntakeCaption', 'processBeforeAfterCaption', 'processHandoverCaption']) {
-        assert.ok(b.includes(key + ':'), `${key} missing from a language block`);
-      }
-    }
+  for (const b of processCopyBlocks()) {
+    assert.ok(b.includes('processHandoverCaption:'), 'processHandoverCaption missing from a language block');
   }
 });
 
-test('intake checklist: the questions Lenu actually asks first', () => {
-  const blocks = processCopyBlocks();
-  // Arabic first: business, customers, what breaks, what "better" looks like.
-  assert.ok(blocks.some((b) => b.includes('نشاطك إيه؟')), 'intake must ask about the business');
-  assert.ok(blocks.some((b) => b.includes('عملائك مين؟')), 'intake must ask about the customers');
-  assert.ok(blocks.some((b) => b.includes('إيه اللي بيبوظ دلوقتي؟')), 'intake must ask what breaks today');
-  assert.ok(blocks.some((b) => b.includes('«أحسن» شكله إيه؟')), 'intake must ask what "better" looks like');
-  // English as a genuine version, same four questions.
-  assert.ok(blocks.some((b) => b.includes('What is your business')), 'English intake must ask about the business');
-  assert.ok(blocks.some((b) => b.includes('Who are your customers')), 'English intake must ask about the customers');
-  assert.ok(blocks.some((b) => b.includes('What breaks today?')), 'English intake must ask what breaks today');
-  assert.ok(blocks.some((b) => b.includes('What does “better” look like?')), 'English intake must ask what "better" looks like');
-  // Four items per language, rendered as a real checklist (not a form).
-  assert.ok(app.includes('className="process-checklist"'), 'intake must render as a checklist');
-  assert.equal((app.match(/processIntakeItems\.map/g) || []).length, 1, 'intake items must render from the copy array');
+test('the handover note is a real drawn document, in code', () => {
+  // The slice-8 artefact approach, as for the case notes: one original
+  // SVG per artefact, drawn in code — a sheet with a title line, four
+  // checked rows, and a signature line. The drawing is the document;
+  // the checklist beside it carries the actual words, so they switch
+  // language with the page.
+  const p = join(SRC, 'components/illustrations/ProcessHandover.tsx');
+  assert.ok(existsSync(p), 'handover illustration missing: ProcessHandover.tsx');
+  const svg = readFileSync(p, 'utf8');
+  assert.ok(svg.includes('aria-hidden="true"'), 'handover illustration must be decorative');
+  assert.ok(svg.includes('viewBox="0 0 200 160"'), 'handover illustration must use the shared viewBox');
+  assert.equal((svg.match(/#E75A3D/g) || []).length, 1, 'handover illustration must have exactly one coral accent');
+  assert.ok(svg.includes('#29282D'), 'handover illustration must be drawn in ink');
+  assert.ok(app.includes("import ProcessHandoverIllustration from './components/illustrations/ProcessHandover'"), 'handover illustration must be imported');
+  assert.ok(app.includes('<figure className="process-document">'), 'the drawn document must render as a figure');
+  assert.ok(app.includes('<ProcessHandoverIllustration />'), 'the drawn document must render');
+  assert.ok(css.includes('.process-document svg{'), 'the drawn document must be styled');
+  // The checklist beside the drawing carries the four real items.
+  assert.ok(app.includes('className="process-checklist"'), 'handover must render its checklist');
+  assert.equal((app.match(/processHandoverItems\.map/g) || []).length, 1, 'handover items must render from the copy array');
   assert.ok(css.includes('.process-checklist li::before'), 'checklist items must carry the check mark');
-});
-
-test('before/after page structure: the clinic booking path, described not rebuilt', () => {
-  const blocks = processCopyBlocks();
-  // Before: DM → phone tag → lost. After: one page, service → doctor → time → confirmation.
-  assert.ok(blocks.some((b) => b.includes('رسالة على فيسبوك') && b.includes('الحجز بيضيع')), 'before must name the DM / phone-tag / lost path');
-  assert.ok(blocks.some((b) => b.includes('الخدمة، الدكتور، المعاد، والتأكيد')), 'after must name service → doctor → time → confirmation');
-  assert.ok(blocks.some((b) => b.includes('messages on Facebook') && b.includes('booking gets lost')), 'English before must name the DM / phone-tag / lost path');
-  assert.ok(blocks.some((b) => b.includes('service, doctor, time, confirmation')), 'English after must name service → doctor → time → confirmation');
-  // Described as structure, from the real demo — explicitly not a rebuilt demo.
-  assert.ok(blocks.some((b) => b.includes('مش ديمو تاني معمول هنا')), 'before/after must state it is not a rebuilt demo');
-  assert.ok(blocks.some((b) => b.includes('not a second demo built here')), 'English before/after must state it is not a rebuilt demo');
-  // Two states side by side, separated by a hairline — not a card grid.
-  assert.ok(css.includes('.process-before-after-grid{display:grid;grid-template-columns:1fr 1fr'), 'before/after must be two columns side by side');
-  assert.ok(css.includes('.process-after{border-inline-start:1px solid var(--color-line)'), 'before/after must be separated by a hairline rule');
 });
 
 test('handover note: the ownership promise made concrete', () => {
@@ -120,13 +110,10 @@ test('handover note: the ownership promise made concrete', () => {
 
 test('editorial composition: asymmetric 12-column layout, hairlines, one column on phone', () => {
   assert.ok(css.includes('.process-layout{display:grid;grid-template-columns:repeat(12,1fr)'), 'process layout must be a 12-column grid');
-  assert.ok(css.includes('.process-intake{grid-column:1/8'), 'intake must span 7/12 at the reading edge');
-  assert.ok(css.includes('.process-before-after{grid-column:1/13'), 'before/after must span the full width');
-  assert.ok(css.includes('.process-handover{grid-column:8/13'), 'handover must span 5/12, offset to the far side');
+  assert.ok(css.includes('.process-handover{grid-column:1/8'), 'handover must span 7/12 at the reading edge');
   assert.ok(css.includes('.process-artefact{border-top:1px solid var(--color-line)'), 'artefacts must be separated by hairline rules, not card borders');
   assert.ok(!/\.process-artefact\{[^}]*border:1px solid/.test(css), 'no artefact may be a bordered card');
   assert.ok(css.includes('.process-layout{grid-template-columns:1fr}'), 'process layout must collapse to one column at 880px');
-  assert.ok(css.includes('.process-before-after-grid{grid-template-columns:1fr'), 'before/after must stack at 880px');
 });
 
 test('demo-first promise stays central; no invented numbers; no origin claim', () => {

@@ -53,11 +53,23 @@ function copyBlocks(startMarker, endMarker) {
   });
 }
 
+// Phase Q R2 — the breakage answer interpolates the reply-promise token
+// (a template literal), so the parser matches backtick answers too and
+// resolves the token against lib/replyPromise.ts.
+const tokenSrc = readFileSync(join(SRC, 'lib/replyPromise.ts'), 'utf8');
+const tokenAr = /ar: '([^']+)'/.exec(tokenSrc)?.[1];
+const tokenEn = /en: '([^']+)'/.exec(tokenSrc)?.[1];
+assert.ok(tokenAr && tokenEn, 'reply-promise token not found in lib/replyPromise.ts');
+function resolveToken(s) {
+  return s.replaceAll('${REPLY_PROMISE.ar}', tokenAr).replaceAll('${REPLY_PROMISE.en}', tokenEn);
+}
+
 function faqEntries(block) {
   // Entries are ['question', 'answer'] or ['question', 'answer', 'pricing'];
-  // answers may contain escaped apostrophes (\') — handled by \\.
-  const entries = [...block.matchAll(/\['((?:\\.|[^'\\\n])*?)',\s*'((?:\\.|[^'\\\n])*?)'(?:,\s*'pricing')?\]/g)]
-    .map((m) => [m[1].replace(/\\'/g, "'"), m[2].replace(/\\'/g, "'"), m[0].includes("'pricing'")]);
+  // answers may contain escaped apostrophes (\') — handled by \\ — and
+  // the breakage answer is a template literal interpolating the token.
+  const entries = [...block.matchAll(/\['((?:\\.|[^'\\\n])*?)',\s*(?:'((?:\\.|[^'\\\n])*?)'|`([\s\S]*?)`)(?:,\s*'pricing')?\]/g)]
+    .map((m) => [m[1].replace(/\\'/g, "'"), resolveToken((m[2] ?? m[3]).replace(/\\'/g, "'")), m[0].includes("'pricing'")]);
   return entries;
 }
 
@@ -217,7 +229,9 @@ test('comments flow is unchanged (moderated, held for approval)', () => {
   assert.ok(app.includes('async function submitComment'), 'comment submit must remain');
   assert.ok(app.includes('setCommentSent(true)'), 'comment success must remain');
   assert.ok(app.includes('c.commentHint'), 'the "reviewed before they appear" hint must remain');
-  assert.ok(app.includes('comments are reviewed before they appear') || app.includes('تُراجع التعليقات قبل ظهورها'), 'the moderation hint must remain in copy');
+  // Phase Q R2 — the hint is عامية now, same fact: comments are reviewed
+  // before they appear, and no account is needed.
+  assert.ok(app.includes('comments are reviewed before they appear') || app.includes('التعليقات بتتراجع قبل ما تظهر'), 'the moderation hint must remain in copy');
   const notes = copyBlocks('notesTitle:', 'founderTitle:');
   assert.ok(notes.some((b) => b.includes('commentHint:')), 'comment hint key must remain');
 });
