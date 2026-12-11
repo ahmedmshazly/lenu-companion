@@ -18,6 +18,9 @@ import {fileURLToPath} from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+// (App.tsx split step 11: the work section lives in
+// components/WorkSection.tsx now — render/markup checks read it.)
+const workSection = readFileSync(join(SRC, 'components/WorkSection.tsx'), 'utf8');
 const data = readFileSync(join(SRC, 'lib/data.ts'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const artefactSrc = readFileSync(join(SRC, 'components/CaseArtefact.tsx'), 'utf8');
@@ -62,17 +65,17 @@ test('four stable work-* ids exist and services still link to them', () => {
   const ids = [...src.matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
   assert.deepEqual(ids, EXPECTED_IDS, 'case-note ids must be the slice-7 anchors, in order');
   for (const id of EXPECTED_IDS) {
-    assert.ok(app.includes(`id={n.id}`), 'case-note articles must carry their id');
+    assert.ok(workSection.includes(`id={n.id}`), 'case-note articles must carry their id');
     // Each service links to the case note that proves it (slice 7) —
     // the link lives in the services data (lib/data.ts).
     assert.ok(data.includes(`caseNote: '${id}'`), `no service links to ${id}`);
     // The anchor is rendered on the article itself.
-    assert.ok(app.includes('className="case-row" id={n.id}'), 'case-note id must be on the row article');
+    assert.ok(workSection.includes('className="case-row" id={n.id}'), 'case-note id must be on the row article');
   }
-  assert.ok(app.includes('id="work"'), 'the #work anchor must remain');
+  assert.ok(workSection.includes('id="work"'), 'the #work anchor must remain');
   assert.ok(navSrc.includes("'work'"), 'work must remain in the section ids / nav');
-  assert.ok(app.includes('className="wrap section work"'), 'the work section must keep its section wrapper');
-  assert.ok(app.includes('aria-labelledby="work-title"'), 'the work section must label its heading');
+  assert.ok(workSection.includes('className="wrap section work"'), 'the work section must keep its section wrapper');
+  assert.ok(workSection.includes('aria-labelledby="work-title"'), 'the work section must label its heading');
 });
 
 test('every note has the full Accumentum structure in both languages', () => {
@@ -85,14 +88,14 @@ test('every note has the full Accumentum structure in both languages', () => {
   }
   // The five fields render as a labelled definition list, one per note.
   for (const label of ['workCondition', 'workConstraint', 'workOwned', 'workChanged', 'workBoundary']) {
-    assert.ok(app.includes(`{c.${label}}`), `${label} must render in the note`);
-    assert.ok((app.match(new RegExp(`className="case-field-label">\\{c\\.${label}\\}`, 'g')) || []).length === 1, `${label} must label exactly one field`);
+    assert.ok(workSection.includes(`{c.${label}}`), `${label} must render in the note`);
+    assert.ok((workSection.match(new RegExp(`className="case-field-label">\\{c\\.${label}\\}`, 'g')) || []).length === 1, `${label} must label exactly one field`);
   }
-  assert.equal((app.match(/className="case-field"/g) || []).length, 5, 'each note renders exactly five labelled fields');
+  assert.equal((workSection.match(/className="case-field"/g) || []).length, 5, 'each note renders exactly five labelled fields');
   // One artefact + one decision caption per note.
-  assert.ok(app.includes('<CaseArtefact kind={n.artefact} />'), 'each note must render its artefact');
-  assert.ok(app.includes('className="case-caption"'), 'each note must render its decision caption');
-  assert.ok(app.includes('{c.workDecisionLabel}'), 'the decision caption must carry its label');
+  assert.ok(workSection.includes('<CaseArtefact kind={n.artefact} />'), 'each note must render its artefact');
+  assert.ok(workSection.includes('className="case-caption"'), 'each note must render its decision caption');
+  assert.ok(workSection.includes('{c.workDecisionLabel}'), 'the decision caption must carry its label');
   for (const kind of ['nasersalem', 'hcjohn', 'niadelta', 'dealeriq']) {
     assert.ok(src.includes(`artefact: '${kind}'`), `no note uses the ${kind} artefact`);
   }
@@ -104,9 +107,9 @@ test('each note links to the live thing or states no public link', () => {
   assert.ok(src.includes("href: 'https://github.com/ahmedmshazly/dealeriq-platform'"), 'DealerIQ must link its repo');
   assert.equal((src.match(/href: ''/g) || []).length, 2, 'NaserSalem and NiaDelta must have no public link');
   // The render shows the link (live vs code) or the explicit no-link line.
-  assert.ok(app.includes("n.href.includes('github') ? c.viewCode : c.viewLive"), 'live/code link labels must render from the href');
-  assert.ok(app.includes('{c.noPublicLink}'), 'the no-public-link line must render');
-  assert.ok(app.includes('target="_blank" rel="noreferrer"'), 'external case-note links must open safely');
+  assert.ok(workSection.includes("n.href.includes('github') ? c.viewCode : c.viewLive"), 'live/code link labels must render from the href');
+  assert.ok(workSection.includes('{c.noPublicLink}'), 'the no-public-link line must render');
+  assert.ok(workSection.includes('target="_blank" rel="noreferrer"'), 'external case-note links must open safely');
 });
 
 test('DealerIQ is labelled as a demo with synthetic data, on the note', () => {
@@ -117,7 +120,7 @@ test('DealerIQ is labelled as a demo with synthetic data, on the note', () => {
   for (const label of ['ديمو شغّال · بيانات تجريبية', 'Live demo · synthetic data']) {
     assert.ok(copySrc.includes(label), `DealerIQ label missing: ${label}`);
   }
-  assert.ok(app.includes('{n.isDemo ? c.workDemoLabel : \'\'}'), 'the demo label must render on the row');
+  assert.ok(workSection.includes('{n.isDemo ? c.workDemoLabel : \'\'}'), 'the demo label must render on the row');
   // Its condition is framed as the situation the demo models — never as
   // a real business's story.
   assert.ok(src.includes('الموقف اللي الديمو بيمثّله'), 'DealerIQ condition must say it models a situation');
@@ -137,7 +140,7 @@ test('Sohag newness stated once, plainly, in the design’s own words', () => {
   // Once: the sentence appears exactly once per language, in its own line.
   assert.equal(copySrc.split(arNewness).length - 1, 1, 'Arabic newness line must appear exactly once');
   assert.equal(copySrc.split(enNewness).length - 1, 1, 'English newness line must appear exactly once');
-  assert.ok(app.includes('className="work-newness"'), 'the newness line must render as its own line');
+  assert.ok(workSection.includes('className="work-newness"'), 'the newness line must render as its own line');
   assert.ok(!copySrc.includes('عملاؤنا في سوهاج'), 'never "our clients in Sohag"');
   // No city-origin claim about Ahmed anywhere in the work copy.
   for (const v of values) {
@@ -213,10 +216,10 @@ test('editorial composition: typographic list, 12-column detail, hairlines', () 
 test('expanding rows reveal the artefact and the full note', () => {
   assert.ok(app.includes('const [openCase, setOpenCase] = useState<string | null>(null)'), 'case-note open state must exist');
   assert.ok(app.includes('function toggleCase(id: string)'), 'case-note toggle must exist');
-  assert.ok(app.includes('className="case-row-head" aria-expanded={open}'), 'row head must expose its expanded state');
-  assert.ok(app.includes("aria-controls={'case-detail-' + n.id}"), 'row head must control its detail');
-  assert.ok(app.includes('className="case-detail" id={\'case-detail-\' + n.id} hidden={!open}'), 'the detail must hide until its row opens');
-  assert.ok(app.includes('className="case-row-chevron"'), 'rows must carry the expansion chevron');
+  assert.ok(workSection.includes('className="case-row-head" aria-expanded={open}'), 'row head must expose its expanded state');
+  assert.ok(workSection.includes("aria-controls={'case-detail-' + n.id}"), 'row head must control its detail');
+  assert.ok(workSection.includes('className="case-detail" id={\'case-detail-\' + n.id} hidden={!open}'), 'the detail must hide until its row opens');
+  assert.ok(workSection.includes('className="case-row-chevron"'), 'rows must carry the expansion chevron');
 });
 
 test('artefacts: one original code-drawn SVG per note, one coral accent each', () => {

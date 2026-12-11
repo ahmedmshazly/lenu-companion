@@ -20,6 +20,8 @@ const demos = readFileSync(join(SRC, 'components/DemosSection.tsx'), 'utf8');
 const services = readFileSync(join(SRC, 'components/ServicesSection.tsx'), 'utf8');
 const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
+const processSection = readFileSync(join(SRC, 'components/ProcessSection.tsx'), 'utf8');
+const workSection = readFileSync(join(SRC, 'components/WorkSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const sectorsSrc = readFileSync(join(SRC, 'lib/sectors.ts'), 'utf8');
@@ -162,20 +164,20 @@ test('section heads vary: work quiet, pricing inverted, FAQ big-statement', () =
   // founder still use the eyebrow + mark + h2 pattern.
   // (App.tsx split step 7: the founder head lives in FounderSection.tsx.
   // App.tsx split step 9: the demos head lives in DemosSection.tsx.
-  // App.tsx split step 10: the services head lives in ServicesSection.tsx.)
+  // App.tsx split step 10: the services head lives in ServicesSection.tsx.
+  // App.tsx split step 11: the process head lives in ProcessSection.tsx.)
   assert.ok(demos.includes('className="demo-eyebrow"'), 'demo-eyebrow changed — only work, pricing and FAQ heads vary in this slice');
   assert.ok(services.includes('className="services-eyebrow"'), 'services-eyebrow changed — only work, pricing and FAQ heads vary in this slice');
-  for (const cls of ['process-eyebrow', 'notes-eyebrow']) {
-    assert.ok(app.includes(`className="${cls}"`), `${cls} changed — only work, pricing and FAQ heads vary in this slice`);
-  }
+  assert.ok(processSection.includes('className="process-eyebrow"'), 'process-eyebrow changed — only work, pricing and FAQ heads vary in this slice');
+  assert.ok(app.includes('className="notes-eyebrow"'), 'notes-eyebrow changed — only work, pricing and FAQ heads vary in this slice');
   assert.ok(founder.includes('className="founder-eyebrow"'), 'founder-eyebrow changed — only work, pricing and FAQ heads vary in this slice');
 });
 
 test('process is one real drawn artefact: the handover note', () => {
-  assert.ok(app.includes('className="process-artefact process-handover"'), 'handover artefact missing');
+  assert.ok(processSection.includes('className="process-artefact process-handover"'), 'handover artefact missing');
   assert.ok(!app.includes('process-intake') && !app.includes('process-before-after'), 'cut process artefacts remain');
   assert.ok(!app.includes('processIntake') && !app.includes('processBeforeAfter') && !copySrc.includes('processIntake') && !copySrc.includes('processBeforeAfter'), 'cut process copy keys remain');
-  assert.ok(app.includes('<ProcessHandoverIllustration />'), 'drawn handover document does not render');
+  assert.ok(processSection.includes('<ProcessHandoverIllustration />'), 'drawn handover document does not render');
   assert.ok(css.includes('.process-document svg{'), 'drawn document is not styled');
   assert.ok(css.includes('.process-handover{grid-column:1/8'), 'handover must span 7/12 at the reading edge');
   const p = join(SRC, 'components/illustrations/ProcessHandover.tsx');
@@ -187,9 +189,9 @@ test('process is one real drawn artefact: the handover note', () => {
 test('case notes: hcjohn link on the row, no repeated disclaimer', () => {
   // The live link is visible without expanding the row — as a sibling of
   // the row button, never inside it.
-  assert.ok(app.includes('className="case-row-link"'), 'case-row link missing');
-  assert.ok(app.includes("{n.href && !n.isDemo ? ("), 'row link must render only for notes with a live link that is not a demo');
-  const rowLink = app.slice(app.indexOf('className="case-row-link"') - 200, app.indexOf('className="case-row-link"') + 300);
+  assert.ok(workSection.includes('className="case-row-link"'), 'case-row link missing');
+  assert.ok(workSection.includes("{n.href && !n.isDemo ? ("), 'row link must render only for notes with a live link that is not a demo');
+  const rowLink = workSection.slice(workSection.indexOf('className="case-row-link"') - 200, workSection.indexOf('className="case-row-link"') + 300);
   assert.ok(rowLink.includes('href={n.href}'), 'row link does not link the note’s href');
   assert.ok(css.includes('.case-row-link a{'), 'row link is not styled');
   // The verbatim-identical "no measured figures" sentence is gone.

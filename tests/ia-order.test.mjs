@@ -20,6 +20,8 @@ const demos = readFileSync(join(SRC, 'components/DemosSection.tsx'), 'utf8');
 const services = readFileSync(join(SRC, 'components/ServicesSection.tsx'), 'utf8');
 const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
+const workSection = readFileSync(join(SRC, 'components/WorkSection.tsx'), 'utf8');
+const processSection = readFileSync(join(SRC, 'components/ProcessSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 
@@ -32,12 +34,15 @@ assert.ok(homeMain > 0, 'home <main> not found');
 // components now — expand the mounts so the order + anchor checks still
 // see the sections in page order. App.tsx split step 8: same for the
 // hero + pain sections. App.tsx split step 9: same for the demos section.
-// App.tsx split step 10: same for the services section.)
+// App.tsx split step 10: same for the services section.
+// App.tsx split step 11: same for the work + process sections.)
 const home = app.slice(homeMain)
   .replace('<HeroSection c={c} heroMascot={heroMascot} whatsapp={whatsapp} />', hero)
   .replace('<PainSection c={c} />', pain)
   .replace('<DemosSection c={c} lang={lang} openDemo={openDemo} onToggleDemo={toggleDemo} demoListRef={demoListRef} />', demos)
   .replace('<ServicesSection c={c} lang={lang} dominantService={dominantService} clusterServices={clusterServices} whatsapp={whatsapp} />', services)
+  .replace('<WorkSection c={c} lang={lang} openCase={openCase} onToggleCase={toggleCase} />', workSection)
+  .replace('<ProcessSection c={c} />', processSection)
   .replace('<FaqSection c={c} whatsapp={whatsapp} />', faq)
   .replace('<FounderSection c={c} onOpenKigaliFaq={openKigaliFaq} />', founder);
 

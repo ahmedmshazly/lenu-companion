@@ -19,6 +19,9 @@ import {fileURLToPath} from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+// (App.tsx split step 11: the process section lives in
+// components/ProcessSection.tsx now — render/markup checks read it.)
+const processSection = readFileSync(join(SRC, 'components/ProcessSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
@@ -47,8 +50,8 @@ test('the dark band and the generic step list are gone (source + CSS + tokens)',
 });
 
 test('#process anchor is kept; process is not a nav item', () => {
-  assert.ok(app.includes('id="process"'), 'the #process anchor must remain');
-  assert.ok(app.includes('className="wrap section process"'), 'the process section must keep its section wrapper');
+  assert.ok(processSection.includes('id="process"'), 'the #process anchor must remain');
+  assert.ok(processSection.includes('className="wrap section process"'), 'the process section must keep its section wrapper');
   // Slice 13 — DESIGN.md §4.2: the nav is 5 items (demos, services, work,
   // pricing, FAQ). Process is reached by scrolling and by in-page links, so
   // it must not be in sectionIds. (Slice 12.5's version of this test
@@ -65,11 +68,11 @@ test('one artefact only: the handover note, with its decision caption', () => {
     assert.ok(!app.includes(gone), `cut artefact still referenced in App.tsx: ${gone}`);
     assert.ok(!css.includes(`.${gone}{`), `cut artefact rule still in the marketing CSS: ${gone}`);
   }
-  assert.ok(app.includes('className="process-artefact process-handover"'), 'handover artefact missing from App.tsx');
+  assert.ok(processSection.includes('className="process-artefact process-handover"'), 'handover artefact missing from ProcessSection.tsx');
   assert.ok(css.includes('.process-handover{'), 'handover must be styled in the marketing CSS');
   // One caption, led by the decision label.
-  assert.equal((app.match(/className="process-caption"/g) || []).length, 1, 'the single artefact needs exactly one decision caption');
-  assert.ok(app.includes('processCaptionLabel'), 'the decision-caption label key is missing');
+  assert.equal((processSection.match(/className="process-caption"/g) || []).length, 1, 'the single artefact needs exactly one decision caption');
+  assert.ok(processSection.includes('processCaptionLabel'), 'the decision-caption label key is missing');
   for (const b of processCopyBlocks()) {
     assert.ok(b.includes('processHandoverCaption:'), 'processHandoverCaption missing from a language block');
   }
@@ -88,13 +91,13 @@ test('the handover note is a real drawn document, in code', () => {
   assert.ok(svg.includes('viewBox="0 0 200 160"'), 'handover illustration must use the shared viewBox');
   assert.equal((svg.match(/#E75A3D/g) || []).length, 1, 'handover illustration must have exactly one coral accent');
   assert.ok(svg.includes('#29282D'), 'handover illustration must be drawn in ink');
-  assert.ok(app.includes("import ProcessHandoverIllustration from './components/illustrations/ProcessHandover'"), 'handover illustration must be imported');
-  assert.ok(app.includes('<figure className="process-document">'), 'the drawn document must render as a figure');
-  assert.ok(app.includes('<ProcessHandoverIllustration />'), 'the drawn document must render');
+  assert.ok(processSection.includes("import ProcessHandoverIllustration from './illustrations/ProcessHandover'"), 'handover illustration must be imported');
+  assert.ok(processSection.includes('<figure className="process-document">'), 'the drawn document must render as a figure');
+  assert.ok(processSection.includes('<ProcessHandoverIllustration />'), 'the drawn document must render');
   assert.ok(css.includes('.process-document svg{'), 'the drawn document must be styled');
   // The checklist beside the drawing carries the four real items.
-  assert.ok(app.includes('className="process-checklist"'), 'handover must render its checklist');
-  assert.equal((app.match(/processHandoverItems\.map/g) || []).length, 1, 'handover items must render from the copy array');
+  assert.ok(processSection.includes('className="process-checklist"'), 'handover must render its checklist');
+  assert.equal((processSection.match(/processHandoverItems\.map/g) || []).length, 1, 'handover items must render from the copy array');
   assert.ok(css.includes('.process-checklist li::before'), 'checklist items must carry the check mark');
 });
 
@@ -123,7 +126,7 @@ test('demo-first promise stays central; no invented numbers; no origin claim', (
   // The hard line (DESIGN.md §5.3) is the section intro, and the closing line links to the demos.
   assert.ok(blocks.some((b) => b.includes('الديمو بييجي قبل القرار — مش بعده.')), 'Arabic demo-first line missing');
   assert.ok(blocks.some((b) => b.includes('The demo comes before the decision — not after.')), 'English demo-first line missing');
-  assert.ok(app.includes('<p className="process-close"><a href="#demos">'), 'closing line must link to the demos');
+  assert.ok(processSection.includes('<p className="process-close"><a href="#demos">'), 'closing line must link to the demos');
   // Numeral audit: the only digits in the new process copy are the "30"
   // in the handover items — the already-published 30-days-of-fixes offer
   // (current FAQ + founder copy). Nothing else here is counted or priced.

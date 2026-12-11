@@ -26,6 +26,8 @@ const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const header = readFileSync(join(SRC, 'components/SiteHeader.tsx'), 'utf8');
 const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
+const workSection = readFileSync(join(SRC, 'components/WorkSection.tsx'), 'utf8');
+const processSection = readFileSync(join(SRC, 'components/ProcessSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const guide = readFileSync(join(SRC, 'CompanionGuide.tsx'), 'utf8');
 const hook = readFileSync(join(SRC, 'lib/useReducedMotion.ts'), 'utf8');
@@ -177,6 +179,18 @@ test('hero + pain sections: mounted from their components (App.tsx split step 8)
   assert.ok(app.includes('<PainSection c={c} />'), 'App.tsx does not mount PainSection with copy');
   assert.ok(!app.includes('<section id="home"'), 'the hero section markup remains in App.tsx');
   assert.ok(!app.includes('<section id="pain"'), 'the pain section markup remains in App.tsx');
+
+test('work + process sections: mounted from their components (App.tsx split step 11)', () => {
+  // Wiring pin (App.tsx split step 11): App.tsx mounts the extracted
+  // sections and holds no work/process section markup; the row-expansion
+  // state (openCase + toggleCase) stays parent-owned, like the demos
+  // section's openDemo + toggleDemo.
+  assert.ok(app.includes('<WorkSection c={c} lang={lang} openCase={openCase} onToggleCase={toggleCase} />'), 'App.tsx does not mount WorkSection with copy + language + open-row state + toggle');
+  assert.ok(app.includes('<ProcessSection c={c} />'), 'App.tsx does not mount ProcessSection with copy');
+  assert.ok(!app.includes('<section id="work"'), 'the work section markup remains in App.tsx');
+  assert.ok(!app.includes('<section id="process"'), 'the process section markup remains in App.tsx');
+  assert.ok(app.includes('const [openCase, setOpenCase] = useState<string | null>(null)') && app.includes('function toggleCase(id: string)'), 'the case-row state must stay parent-owned in App.tsx');
+});
   assert.ok(hero.includes('<section id="home"'), 'the hero section must exist in HeroSection.tsx');
   assert.ok(pain.includes('<section id="pain"'), 'the pain section must exist in PainSection.tsx');
   assert.ok(app.includes("useState<MascotState>('greet')"), 'the hero mascot state must stay parent-owned in App.tsx');
@@ -234,8 +248,9 @@ test('headings: one h1 per view, no skipped levels, no h4-h6', () => {
   // components now, so the id check covers App.tsx + both files.
   // App.tsx split step 8: same for the hero + pain sections.
   // App.tsx split step 9: same for the demos section.
-  // App.tsx split step 10: same for the services section.)
-  const sections = app + hero + pain + demos + services + faq + founder;
+  // App.tsx split step 10: same for the services section.
+  // App.tsx split step 11: same for the work + process sections.)
+  const sections = app + hero + pain + demos + services + faq + founder + workSection + processSection;
   for (const id of ['demos', 'services', 'work', 'process', 'pricing', 'notes', 'faq', 'founder', 'contact']) {
     assert.ok(sections.includes(`id="${id}"`), `the #${id} section must exist`);
   }

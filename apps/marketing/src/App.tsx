@@ -5,8 +5,9 @@ import FaqSection from './components/FaqSection';
 import FounderSection from './components/FounderSection';
 import HeroSection from './components/HeroSection';
 import PainSection from './components/PainSection';
+import ProcessSection from './components/ProcessSection';
 import ServicesSection from './components/ServicesSection';
-import CaseArtefact from './components/CaseArtefact';
+import WorkSection from './components/WorkSection';
 import DemosSection from './components/DemosSection';
 import SiteFooter from './components/SiteFooter';
 import SiteHeader from './components/SiteHeader';
@@ -19,8 +20,7 @@ import { useReveal } from './lib/useReveal';
 import { normalizeEgyptianPhone } from './lib/phone';
 import { validateEnquiry, enquiryFieldError, type EnquiryErrors } from './lib/enquiry-validation';
 import { copy, type Copy } from './lib/copy';
-import { services, caseNotes, type Service, type CaseNote } from './lib/data';
-import ProcessHandoverIllustration from './components/illustrations/ProcessHandover';
+import { services } from './lib/data';
 import { ApiError, TIMEOUTS, createInFlightGuard, fetchJson } from './lib/api';
 import { flushSync } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react';
@@ -565,74 +565,7 @@ export default function App() {
 
           <ServicesSection c={c} lang={lang} dominantService={dominantService} clusterServices={clusterServices} whatsapp={whatsapp} />
 
-          {/* Slice 10 — Proof of work, case notes in the Accumentum format
-              (DESIGN.md §4.1.6, §7 slice 10; RESEARCH_DESIGN principle 2.1).
-              The 2×2 card grid is DELETED as a pattern: the notes are a
-              typographic list (name / kind / one line / honesty label, in
-              text columns), and expanding a row reveals the artefact and
-              the full note — condition, constraint, work owned, what
-              changed, boundary — plus the decision caption. Each note
-              keeps its stable slice-7 id (services link here). The
-              Sohag-newness line appears once, plainly, in the design's
-              own words (§4.1.6). DealerIQ is labelled "live demo ·
-              synthetic data" on its row, not in a footnote. The section
-              keeps id="work" and its nav position. */}
-          <section id="work" className="wrap section work" aria-labelledby="work-title" data-reveal="true">
-            {/* Phase Q R2 — the work head is the quiet one (REVIEW.md Pass
-                2, finding 11): no eyebrow, no antenna mark, the h2 one
-                scale down — the section is announced by its content (the
-                list of checkable work), not by the same three-part head
-                every other section uses. */}
-            <h2 id="work-title">{c.workTitle}</h2>
-            <p className="work-intro">{c.workIntro}</p>
-            <p className="work-newness">{c.workNewness}</p>
-            <div className="case-list">
-              {caseNotes.map((n) => {
-                const t = lang === 'ar' ? n.ar : n.en;
-                const open = openCase === n.id;
-                return (
-                  <article key={n.id} className="case-row" id={n.id} data-case-row={n.id}>
-                    <button type="button" className="case-row-head" aria-expanded={open} aria-controls={'case-detail-' + n.id} onClick={() => toggleCase(n.id)}>
-                      <span className="case-row-text">
-                        <span className="case-row-name">{t.name}<span className="case-row-go" aria-hidden="true"> ↗</span></span>
-                        <span className="case-row-kind">{t.kind}</span>
-                        <span className="case-row-summary">{t.summary}</span>
-                        <span className="case-row-label">{n.isDemo ? c.workDemoLabel : ''}</span>
-                      </span>
-                      <span className="case-row-chevron" aria-hidden="true" />
-                    </button>
-                    {/* Phase Q R2 — the one live link on the page (hcjohn.com)
-                        is visible on the row itself, without expanding it:
-                        proof that needs a tap is a filing cabinet. The
-                        row expansion stays for the rest of the note. */}
-                    {n.href && !n.isDemo ? (
-                      <p className="case-row-link"><a href={n.href} target="_blank" rel="noreferrer">{c.viewLive}<span aria-hidden> ↗</span></a></p>
-                    ) : null}
-                    <div className="case-detail" id={'case-detail-' + n.id} hidden={!open}>
-                      <div className="case-detail-grid">
-                        <figure className="case-artefact">
-                          <CaseArtefact kind={n.artefact} />
-                          <figcaption className="case-caption"><span>{c.workDecisionLabel} </span>{t.caption}</figcaption>
-                        </figure>
-                        <div className="case-note">
-                          <dl className="case-fields">
-                            <div className="case-field"><dt className="case-field-label">{c.workCondition}</dt><dd>{t.condition}</dd></div>
-                            <div className="case-field"><dt className="case-field-label">{c.workConstraint}</dt><dd>{t.constraint}</dd></div>
-                            <div className="case-field"><dt className="case-field-label">{c.workOwned}</dt><dd>{t.work}</dd></div>
-                            <div className="case-field"><dt className="case-field-label">{c.workChanged}</dt><dd>{t.changed}</dd></div>
-                            <div className="case-field"><dt className="case-field-label">{c.workBoundary}</dt><dd>{t.boundary}</dd></div>
-                          </dl>
-                          <p className="case-link">
-                            {n.href ? <a href={n.href} target="_blank" rel="noreferrer">{n.href.includes('github') ? c.viewCode : c.viewLive}<span aria-hidden> ↗</span></a> : <small>{c.noPublicLink}</small>}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
+          <WorkSection c={c} lang={lang} openCase={openCase} onToggleCase={toggleCase} />
 
           {/* Slice 12.5 — Breathing zone, ownership (DESIGN.md §4.1.7):
               the second breathing zone, between work and process: one
@@ -644,39 +577,7 @@ export default function App() {
             <p className="breathing-line">{c.breathingZone2}</p>
           </div>
 
-          {/* Phase Q R2 — Process as ONE artefact (DESIGN.md §4.1.8;
-              REVIEW.md Pass 2, finding 10). The three "artefacts" were
-              descriptions, not artefacts: the intake checklist was four
-              questions in a list, the before/after two paragraphs, the
-              handover note four claims — nothing inspectable. The
-              section is cut to the single strongest artefact, the
-              handover note (the most checkable claim: what the client
-              receives on delivery day), drawn in code as a real document
-              (components/illustrations/ProcessHandover.tsx, the slice-8
-              artefact approach) with its actual words as the checklist
-              beside it. One inspectable thing beats three described
-              ones. The intake questions and the before/after description
-              are deleted with the cut artefacts — their copy keys are
-              gone, not parked. */}
-          <section id="process" className="wrap section process" aria-labelledby="process-title" data-reveal="true">
-            <p className="process-eyebrow"><AntennaMark />{c.processEyebrow}</p>
-            <h2 id="process-title">{c.processTitle}</h2>
-            <p className="process-intro">{c.processIntro}</p>
-            <div className="process-layout">
-              <article className="process-artefact process-handover">
-                <p className="process-kicker">{c.processHandoverKicker}</p>
-                <h3>{c.processHandoverTitle}</h3>
-                <figure className="process-document">
-                  <ProcessHandoverIllustration />
-                </figure>
-                <ul className="process-checklist">
-                  {c.processHandoverItems.map((item) => <li key={item}>{item}</li>)}
-                </ul>
-                <p className="process-caption"><span>{c.processCaptionLabel}</span> {c.processHandoverCaption}</p>
-              </article>
-            </div>
-            <p className="process-close"><a href="#demos">{c.processClose}</a></p>
-          </section>
+          <ProcessSection c={c} />
 
           {/* Slice 11 — Pricing, made legible (DESIGN.md §7 slice 11, §4.1.9,
               §5.5; RESEARCH_DESIGN principle 8; RESEARCH_CONTENT_COMMERCIAL
