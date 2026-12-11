@@ -351,7 +351,10 @@ details p{color:var(--color-text-muted)}
 .service-cluster-text .service-job{font-size:15px;margin-bottom:var(--space-3)}
 .service-cluster-text .service-get,.service-cluster-text .service-example{font-size:14px;margin-bottom:var(--space-2)}
 .service-cluster-text .service-links{margin-top:var(--space-3)}
-.services-close{margin-top:var(--space-8);font-size:var(--font-size-lede)}
+/* PLAN.md §5b — the 64px gap orphaned the close link below the cards;
+   24px keeps it attached to the cluster's last card (whose own bottom
+   padding adds 24px, so the text-to-text gap is ~48px). */
+.services-close{margin-top:var(--space-5);font-size:var(--font-size-lede)}
 .services-close a{color:var(--color-text-action);font-weight:700}
 @media(max-width:880px){
   .services-layout{grid-template-columns:1fr}
