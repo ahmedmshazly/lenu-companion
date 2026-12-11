@@ -22,6 +22,9 @@ import {fileURLToPath} from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+// (App.tsx split step 12: the pricing section lives in
+// components/PricingSection.tsx now — render/markup checks read it.)
+const pricingSection = readFileSync(join(SRC, 'components/PricingSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 const whatsappSrc = readFileSync(join(SRC, 'lib/whatsapp.ts'), 'utf8');
@@ -49,7 +52,7 @@ test('the old 3-card pricing grid is gone (source + CSS)', () => {
   assert.ok(!app.includes('c.prices'), 'old prices tuple array remains in App.tsx');
   assert.ok(!app.includes('c.monthlyLabel'), 'old monthly care label remains in App.tsx');
   assert.ok(!app.includes('c.contactLabel'), 'old "Request a consultation" CTA remains in App.tsx');
-  assert.ok(app.includes('className="pricing-list"'), 'new pricing list class missing');
+  assert.ok(pricingSection.includes('className="pricing-list"'), 'new pricing list class missing');
   assert.ok(!/\.pricing\{/.test(css), 'old .pricing grid rule remains in the marketing CSS');
   assert.ok(!/\.pricing article\{/.test(css), 'old .pricing article card rule remains in the marketing CSS');
   assert.ok(!/\.pricing strong\{/.test(css), 'old .pricing strong rule remains in the marketing CSS');
@@ -58,13 +61,19 @@ test('the old 3-card pricing grid is gone (source + CSS)', () => {
 });
 
 test('#pricing anchor and nav position are kept', () => {
-  assert.ok(app.includes('id="pricing"'), 'the #pricing anchor must remain');
+  // (App.tsx split step 12: the section is a mounted component now.)
+  assert.ok(app.includes('<PricingSection c={c} lang={lang} />'), 'App.tsx must mount the pricing section');
+  assert.ok(!app.includes('id="pricing"'), 'pricing section markup remains in App.tsx');
+  assert.ok(!app.includes('className="pricing-list"'), 'pricing list markup remains in App.tsx');
+  assert.ok(!app.includes('c.engagements.map'), 'engagements rendering remains in App.tsx');
+
+  assert.ok(pricingSection.includes('id="pricing"'), 'the #pricing anchor must remain');
   // (App.tsx split step 7: the FAQ's `link === 'pricing'` literal moved
   // to FaqSection.tsx with the section — the nav entry is the real pin.)
   assert.ok(navSrc.includes("'pricing'"), 'pricing must remain in the section ids / nav');
-  assert.ok(app.includes('className="wrap section pricing-section"'), 'the pricing section must keep its section wrapper');
-  assert.ok(app.includes('aria-labelledby="pricing-title"'), 'the pricing section must label its heading');
-  assert.ok(app.includes('className="pricing-eyebrow"'), 'the pricing section must carry the antenna-mark eyebrow');
+  assert.ok(pricingSection.includes('className="wrap section pricing-section"'), 'the pricing section must keep its section wrapper');
+  assert.ok(pricingSection.includes('aria-labelledby="pricing-title"'), 'the pricing section must label its heading');
+  assert.ok(pricingSection.includes('className="pricing-eyebrow"'), 'the pricing section must carry the antenna-mark eyebrow');
 });
 
 test('three engagements, outcome first, in both languages', () => {
@@ -80,12 +89,12 @@ test('three engagements, outcome first, in both languages', () => {
   assert.ok(blocks.some((b) => b.includes('A system that organises stock and accounts instead of paper registers.')), 'Operations outcome missing (en)');
   assert.ok(blocks.some((b) => b.includes('Ongoing work together: development and improvements through the year.')), 'Partnership outcome missing (en)');
   // Rendered in order: outcome, description, price, levers, exclusions, care, CTA.
-  assert.ok(app.includes('className="pricing-outcome"'), 'outcome must render as its own line');
-  assert.ok(app.includes('className="pricing-details"'), 'levers + exclusions must render as a labelled list');
-  assert.ok(app.includes('c.pricingLeversLabel'), 'levers label key missing');
-  assert.ok(app.includes('c.pricingExclusionsLabel'), 'exclusions label key missing');
-  assert.equal((app.match(/className="pricing-engagement"/g) || []).length, 1, 'engagements must render from the copy array');
-  assert.equal((app.match(/c\.engagements\.map/g) || []).length, 1, 'engagements must render from the copy array');
+  assert.ok(pricingSection.includes('className="pricing-outcome"'), 'outcome must render as its own line');
+  assert.ok(pricingSection.includes('className="pricing-details"'), 'levers + exclusions must render as a labelled list');
+  assert.ok(pricingSection.includes('c.pricingLeversLabel'), 'levers label key missing');
+  assert.ok(pricingSection.includes('c.pricingExclusionsLabel'), 'exclusions label key missing');
+  assert.equal((pricingSection.match(/className="pricing-engagement"/g) || []).length, 1, 'engagements must render from the copy array');
+  assert.equal((pricingSection.match(/c\.engagements\.map/g) || []).length, 1, 'engagements must render from the copy array');
 });
 
 test('price ranges are exactly the published provisional figures', () => {
@@ -115,7 +124,7 @@ test('honesty furniture: illustrative label first, VAT next to the prices, last 
   assert.ok(blocks.some((b) => b.includes('Prices exclude 14% VAT, added to the invoice.')), 'VAT note missing (en)');
   assert.ok(blocks.some((b) => b.includes('غير شامل ضريبة القيمة المضافة 14%.')), 'VAT short tag missing (ar)');
   assert.ok(blocks.some((b) => b.includes('Excludes 14% VAT.')), 'VAT short tag missing (en)');
-  assert.ok(app.includes('className="pricing-vat"'), 'the VAT short tag must render under the price figure');
+  assert.ok(pricingSection.includes('className="pricing-vat"'), 'the VAT short tag must render under the price figure');
   // Last reviewed, not valid until: no validity date is published anywhere.
   assert.ok(blocks.some((b) => b.includes('آخر مراجعة للأسعار: ديسمبر 2026.')), 'last-reviewed note missing (ar)');
   assert.ok(blocks.some((b) => b.includes('Prices last reviewed: December 2026.')), 'last-reviewed note missing (en)');
@@ -128,7 +137,7 @@ test('care is its own optional line per engagement, separated by a hairline', ()
   const blocks = pricingCopyBlocks();
   assert.ok(blocks.some((b) => b.includes('رعاية شهرية اختيارية:')), 'care must be labelled optional (ar)');
   assert.ok(blocks.some((b) => b.includes('Optional monthly care:')), 'care must be labelled optional (en)');
-  assert.ok(app.includes('className="pricing-care"'), 'care must render as its own line');
+  assert.ok(pricingSection.includes('className="pricing-care"'), 'care must render as its own line');
   assert.ok(css.includes('.pricing-care{border-top:1px solid var(--color-line)'), 'care must be separated by a hairline, not hidden inside the price');
   assert.ok(blocks.some((b) => b.includes('الرعاية اختيارية في كل باقة. من غيرها النظام يفضل شغال.')), 'without-care line missing (ar)');
   assert.ok(blocks.some((b) => b.includes('Care is optional on every engagement. Without it, the system keeps working.')), 'without-care line missing (en)');
@@ -136,7 +145,7 @@ test('care is its own optional line per engagement, separated by a hairline', ()
 
 test('pricing FAQ underneath: what moves it, what is excluded, payment, scope change', () => {
   const blocks = pricingCopyBlocks();
-  assert.ok(app.includes('className="pricing-faq"'), 'pricing FAQ must render under the engagements');
+  assert.ok(pricingSection.includes('className="pricing-faq"'), 'pricing FAQ must render under the engagements');
   assert.ok(blocks.some((b) => b.includes('إيه اللي بيحرّك السعر؟')), 'pricing FAQ must ask what moves the price (ar)');
   assert.ok(blocks.some((b) => b.includes('What moves the price?')), 'pricing FAQ must ask what moves the price (en)');
   assert.ok(blocks.some((b) => b.includes('إيه اللي مش شامل في السعر؟')), 'pricing FAQ must ask what is excluded (ar)');
@@ -149,16 +158,16 @@ test('pricing FAQ underneath: what moves it, what is excluded, payment, scope ch
   // milestone proposal (DESIGN.md §5.7.3, unconfirmed).
   assert.ok(blocks.some((b) => b.includes('عادة 50% للبدء و50% عند التسليم')), 'payment answer must keep the published 50/50 split (ar)');
   assert.ok(blocks.some((b) => b.includes('Usually 50% to start and 50% on delivery')), 'payment answer must keep the published 50/50 split (en)');
-  assert.equal((app.match(/c\.pricingFaq\.map/g) || []).length, 1, 'pricing FAQ must render from the copy array');
+  assert.equal((pricingSection.match(/c\.pricingFaq\.map/g) || []).length, 1, 'pricing FAQ must render from the copy array');
 });
 
 test('CTA is a conversation: WhatsApp per engagement + enquiry form — never a checkout', () => {
   assert.ok(whatsappSrc.includes('function engagementWhatsApp'), 'per-engagement WhatsApp helper missing');
-  assert.ok(app.includes('engagementWhatsApp(e, lang)'), 'engagement CTA must use the WhatsApp helper');
+  assert.ok(pricingSection.includes('engagementWhatsApp(e, lang)'), 'engagement CTA must use the WhatsApp helper');
   assert.ok(whatsappSrc.includes('سلام، عايز أتكلم عن باقة'), 'WhatsApp draft must name the engagement (ar)');
   assert.ok(whatsappSrc.includes('I would like to talk about'), 'WhatsApp draft must name the engagement (en)');
-  assert.ok(app.includes('className="pricing-cta"'), 'WhatsApp CTA must render per engagement');
-  assert.ok(app.includes('<a href="#contact">{c.pricingCtaAlt}'), 'enquiry-form link must sit next to the WhatsApp CTA');
+  assert.ok(pricingSection.includes('className="pricing-cta"'), 'WhatsApp CTA must render per engagement');
+  assert.ok(pricingSection.includes('<a href="#contact">{c.pricingCtaAlt}'), 'enquiry-form link must sit next to the WhatsApp CTA');
   for (const b of pricingCopyBlocks()) {
     assert.ok(!/Buy now|اشترِ الآن|Most popular|الأكثر شيوعاً|الأكثر طلباً/i.test(b), 'no badge, no checkout CTA in pricing copy');
   }

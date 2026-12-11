@@ -22,6 +22,7 @@ const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const processSection = readFileSync(join(SRC, 'components/ProcessSection.tsx'), 'utf8');
 const workSection = readFileSync(join(SRC, 'components/WorkSection.tsx'), 'utf8');
+const pricingSection = readFileSync(join(SRC, 'components/PricingSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const sectorsSrc = readFileSync(join(SRC, 'lib/sectors.ts'), 'utf8');
@@ -152,8 +153,9 @@ test('section heads vary: work quiet, pricing inverted, FAQ big-statement', () =
   assert.ok(!css.includes('.work-eyebrow{'), 'work eyebrow rule remains in the CSS');
   // Pricing: the eyebrow keeps its mark, but the honesty furniture leads
   // and the h2 follows it as the lead-in to the engagements.
-  assert.ok(app.includes('className="pricing-eyebrow"'), 'pricing lost its eyebrow');
-  const pricing = app.slice(app.indexOf('<section id="pricing"'), app.indexOf('<section id="notes"'));
+  assert.ok(pricingSection.includes('className="pricing-eyebrow"'), 'pricing lost its eyebrow');
+  // (App.tsx split step 12: the pricing section lives in PricingSection.tsx now.)
+  const pricing = pricingSection.slice(pricingSection.indexOf('<section id="pricing"'));
   assert.ok(pricing.indexOf('className="pricing-honesty"') < pricing.indexOf('id="pricing-title"'), 'pricing h2 still precedes the honesty furniture');
   assert.ok(pricing.indexOf('id="pricing-title"') < pricing.indexOf('className="pricing-list"'), 'pricing h2 must lead into the engagements');
   // FAQ: the eyebrow carries no antenna mark, and the h2 is one scale up.
