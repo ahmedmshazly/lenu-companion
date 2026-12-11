@@ -38,6 +38,24 @@ const noapiPort = process.env.E2E_NOAPI_PORT || '4174';
 // via E2E_PORT / E2E_NOAPI_PORT for the same reason.
 const RUN_ID = `${Date.now()}-${process.pid}`;
 
+// Egress proxy: this VM reaches the internet through an authenticated
+// proxy (HTTPS_PROXY env). curl uses it automatically; Chromium launched
+// by Playwright does not, so the proxy is passed through here (read from
+// env at runtime — never printed or baked into this file); localhost is
+// bypassed via NO_PROXY. OUTCOME (2026-12-11, verified): Chromium still
+// cannot tunnel through this proxy — plain HTTP gets ERR_EMPTY_RESPONSE
+// and every HTTPS host (example.com, lenu.me, *.web.app) fails with
+// ERR_TUNNEL_CONNECTION_FAILED, while curl succeeds — the proxy appears
+// to drop unauthenticated CONNECTs instead of returning 407, and
+// Chromium does not send proxy auth preemptively. So E2E against remote
+// origins (Firebase preview channels, lenu.me) stays blocked from this
+// VM; see E2E_PLAN.md §3/§10. The setting is kept: it is harmless for
+// local runs (localhost bypassed) and remote runs will just work if the
+// proxy behaviour ever changes.
+const proxyServer = process.env.HTTPS_PROXY || process.env.https_proxy;
+const proxyBypass =
+  process.env.NO_PROXY || process.env.no_proxy || 'localhost,127.0.0.1';
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
@@ -52,7 +70,12 @@ export default defineConfig({
   ],
   use: {
     baseURL,
-    launchOptions: { executablePath: CHROMIUM_1255 },
+    launchOptions: {
+      executablePath: CHROMIUM_1255,
+      ...(proxyServer
+        ? { proxy: { server: proxyServer, bypass: proxyBypass } }
+        : {}),
+    },
     trace: 'off',
     screenshot: 'only-on-failure',
     video: 'off',
