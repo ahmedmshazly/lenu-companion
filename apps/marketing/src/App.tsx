@@ -13,6 +13,7 @@ import { useLanguage } from './useLanguage';
 import { useReducedMotion, setMotionPreference } from './lib/useReducedMotion';
 import { useReveal } from './lib/useReveal';
 import { normalizeEgyptianPhone } from './lib/phone';
+import { validateEnquiry, enquiryFieldError, type EnquiryErrors } from './lib/enquiry-validation';
 import { REPLY_PROMISE } from './lib/replyPromise';
 import ProcessHandoverIllustration from './components/illustrations/ProcessHandover';
 import { ApiError, TIMEOUTS, createInFlightGuard, fetchJson } from './lib/api';
@@ -64,33 +65,8 @@ const sectorLabel: Record<'ar' | 'en', Record<Sector, string>> = {
 // `other` — the API's unspecified bucket — never as a fabricated sector.
 const enquirySectors = sectors;
 
-// (Phone normalisation lives in ./lib/phone — exported and unit-tested;
-// the module-private copy it replaces had zero behavioural coverage.)
-
-type EnquiryErrors = { name?: string; phone?: string };
-
-function enquiryFieldError(field: 'name' | 'phone', value: string): string | undefined {
-  if (field === 'name') return value.trim().length < 2 ? 'name' : undefined;
-  if (field === 'phone') return normalizeEgyptianPhone(value) ? undefined : 'phone';
-  return undefined;
-}
-
-// Phase Q R2 — the message field has NO validation of its own. It is
-// labelled optional and it is optional: an empty message and a message
-// shorter than 10 characters are both accepted, never an error (REVIEW.md
-// Pass 2, finding 9: an "optional" field that rejects "حجز" is not
-// optional). The API still requires message (min 10) — that contract is
-// satisfied in submitEnquiry, not by correcting the visitor: an empty
-// message becomes a system note, and a short one is sent verbatim with a
-// system note appended, so the visitor's own words are never dropped.
-function validateEnquiry(values: { name: string; phone: string }): EnquiryErrors {
-  const errors: EnquiryErrors = {};
-  const n = enquiryFieldError('name', values.name);
-  if (n) errors.name = n;
-  const p = enquiryFieldError('phone', values.phone);
-  if (p) errors.phone = p;
-  return errors;
-}
+// Enquiry validation lives in ./lib/enquiry-validation — exported and
+// behaviourally tested (the module-private copy had zero coverage).
 
 // The 15 sector demos. Links only — the demos themselves are untouched.
 // Order is the sector priority (DESIGN.md §4.1.4, slice 6): Sohag sectors
