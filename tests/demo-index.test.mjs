@@ -16,6 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const DEMOS_DIR = join(ROOT, 'apps/marketing/public/demos');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const data = readFileSync(join(SRC, 'lib/data.ts'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
@@ -35,8 +36,8 @@ const EXPECTED_SLUGS = [
 ];
 
 function demosArraySource() {
-  const m = app.match(/const demos[^=]*=\s*\[([\s\S]*?)\n\];/);
-  assert.ok(m, 'demos array not found in App.tsx');
+  const m = data.match(/const demos[^=]*=\s*\[([\s\S]*?)\n\];/);
+  assert.ok(m, 'demos array not found in lib/data.ts');
   return m[1];
 }
 

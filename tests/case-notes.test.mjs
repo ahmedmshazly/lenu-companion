@@ -18,6 +18,7 @@ import {fileURLToPath} from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const data = readFileSync(join(SRC, 'lib/data.ts'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
@@ -25,8 +26,8 @@ const css = cssFiles
   .join('\n');
 
 function caseNotesSource() {
-  const m = app.match(/const caseNotes:\s*CaseNote\[\]\s*=\s*\[([\s\S]*?)\n\];/);
-  assert.ok(m, 'caseNotes array not found in App.tsx');
+  const m = data.match(/const caseNotes:\s*CaseNote\[\]\s*=\s*\[([\s\S]*?)\n\];/);
+  assert.ok(m, 'caseNotes array not found in lib/data.ts');
   return m[1];
 }
 
@@ -60,8 +61,9 @@ test('four stable work-* ids exist and services still link to them', () => {
   assert.deepEqual(ids, EXPECTED_IDS, 'case-note ids must be the slice-7 anchors, in order');
   for (const id of EXPECTED_IDS) {
     assert.ok(app.includes(`id={n.id}`), 'case-note articles must carry their id');
-    // Each service links to the case note that proves it (slice 7).
-    assert.ok(app.includes(`caseNote: '${id}'`), `no service links to ${id}`);
+    // Each service links to the case note that proves it (slice 7) —
+    // the link lives in the services data (lib/data.ts).
+    assert.ok(data.includes(`caseNote: '${id}'`), `no service links to ${id}`);
     // The anchor is rendered on the article itself.
     assert.ok(app.includes('className="case-row" id={n.id}'), 'case-note id must be on the row article');
   }

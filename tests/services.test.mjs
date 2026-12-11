@@ -16,6 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const DEMOS_DIR = join(ROOT, 'apps/marketing/public/demos');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const data = readFileSync(join(SRC, 'lib/data.ts'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
@@ -23,8 +24,8 @@ const css = cssFiles
   .join('\n');
 
 function servicesArraySource() {
-  const m = app.match(/const services:\s*Service\[\]\s*=\s*\[([\s\S]*?)\n\];/);
-  assert.ok(m, 'services array not found in App.tsx');
+  const m = data.match(/const services:\s*Service\[\]\s*=\s*\[([\s\S]*?)\n\];/);
+  assert.ok(m, 'services array not found in lib/data.ts');
   return m[1];
 }
 
@@ -44,8 +45,9 @@ test('four services, Operations dominant first, each with a demo and a case note
     assert.ok(src.includes(`demo: '${s.demo}'`), `${s.id} must name its demo slug`);
     assert.ok(src.includes(`caseNote: '${s.caseNote}'`), `${s.id} must name its case-note anchor`);
     assert.ok(readdirSync(DEMOS_DIR).includes(s.demo), `demo directory missing: ${s.demo}`);
-    // The case-note anchor exists in the work section (workIds).
-    assert.ok(app.includes(`'${s.caseNote}'`), `case-note anchor missing from App.tsx: ${s.caseNote}`);
+    // The case-note anchor exists in the case-notes data (lib/data.ts):
+    // the work section renders it from n.id.
+    assert.ok(data.includes(`id: '${s.caseNote}'`), `case-note anchor missing from lib/data.ts: ${s.caseNote}`);
   }
   // Both languages present for every service: name, job, get, example.
   const langBlocks = [...src.matchAll(/\b(ar|en):\s*\{/g)].map((m) => m[1]);
