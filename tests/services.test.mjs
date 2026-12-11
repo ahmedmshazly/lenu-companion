@@ -16,6 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const DEMOS_DIR = join(ROOT, 'apps/marketing/public/demos');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const servicesSection = readFileSync(join(SRC, 'components/ServicesSection.tsx'), 'utf8');
 const data = readFileSync(join(SRC, 'lib/data.ts'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const serviceArtSrc = readFileSync(join(SRC, 'components/ServiceArt.tsx'), 'utf8');
@@ -59,14 +60,21 @@ test('four services, Operations dominant first, each with a demo and a case note
 });
 
 test('every service links to its demo and its case note; the dominant also links the demo gallery', () => {
-  assert.ok(app.includes("'/demos/' + dominantService.demo + '/'"), 'dominant service must link its demo');
-  assert.ok(app.includes("'/demos/' + s.demo + '/'"), 'cluster services must link their demo');
-  assert.ok(app.includes("'#' + dominantService.caseNote"), 'dominant service must link its case note');
-  assert.ok(app.includes("'#' + s.caseNote"), 'cluster services must link their case note');
-  assert.ok(app.includes('href="#demos"'), 'dominant service must link the demo gallery');
+  assert.ok(servicesSection.includes("'/demos/' + dominantService.demo + '/'"), 'dominant service must link its demo');
+  assert.ok(servicesSection.includes("'/demos/' + s.demo + '/'"), 'cluster services must link their demo');
+  assert.ok(servicesSection.includes("'#' + dominantService.caseNote"), 'dominant service must link its case note');
+  assert.ok(servicesSection.includes("'#' + s.caseNote"), 'cluster services must link their case note');
+  assert.ok(servicesSection.includes('href="#demos"'), 'dominant service must link the demo gallery');
   // The demo links are real: the slugs named in the services data are the
   // ones rendered, and each target demo exists (asserted above).
-  assert.ok(app.includes('className="service-links"'), 'service links must render as real anchors');
+  assert.ok(servicesSection.includes('className="service-links"'), 'service links must render as real anchors');
+});
+
+test('services section lives in components/ServicesSection.tsx and App.tsx mounts it', () => {
+  assert.ok(app.includes('<ServicesSection c={c} lang={lang} dominantService={dominantService} clusterServices={clusterServices} whatsapp={whatsapp} />'), 'App.tsx must mount ServicesSection with copy, language, both service lists and the WhatsApp URL');
+  assert.ok(!app.includes('id="services"'), 'services section markup must not remain in App.tsx');
+  assert.ok(!app.includes('service-dominant'), 'dominant service markup must not remain in App.tsx');
+  assert.ok(!app.includes('services-close'), 'services closing line must not remain in App.tsx');
 });
 
 test('the 4-equal-card grid and its dead-end arrows are gone', () => {
@@ -109,7 +117,7 @@ test('one original SVG illustration per service, drawn in code, one coral accent
     assert.equal((svg.match(/#e75a3d/gi) || []).length, 1, `${file} must have exactly one coral accent`);
   }
   assert.ok(serviceArtSrc.includes("illustrations/Operations") && serviceArtSrc.includes("illustrations/Presence") && serviceArtSrc.includes("illustrations/Data") && serviceArtSrc.includes("illustrations/Automation"), 'all four illustrations must be imported in ServiceArt');
-  assert.ok(app.includes('<ServiceArt id={'), 'illustrations must render per service');
+  assert.ok(servicesSection.includes('<ServiceArt id={'), 'illustrations must render per service');
 });
 
 test('job-named عامية copy: real sector situations, no invented numbers, no origin claim', () => {
@@ -130,5 +138,5 @@ test('job-named عامية copy: real sector situations, no invented numbers, no
   assert.ok(copySrc.includes('مش عارف تبدأ منين؟ ابعت لنا على واتساب وهنقولك.'), 'Arabic closing line missing');
   assert.ok(copySrc.includes('Not sure where to start? Message us on WhatsApp and we will tell you.'), 'English closing line missing');
   // The closing line links to WhatsApp (it is the escape hatch, not a dead end).
-  assert.ok(app.includes('<p className="services-close"><a href={whatsapp}>'), 'closing line must link to WhatsApp');
+  assert.ok(servicesSection.includes('<p className="services-close"><a href={whatsapp}>'), 'closing line must link to WhatsApp');
 });

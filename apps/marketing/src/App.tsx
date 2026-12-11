@@ -5,7 +5,7 @@ import FaqSection from './components/FaqSection';
 import FounderSection from './components/FounderSection';
 import HeroSection from './components/HeroSection';
 import PainSection from './components/PainSection';
-import ServiceArt from './components/ServiceArt';
+import ServicesSection from './components/ServicesSection';
 import CaseArtefact from './components/CaseArtefact';
 import DemosSection from './components/DemosSection';
 import SiteFooter from './components/SiteFooter';
@@ -563,60 +563,7 @@ export default function App() {
               effect) stays parent-owned in App.tsx. */}
           <DemosSection c={c} lang={lang} openDemo={openDemo} onToggleDemo={toggleDemo} demoListRef={demoListRef} />
 
-          {/* Slice 7 — Services as sector thinking (DESIGN.md §4.1.5, §7
-              slice 7; RESEARCH_DESIGN synthesis principles 2 and 7). The
-              4-equal-card grid is deleted as a pattern: one dominant
-              service (Operations, 7/12 at the reading edge) + a supporting
-              cluster of three on 4/12, separated by hairline rules — no
-              card borders, no backgrounds, no shadows. Each service is
-              named for the job it does, with a sector example and "what
-              you get", an original SVG illustration drawn in code from
-              the job (components/illustrations/), and real links: its
-              matching demo and the case note that proves it. No service
-              is a dead end — the decorative arrow that linked nowhere is
-              gone. The dominant service also links to the demo gallery
-              (#demos). */}
-          <section id="services" className="wrap section" aria-labelledby="services-title" data-reveal="true">
-            <p className="services-eyebrow"><AntennaMark />{c.servicesEyebrow}</p>
-            <h2 id="services-title">{c.servicesTitle}</h2>
-            <p className="services-intro">{c.servicesIntro}</p>
-            <div className="services-layout">
-              <article className="service-dominant" data-service={dominantService.id}>
-                <div className="service-dominant-art"><ServiceArt id={dominantService.id} /></div>
-                <p className="service-kicker">{c.servicesDominantKicker}</p>
-                <h3>{lang === 'ar' ? dominantService.ar.name : dominantService.en.name}</h3>
-                <p className="service-job">{lang === 'ar' ? dominantService.ar.job : dominantService.en.job}</p>
-                <p className="service-get"><span>{c.servicesGetLabel}</span> {lang === 'ar' ? dominantService.ar.get : dominantService.en.get}</p>
-                <p className="service-example"><span>{c.servicesExampleLabel}</span> {lang === 'ar' ? dominantService.ar.example : dominantService.en.example}</p>
-                <p className="service-links">
-                  <a href={'/demos/' + dominantService.demo + '/'}>{c.servicesDemo}<span aria-hidden> ↗</span></a>
-                  <a href="#demos">{c.servicesAllDemos}<span aria-hidden> ↗</span></a>
-                  <a href={'#' + dominantService.caseNote}>{c.servicesCase}<span aria-hidden> ↗</span></a>
-                </p>
-              </article>
-              <div className="services-cluster">
-                {clusterServices.map((s) => {
-                  const t = lang === 'ar' ? s.ar : s.en;
-                  return (
-                    <article key={s.id} className="service-cluster-item" data-service={s.id}>
-                      <div className="service-cluster-art"><ServiceArt id={s.id} /></div>
-                      <div className="service-cluster-text">
-                        <h3>{t.name}</h3>
-                        <p className="service-job">{t.job}</p>
-                        <p className="service-get"><span>{c.servicesGetLabel}</span> {t.get}</p>
-                        <p className="service-example"><span>{c.servicesExampleLabel}</span> {t.example}</p>
-                        <p className="service-links">
-                          <a href={'/demos/' + s.demo + '/'}>{c.servicesDemo}<span aria-hidden> ↗</span></a>
-                          <a href={'#' + s.caseNote}>{c.servicesCase}<span aria-hidden> ↗</span></a>
-                        </p>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </div>
-            <p className="services-close"><a href={whatsapp}>{c.servicesClose}</a></p>
-          </section>
+          <ServicesSection c={c} lang={lang} dominantService={dominantService} clusterServices={clusterServices} whatsapp={whatsapp} />
 
           {/* Slice 10 — Proof of work, case notes in the Accumentum format
               (DESIGN.md §4.1.6, §7 slice 10; RESEARCH_DESIGN principle 2.1).

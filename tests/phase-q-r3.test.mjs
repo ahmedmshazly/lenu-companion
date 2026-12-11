@@ -27,6 +27,7 @@ const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const hero = readFileSync(join(SRC, 'components/HeroSection.tsx'), 'utf8');
 const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
 const demos = readFileSync(join(SRC, 'components/DemosSection.tsx'), 'utf8');
+const services = readFileSync(join(SRC, 'components/ServicesSection.tsx'), 'utf8');
 const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
@@ -173,8 +174,9 @@ test('reveal coverage: every home section + breathing zones + footer reveal; her
   // (App.tsx split step 7: the FAQ + founder sections live in their
   // components now, so the section-tag scan covers App.tsx + both.
   // App.tsx split step 8: same for the hero + pain sections.
-  // App.tsx split step 9: same for the demos section.)
-  const sections = app + hero + pain + demos + faq + founder;
+  // App.tsx split step 9: same for the demos section.
+  // App.tsx split step 10: same for the services section.)
+  const sections = app + hero + pain + demos + services + faq + founder;
   const sectionTag = (id) => {
     const m = sections.match(new RegExp(`<section[^>]*id="${id}"[^>]*>`));
     assert.ok(m, `section #${id} not found`);

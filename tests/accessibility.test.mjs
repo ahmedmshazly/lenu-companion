@@ -21,6 +21,7 @@ const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const hero = readFileSync(join(SRC, 'components/HeroSection.tsx'), 'utf8');
 const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
 const demos = readFileSync(join(SRC, 'components/DemosSection.tsx'), 'utf8');
+const services = readFileSync(join(SRC, 'components/ServicesSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const header = readFileSync(join(SRC, 'components/SiteHeader.tsx'), 'utf8');
 const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
@@ -232,8 +233,9 @@ test('headings: one h1 per view, no skipped levels, no h4-h6', () => {
   // (App.tsx split step 7: the FAQ + founder sections live in their
   // components now, so the id check covers App.tsx + both files.
   // App.tsx split step 8: same for the hero + pain sections.
-  // App.tsx split step 9: same for the demos section.)
-  const sections = app + hero + pain + demos + faq + founder;
+  // App.tsx split step 9: same for the demos section.
+  // App.tsx split step 10: same for the services section.)
+  const sections = app + hero + pain + demos + services + faq + founder;
   for (const id of ['demos', 'services', 'work', 'process', 'pricing', 'notes', 'faq', 'founder', 'contact']) {
     assert.ok(sections.includes(`id="${id}"`), `the #${id} section must exist`);
   }
