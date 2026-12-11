@@ -23,6 +23,7 @@ const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8')
 const processSection = readFileSync(join(SRC, 'components/ProcessSection.tsx'), 'utf8');
 const workSection = readFileSync(join(SRC, 'components/WorkSection.tsx'), 'utf8');
 const pricingSection = readFileSync(join(SRC, 'components/PricingSection.tsx'), 'utf8');
+const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const sectorsSrc = readFileSync(join(SRC, 'lib/sectors.ts'), 'utf8');
@@ -167,11 +168,12 @@ test('section heads vary: work quiet, pricing inverted, FAQ big-statement', () =
   // (App.tsx split step 7: the founder head lives in FounderSection.tsx.
   // App.tsx split step 9: the demos head lives in DemosSection.tsx.
   // App.tsx split step 10: the services head lives in ServicesSection.tsx.
-  // App.tsx split step 11: the process head lives in ProcessSection.tsx.)
+  // App.tsx split step 11: the process head lives in ProcessSection.tsx.
+  // App.tsx split step 13: the notes head lives in NotesSection.tsx.)
   assert.ok(demos.includes('className="demo-eyebrow"'), 'demo-eyebrow changed — only work, pricing and FAQ heads vary in this slice');
   assert.ok(services.includes('className="services-eyebrow"'), 'services-eyebrow changed — only work, pricing and FAQ heads vary in this slice');
   assert.ok(processSection.includes('className="process-eyebrow"'), 'process-eyebrow changed — only work, pricing and FAQ heads vary in this slice');
-  assert.ok(app.includes('className="notes-eyebrow"'), 'notes-eyebrow changed — only work, pricing and FAQ heads vary in this slice');
+  assert.ok(notesSection.includes('className="notes-eyebrow"'), 'notes-eyebrow changed — only work, pricing and FAQ heads vary in this slice');
   assert.ok(founder.includes('className="founder-eyebrow"'), 'founder-eyebrow changed — only work, pricing and FAQ heads vary in this slice');
 });
 

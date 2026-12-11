@@ -23,6 +23,7 @@ const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8')
 const workSection = readFileSync(join(SRC, 'components/WorkSection.tsx'), 'utf8');
 const processSection = readFileSync(join(SRC, 'components/ProcessSection.tsx'), 'utf8');
 const pricingSection = readFileSync(join(SRC, 'components/PricingSection.tsx'), 'utf8');
+const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 
@@ -37,7 +38,8 @@ assert.ok(homeMain > 0, 'home <main> not found');
 // hero + pain sections. App.tsx split step 9: same for the demos section.
 // App.tsx split step 10: same for the services section.
 // App.tsx split step 11: same for the work + process sections.
-// App.tsx split step 12: same for the pricing section.)
+// App.tsx split step 12: same for the pricing section.
+  // App.tsx split step 13: same for the notes section.)
 const home = app.slice(homeMain)
   .replace('<HeroSection c={c} heroMascot={heroMascot} whatsapp={whatsapp} />', hero)
   .replace('<PainSection c={c} />', pain)
@@ -46,6 +48,7 @@ const home = app.slice(homeMain)
   .replace('<WorkSection c={c} lang={lang} openCase={openCase} onToggleCase={toggleCase} />', workSection)
   .replace('<ProcessSection c={c} />', processSection)
   .replace('<PricingSection c={c} lang={lang} />', pricingSection)
+  .replace('<NotesSection c={c} lang={lang} posts={posts} postsFailed={postsFailed} postDetailLoading={postDetailLoading} postDetailFailed={postDetailFailed} vtSlug={vtSlug} whatsapp={whatsapp} whatsappNumber={whatsappNumber} onOpenPostDetail={openPostDetail} />', notesSection)
   .replace('<FaqSection c={c} whatsapp={whatsapp} />', faq)
   .replace('<FounderSection c={c} onOpenKigaliFaq={openKigaliFaq} />', founder);
 

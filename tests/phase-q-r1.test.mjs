@@ -17,6 +17,7 @@ import { ApiError, TIMEOUTS, createInFlightGuard, fetchJson } from '../apps/mark
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const indexHtml = readFileSync(join(ROOT, 'apps/marketing/index.html'), 'utf8');
 const componentsCss = readFileSync(join(SRC, 'components.css'), 'utf8');
@@ -171,8 +172,9 @@ test('wiring: note detail has its own loading + failure state, separate from the
   assert.ok(app.includes('const [postDetailLoading, setPostDetailLoading] = useState(false)'), 'no detail loading state');
   assert.ok(app.includes('const [postDetailFailed, setPostDetailFailed] = useState(false)'), 'no detail failure state');
   assert.ok(app.includes('setPostDetailFailed(true)'), 'detail failure never sets its own flag');
-  assert.ok(app.includes('{postDetailLoading ? ('), 'detail loading state is never rendered');
-  assert.ok(app.includes('{postDetailFailed ? ('), 'detail failure state is never rendered');
+  // (App.tsx split step 13: the detail-open states render in NotesSection.tsx now.)
+  assert.ok(notesSection.includes('{postDetailLoading ? ('), 'detail loading state is never rendered');
+  assert.ok(notesSection.includes('{postDetailFailed ? ('), 'detail failure state is never rendered');
   // The old conflation is gone: opening a detail must not set the list flag.
   const detailFn = app.slice(app.indexOf('async function openPostDetail'), app.indexOf('function closePostDetail'));
   assert.ok(!detailFn.includes('setPostsFailed'), 'openPostDetail still sets the list failure flag');

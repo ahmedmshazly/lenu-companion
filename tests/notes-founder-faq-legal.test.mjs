@@ -38,6 +38,7 @@ const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const faqSection = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founderSection = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
+const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
@@ -184,30 +185,35 @@ test('notes: typographic list, one problem per note, published date', () => {
   assert.ok(css.includes('.post-list article{display:block;border:0;'), 'notes must not be bordered cards');
   assert.ok(css.includes('.post-list{'), 'notes list must be separated by hairline rules');
   assert.ok(css.includes('border-top:1px solid var(--color-line)'), 'notes list must start with a hairline rule');
-  assert.ok(app.includes('className="post-date"'), 'notes must show the published date from the API');
-  assert.ok(app.includes('p.publishedAt'), 'the date must come from the API post, never invented');
-  assert.ok(app.includes('<time dateTime={p.publishedAt}>'), 'the date must be a real <time> element');
-  assert.ok(app.includes('id="notes"'), 'the #notes anchor must remain');
+  assert.ok(notesSection.includes('className="post-date"'), 'notes must show the published date from the API');
+  assert.ok(notesSection.includes('p.publishedAt'), 'the date must come from the API post, never invented');
+  assert.ok(notesSection.includes('<time dateTime={p.publishedAt}>'), 'the date must be a real <time> element');
+  assert.ok(notesSection.includes('id="notes"'), 'the #notes anchor must remain');
 });
 
 test('notes: designed loading, empty and failed states — no bare "…"', () => {
-  assert.ok(!app.includes('? <p className="quiet">…</p>'), 'the bare "…" loading state must be gone');
+  assert.ok(!(app + notesSection).includes('? <p className="quiet">…</p>'), 'the bare "…" loading state must be gone');
   assert.ok(copySrc.includes("notesLoading:"), 'a loading line must exist in copy');
-  assert.ok(app.includes('className="eyes-loader"'), 'loading must use the two-eyes loader');
+  assert.ok(notesSection.includes('className="eyes-loader"'), 'loading must use the two-eyes loader');
   assert.ok(css.includes('.eyes-loader span{'), 'the two-eyes loader must be styled');
   assert.ok(css.includes('@keyframes eyes-blink'), 'the eyes loader must blink (CSS only)');
   assert.ok(css.includes('@media(prefers-reduced-motion:reduce){.eyes-loader span{animation:none}}'), 'the eyes loader must stop under reduced motion');
   // Empty: mascot, eyes half-shut (sleepy) + a useful line + WhatsApp.
-  assert.ok(app.includes('<Mascot state="sleepy" />'), 'the empty state must show the mascot, eyes half-shut');
-  assert.ok(app.includes('className="notes-state"'), 'notes states must be designed surfaces');
+  assert.ok(notesSection.includes('<Mascot state="sleepy" />'), 'the empty state must show the mascot, eyes half-shut');
+  assert.ok(notesSection.includes('className="notes-state"'), 'notes states must be designed surfaces');
   // Failed: mascot oops + a plain statement + WhatsApp with the number.
-  assert.ok(app.includes('<Mascot state="oops" />'), 'the failed state must show the mascot (oops)');
+  assert.ok(notesSection.includes('<Mascot state="oops" />'), 'the failed state must show the mascot (oops)');
   assert.ok(app.includes('role="alert"'), 'the failed state must be announced');
   // Both states point to WhatsApp in the same view (never a dead end).
-  // (App.tsx split step 7: the notes section ends at the FaqSection
-  // mount now — the section itself is the next thing in the file.)
-  const notesJsx = app.slice(app.indexOf('id="notes"'), app.indexOf('<FaqSection'));
-  assert.ok((notesJsx.match(/href=\{whatsapp\}/g) || []).length >= 2, 'empty and failed states must both link to WhatsApp');
+  // (App.tsx split step 13: the notes section lives in NotesSection.tsx now.)
+  assert.ok((notesSection.match(/href=\{whatsapp\}/g) || []).length >= 2, 'empty and failed states must both link to WhatsApp');
+});
+
+test('notes section is a mounted component (App.tsx split step 13)', () => {
+  // (App.tsx split step 13: the notes section lives in NotesSection.tsx now.)
+  assert.ok(app.includes('<NotesSection c={c} lang={lang} posts={posts} postsFailed={postsFailed} postDetailLoading={postDetailLoading} postDetailFailed={postDetailFailed} vtSlug={vtSlug} whatsapp={whatsapp} whatsappNumber={whatsappNumber} onOpenPostDetail={openPostDetail} />'), 'App.tsx must mount the notes section with copy + language + posts state + detail-open handler');
+  assert.ok(!app.includes('id="notes"'), 'the notes section markup must not remain in App.tsx');
+  assert.ok(!app.includes('className="post-list"'), 'the notes list markup must not remain in App.tsx');
 });
 
 test('post detail: focus-managed, title follows, focus restored on close', () => {
@@ -216,7 +222,7 @@ test('post detail: focus-managed, title follows, focus restored on close', () =>
   assert.ok(app.includes("document.title = openPost.post.title + ' — Lenu'"), 'opening a post must update document.title');
   assert.ok(app.includes('function closePostDetail()'), 'closing a post must go through the focus-restoring close');
   assert.ok(app.includes("document.querySelector<HTMLButtonElement>('[data-post-slug=\"'"), 'closing must restore focus to the list row it came from');
-  assert.ok(app.includes('data-post-slug={p.slug}'), 'list rows must carry their slug for focus restore');
+  assert.ok(notesSection.includes('data-post-slug={p.slug}'), 'list rows must carry their slug for focus restore');
   // Legal views get the same treatment (DESIGN.md §4.2: focus + title on
   // every view change).
   assert.ok(app.includes('ref={legalHeadingRef} tabIndex={-1}'), 'the legal heading must be the focus target');
@@ -230,7 +236,7 @@ test('post detail: View Transition as safe progressive enhancement', () => {
   assert.ok(app.includes('startViewTransition'), 'the switch must use the View Transitions API where available');
   assert.ok(app.includes('!reducedMotion && typeof doc.startViewTransition'), 'the transition must be gated behind reduced motion and feature detection');
   assert.ok(app.includes("viewTransitionName: 'note-title'"), 'the note title must travel between list and detail');
-  assert.ok(app.includes('viewTransitionName: vtSlug === p.slug'), 'only the opening row carries the shared name');
+  assert.ok(notesSection.includes('viewTransitionName: vtSlug === p.slug'), 'only the opening row carries the shared name');
   assert.ok(css.includes('::view-transition-old-root'), 'the root transition timing must be set');
 });
 
