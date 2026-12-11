@@ -62,8 +62,13 @@ test('validation runs on blur, in عامية, and never wipes input on error', (
 });
 
 test('phone is validated as an Egyptian mobile — 11 digits starting 01', () => {
-  assert.ok(app.includes('/^01[0-9]{9}$/'), 'Egyptian mobile rule (11 digits, 01…) not found');
-  assert.ok(app.includes("local.startsWith('+20')"), '+20 spelling is not normalised to 01…');
+  // Phase Q R1: the rule lives in lib/phone.ts (exported, behaviourally
+  // tested in phase-q-r1.test.mjs) — App.tsx imports it, it is not inline.
+  const phone = readFileSync(join(SRC, 'lib/phone.ts'), 'utf8');
+  assert.ok(phone.includes('/^01[0-9]{9}$/'), 'Egyptian mobile rule (11 digits, 01…) not found');
+  assert.ok(phone.includes("local.startsWith('+20')"), '+20 spelling is not normalised to 01…');
+  assert.ok(phone.includes("local.startsWith('0020')"), '0020 spelling is not normalised to 01…');
+  assert.ok(phone.includes('٠-٩'), 'Arabic-Indic digits are not normalised to 01…');
   assert.ok(app.includes('inputMode="tel"'), 'phone field does not open the numeric keypad');
   assert.ok(app.includes('enquiryPhoneError'), 'phone error key missing');
 });
@@ -76,9 +81,11 @@ test('the WhatsApp escape hatch is on the form, the success state, and every err
   // Success repeats the WhatsApp link, next to the reference.
   const success = app.slice(app.indexOf('enquiry-success" role="status"'), app.indexOf('enquiry-success" role="status"') + 800);
   assert.ok(success.includes('href={whatsapp}'), 'success state does not repeat the WhatsApp link');
-  // Send failure names WhatsApp with the number and links to it.
+  // Send failure names WhatsApp with the number and links to it — both
+  // the generic failure and the timeout state (Phase Q R1).
   assert.ok(app.includes('01554684553'), 'failure copy does not carry the WhatsApp number');
-  assert.ok(app.includes('{enquiry.error ? <p role="alert">{c.enquiryFailed} <a href={whatsapp}>'), 'failure state has no WhatsApp link');
+  assert.ok(app.includes("{enquiry.error === 'failed' ? <p role=\"alert\">{c.enquiryFailed} <a href={whatsapp}>"), 'failure state has no WhatsApp link');
+  assert.ok(app.includes("{enquiry.error === 'timeout' ? <p role=\"alert\">{c.enquiryTimeout} <a href={whatsapp}>"), 'timeout state has no WhatsApp link');
   // No-API is a WhatsApp card, not a paragraph.
   assert.ok(app.includes('className="enquiry-noapi"'), 'no-API WhatsApp card missing');
   assert.ok(app.includes('href={whatsappEnquiry}>{c.whatsappLabel}'), 'no-API card has no WhatsApp button');
@@ -116,12 +123,12 @@ test('the mascot is wired into the enquiry flow — focus / delight / oops', () 
 
 test('submit returns a reference and the lookup keeps working against the existing endpoints', () => {
   const submit = fnBody(app, 'async function submitEnquiry');
-  assert.ok(submit.includes("fetch(apiUrl + '/v1/public/leads'"), 'submit does not POST to /v1/public/leads');
+  assert.ok(submit.includes("fetchJson(apiUrl + '/v1/public/leads'"), 'submit does not POST to /v1/public/leads');
   assert.ok(submit.includes("method: 'POST'"), 'submit is not a POST');
   assert.ok(submit.includes('d.reference'), 'submit does not keep the returned reference');
   assert.ok(app.includes('enquirySuccessRef'), 'success state does not show the reference');
   const lookup = fnBody(app, 'async function submitLookup');
-  assert.ok(lookup.includes("fetch(apiUrl + '/v1/public/leads/' + encodeURIComponent(reference)"), 'lookup does not GET /v1/public/leads/:reference');
+  assert.ok(lookup.includes("fetchJson(apiUrl + '/v1/public/leads/' + encodeURIComponent(reference)"), 'lookup does not GET /v1/public/leads/:reference');
   assert.ok(lookup.includes("'?phone=' + encodeURIComponent(phone)"), 'lookup does not pass the phone');
   // The five API statuses map to the design's four display states (§5.6).
   for (const s of ['وصلنا طلبك', 'بنتواصل معاك', 'بعتنا لك الديمو', 'تم الاتفاق', 'مغلق — لم يتم الاتفاق']) {

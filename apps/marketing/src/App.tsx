@@ -11,6 +11,8 @@ import OperationsIllustration from './components/illustrations/Operations';
 import PresenceIllustration from './components/illustrations/Presence';
 import { useLanguage } from './useLanguage';
 import { useReducedMotion, setMotionPreference } from './lib/useReducedMotion';
+import { normalizeEgyptianPhone } from './lib/phone';
+import { ApiError, TIMEOUTS, createInFlightGuard, fetchJson } from './lib/api';
 import { flushSync } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react';
 
@@ -54,13 +56,8 @@ const sectorLabel: Record<'ar' | 'en', Record<Sector, string>> = {
 // unspecified bucket — never as a fabricated sector.
 const enquirySectors = ['clinic', 'lab', 'retail', 'hotel', 'restaurant', 'travel', 'other'] as const;
 
-function normalizeEgyptianPhone(raw: string): string | null {
-  const digits = raw.replace(/[\s()\-]/g, '');
-  let local = digits;
-  if (local.startsWith('+20')) local = '0' + local.slice(3);
-  else if (local.startsWith('20') && local.length === 12) local = '0' + local.slice(2);
-  return /^01[0-9]{9}$/.test(local) ? local : null;
-}
+// (Phone normalisation lives in ./lib/phone — exported and unit-tested;
+// the module-private copy it replaces had zero behavioural coverage.)
 
 type EnquiryErrors = { name?: string; phone?: string; message?: string };
 
@@ -388,6 +385,8 @@ const copy = {
     notesLoading: 'Loading the notes…',
     notesEmpty: 'No notes published yet — the first note is being written right now.',
     notesUnavailable: 'The notes are not available right now — message us on WhatsApp.',
+    postDetailLoading: 'Opening the note…',
+    postDetailFailed: 'The note didn’t open — your connection may be weak. Try again, or message us on WhatsApp.',
     readMore: 'Read',
     backToNotes: 'Back to notes',
     commentsTitle: 'Comments',
@@ -396,7 +395,9 @@ const copy = {
     commentBusiness: 'Business (optional)',
     commentBody: 'Your comment or question',
     commentSend: 'Send comment',
+    commentSending: 'Sending…',
     commentSent: 'Thank you — your comment is awaiting review and will appear once approved.',
+    commentFailed: 'Your comment didn’t go through — your connection may be weak. Try again, or message us on WhatsApp.',
     commentHint: 'Comments are reviewed before they appear. No accounts needed.',
     founderTitle: 'Who builds this.',
     founderEyebrow: 'FOUNDER',
@@ -425,6 +426,7 @@ const copy = {
     enquiryPhoneError: 'That number looks incomplete — write an Egyptian mobile number, 11 digits, like 01xxxxxxxxx.',
     enquiryMessageError: 'Write one line about what you need, even two words — so we can reply with something useful.',
     enquiryFailed: 'Your message didn’t go through — your connection may be weak. Try again, or message us on WhatsApp right away: 01554684553.',
+    enquiryTimeout: 'Your message took too long and didn’t go through — your connection may be weak. Try again, or message us on WhatsApp right away: 01554684553.',
     enquiryNoApi: 'The online form is not working right now — message us on WhatsApp right away and tell us what you need.',
     enquiryWhatsAppInstead: 'Or message us on WhatsApp instead:',
     lookupTitle: 'Check an enquiry',
@@ -434,6 +436,8 @@ const copy = {
     lookupChecking: 'Checking…',
     lookupNotFound: 'No enquiry matches that reference and phone number. Check the details, or message us on WhatsApp.',
     lookupFailed: 'Could not check right now. Try again, or message us on WhatsApp.',
+    lookupTimeout: 'Checking took too long — your connection may be weak. Try again, or message us on WhatsApp.',
+    lookupFormat: 'Check the mobile number format — it must be an Egyptian mobile number, 11 digits, like 01xxxxxxxxx.',
     statusNew: 'We received your enquiry',
     statusQualified: 'We are in touch with you',
     statusProposal: 'We sent you the demo',
@@ -597,6 +601,8 @@ const copy = {
     notesLoading: 'جارٍ تحميل الملاحظات…',
     notesEmpty: 'لسه مفيش ملاحظات منشورة — أول ملاحظة بتتكتب دلوقتي.',
     notesUnavailable: 'الملاحظات مش متاحة دلوقتي — كلّمنا واتساب.',
+    postDetailLoading: 'جارٍ فتح الملاحظة…',
+    postDetailFailed: 'الملاحظة ما اتفتحتش — النت عندك ممكن يكون ضعيف. جرّب تاني، أو كلّمنا واتساب.',
     readMore: 'اقرأ',
     backToNotes: 'عودة إلى الملاحظات',
     commentsTitle: 'التعليقات',
@@ -605,7 +611,9 @@ const copy = {
     commentBusiness: 'النشاط (اختياري)',
     commentBody: 'تعليقك أو سؤالك',
     commentSend: 'أرسل التعليق',
+    commentSending: 'جارٍ الإرسال…',
     commentSent: 'شكراً — تعليقك بانتظار المراجعة وسيظهر بعد الموافقة عليه.',
+    commentFailed: 'التعليق ما اتبعتش — النت عندك ممكن يكون ضعيف. جرّب تاني، أو ابعت لنا على واتساب.',
     commentHint: 'تُراجع التعليقات قبل ظهورها. لا حاجة إلى حساب.',
     founderTitle: 'مين اللي بيبني ده؟',
     founderEyebrow: 'المؤسس',
@@ -634,6 +642,7 @@ const copy = {
     enquiryPhoneError: 'الرقم ده شكله ناقص — اكتب رقم موبايل مصري 11 رقم، زي 01xxxxxxxxx.',
     enquiryMessageError: 'اكتب سطر واحد عن اللي محتاجه، حتى لو كلمتين — عشان نرد عليك رد مفيد.',
     enquiryFailed: 'الرسالة ما اتبعتتش — النت عندك ممكن يكون ضعيف. جرّب تاني، أو ابعت لنا على واتساب على طول: 01554684553.',
+    enquiryTimeout: 'الطلب خد وقت أطول من اللازم وما اتبعتش — النت عندك ممكن يكون ضعيف. جرّب تاني، أو ابعت لنا على واتساب على طول: 01554684553.',
     enquiryNoApi: 'الفورم مش شغالة دلوقتي — ابعت لنا على واتساب على طول، وقولنا عايز إيه.',
     enquiryWhatsAppInstead: 'أو ابعت لنا على واتساب على طول:',
     lookupTitle: 'تابع طلبك',
@@ -643,6 +652,8 @@ const copy = {
     lookupChecking: 'جارٍ التحقق…',
     lookupNotFound: 'لا يوجد طلب يطابق هذا المرجع ورقم الهاتف. راجع البيانات، أو راسلنا على واتساب.',
     lookupFailed: 'تعذّر التحقق الآن. حاول مرة أخرى، أو راسلنا على واتساب.',
+    lookupTimeout: 'التحقق خد وقت أطول من اللازم — النت عندك ممكن يكون ضعيف. حاول مرة أخرى، أو راسلنا على واتساب.',
+    lookupFormat: 'راجع صيغة رقم الموبايل — لازم يكون رقم مصري 11 رقم، زي 01xxxxxxxxx.',
     statusNew: 'وصلنا طلبك',
     statusQualified: 'بنتواصل معاك',
     statusProposal: 'بعتنا لك الديمو',
@@ -864,6 +875,11 @@ export default function App() {
   const [legal, setLegal] = useState(location.hash === '#privacy' ? 'privacy' : location.hash === '#terms' ? 'terms' : '');
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [postsFailed, setPostsFailed] = useState(false);
+  // Phase Q R1 — the note-detail open has its own loading + failure
+  // state, separate from the list's postsFailed: a detail-fetch failure
+  // must never mis-render the notes list as unavailable.
+  const [postDetailLoading, setPostDetailLoading] = useState(false);
+  const [postDetailFailed, setPostDetailFailed] = useState(false);
   const [openPost, setOpenPost] = useState<{ post: Post; comments: Comment[] } | null>(null);
   // Slice 12 — focus-managed view switches (DESIGN.md §4.2, §4.4, §7 slice
   // 12; RESEARCH_MOTION_ENGINEERING §1.8/§3). The detail/legal headings
@@ -882,6 +898,13 @@ export default function App() {
   // follow-up: posts restored focus, legal pages did not).
   const restoreLegalRef = useRef<string | null>(null);
   const [commentSent, setCommentSent] = useState(false);
+  // Phase Q R1 — comment submit: a sending guard (the in-flight guard
+  // in lib/api, so a second click cannot fire a second POST) and a
+  // failure state with retry — the form stays mounted and the input is
+  // preserved, so a failed comment is never silent.
+  const [commentSending, setCommentSending] = useState(false);
+  const [commentError, setCommentError] = useState(false);
+  const commentGuardRef = useRef(createInFlightGuard());
   const [enquiry, setEnquiry] = useState<{ sending: boolean; reference: string; error: string; noApi: boolean; name: string }>({ sending: false, reference: '', error: '', noApi: false, name: '' });
   const [lookup, setLookup] = useState<{ checking: boolean; result: string; error: string }>({ checking: false, result: '', error: '' });
 
@@ -1117,10 +1140,12 @@ export default function App() {
   }, []);
   useEffect(() => {
     if (!apiUrl) return;
-    fetch(apiUrl + '/v1/public/posts').then((r) => {
-      if (!r.ok) throw Error('posts failed');
-      return r.json();
-    }).then((d) => setPosts(d.items || [])).catch(() => setPostsFailed(true));
+    // Phase Q R1 — every call goes through fetchJson (lib/api): a 10 s
+    // timeout, so a cold API cannot leave the notes loading forever.
+    fetchJson(apiUrl + '/v1/public/posts', { timeoutMs: TIMEOUTS.postsMs }).then((d) => {
+      const data = d as { items?: Post[] };
+      setPosts(data.items || []);
+    }).catch(() => setPostsFailed(true));
   }, []);
 
   const link = portal + '/?lang=' + lang;
@@ -1187,17 +1212,24 @@ export default function App() {
   }
 
   async function openPostDetail(slug: string) {
-    if (!apiUrl) return;
+    if (!apiUrl || postDetailLoading) return;
+    // Phase Q R1 — its own loading state (the list stays visible under
+    // it) and its own failure flag (postDetailFailed, never postsFailed).
+    setPostDetailLoading(true);
+    setPostDetailFailed(false);
     try {
-      const r = await fetch(apiUrl + '/v1/public/posts/' + slug);
-      if (!r.ok) throw Error('post failed');
-      const d = await r.json();
+      const d = await fetchJson(apiUrl + '/v1/public/posts/' + slug, { timeoutMs: TIMEOUTS.postDetailMs }) as { post: Post; comments?: Comment[] };
       setVtSlug(slug);
       transitionView(() => {
         setOpenPost({ post: d.post, comments: d.comments || [] });
         setCommentSent(false);
+        setCommentError(false);
       });
-    } catch { setPostsFailed(true); }
+    } catch {
+      setPostDetailFailed(true);
+    } finally {
+      setPostDetailLoading(false);
+    }
   }
 
   function closePostDetail() {
@@ -1209,14 +1241,25 @@ export default function App() {
   async function submitComment(e: FormEvent<HTMLFormElement>, slug: string) {
     e.preventDefault();
     if (!apiUrl || !openPost) return;
+    // Phase Q R1 — the in-flight guard drops a second submit while one
+    // is running (no double POST); the button is disabled too.
+    if (!commentGuardRef.current.tryStart()) return;
     const fd = new FormData(e.currentTarget);
     const body = { authorName: String(fd.get('authorName') || ''), authorBusiness: String(fd.get('authorBusiness') || ''), body: String(fd.get('body') || ''), website: '' };
+    setCommentSending(true);
+    setCommentError(false);
     try {
-      const r = await fetch(apiUrl + '/v1/public/posts/' + slug + '/comments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      if (!r.ok) throw Error('comment failed');
+      await fetchJson(apiUrl + '/v1/public/posts/' + slug + '/comments', { method: 'POST', body, timeoutMs: TIMEOUTS.commentSubmitMs });
       setCommentSent(true);
       e.currentTarget.reset();
-    } catch { setCommentSent(false); }
+    } catch {
+      // The form stays mounted with the input preserved, and the error
+      // UI below offers a retry — a failed comment is never silent.
+      setCommentError(true);
+    } finally {
+      commentGuardRef.current.finish();
+      setCommentSending(false);
+    }
   }
 
   async function submitEnquiry(e: FormEvent<HTMLFormElement>) {
@@ -1244,12 +1287,15 @@ export default function App() {
     const body = { name: nameTrimmed, business: sectorValue === 'other' ? 'غير محدد' : sectorLabel.ar[sectorValue], phone, sector: sectorValue, message: messageRaw.trim() || 'طلب من الموقع — بدون تفاصيل إضافية.', website: '' };
     setEnquiry({ sending: true, reference: '', error: '', noApi: false, name: nameTrimmed });
     try {
-      const r = await fetch(apiUrl + '/v1/public/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      if (!r.ok) throw Error('enquiry failed');
-      const d = await r.json();
+      const d = await fetchJson(apiUrl + '/v1/public/leads', { method: 'POST', body, timeoutMs: TIMEOUTS.enquirySubmitMs }) as { reference?: string };
       setEnquiry({ sending: false, reference: d.reference || '', error: '', noApi: false, name: nameTrimmed });
       e.currentTarget.reset();
-    } catch { setEnquiry({ sending: false, reference: '', error: 'failed', noApi: false, name: nameTrimmed }); }
+    } catch (err) {
+      // Phase Q R1 — a timeout is its own error state (the visitor is
+      // told the send took too long, with the WhatsApp escape hatch),
+      // never an endless "جارٍ الإرسال…".
+      setEnquiry({ sending: false, reference: '', error: err instanceof ApiError && err.kind === 'timeout' ? 'timeout' : 'failed', noApi: false, name: nameTrimmed });
+    }
   }
 
   async function submitLookup(e: FormEvent<HTMLFormElement>) {
@@ -1260,15 +1306,22 @@ export default function App() {
     // Normalised the same way as the enquiry phone, so a visitor who
     // submitted as +20… finds their enquiry by typing 01… (and vice
     // versa); the API matches the stored phone exactly.
-    const phone = normalizeEgyptianPhone(String(fd.get('phone') || '')) || String(fd.get('phone') || '').trim();
+    // Phase Q R1 — client-side format validation first: a number that
+    // cannot be an Egyptian mobile says "check the number format"
+    // instead of reading as "not found".
+    const phone = normalizeEgyptianPhone(String(fd.get('phone') || ''));
+    if (!phone) { setLookup({ checking: false, result: '', error: 'format' }); return; }
     setLookup({ checking: true, result: '', error: '' });
     try {
-      const r = await fetch(apiUrl + '/v1/public/leads/' + encodeURIComponent(reference) + '?phone=' + encodeURIComponent(phone));
-      if (r.status === 404) { setLookup({ checking: false, result: '', error: 'notfound' }); return; }
-      if (!r.ok) throw Error('lookup failed');
-      const d = await r.json();
+      const d = await fetchJson(apiUrl + '/v1/public/leads/' + encodeURIComponent(reference) + '?phone=' + encodeURIComponent(phone), { timeoutMs: TIMEOUTS.lookupMs }) as { status: string };
       setLookup({ checking: false, result: statusText(c, d.status), error: '' });
-    } catch { setLookup({ checking: false, result: '', error: 'failed' }); }
+    } catch (err) {
+      // fetchJson throws the HTTP status through ApiError, so the 404
+      // "not found" branch survives the helper; a timeout is its own
+      // error state, like the enquiry's.
+      if (err instanceof ApiError && err.status === 404) { setLookup({ checking: false, result: '', error: 'notfound' }); return; }
+      setLookup({ checking: false, result: '', error: err instanceof ApiError && err.kind === 'timeout' ? 'timeout' : 'failed' });
+    }
   }
 
   return (
@@ -1328,7 +1381,8 @@ export default function App() {
                 <label>{c.commentBusiness}<input name="authorBusiness" maxLength={120} /></label>
                 <label>{c.commentBody}<textarea name="body" minLength={2} maxLength={1000} rows={4} required /></label>
                 <p className="quiet">{c.commentHint}</p>
-                <button className="primary">{c.commentSend}</button>
+                <button disabled={commentSending} className="primary">{commentSending ? c.commentSending : c.commentSend}</button>
+                {commentError ? <p role="alert">{c.commentFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
               </form>
             )}
           </section>
@@ -1744,10 +1798,28 @@ export default function App() {
                   <h3 style={{ viewTransitionName: vtSlug === p.slug ? 'note-title' : undefined }}>{p.title}</h3>
                   <p>{p.body.slice(0, 160)}{p.body.length > 160 ? '…' : ''}</p>
                   {p.publishedAt ? <p className="post-date"><time dateTime={p.publishedAt}>{new Date(p.publishedAt).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time></p> : null}
-                  <button className="plain" data-post-slug={p.slug} onClick={() => void openPostDetail(p.slug)}>{c.readMore}<span aria-hidden> ↗</span></button>
+                  <button className="plain" data-post-slug={p.slug} disabled={postDetailLoading} onClick={() => void openPostDetail(p.slug)}>{c.readMore}<span aria-hidden> ↗</span></button>
                 </article>
               ))}</div>
             )}
+            {/* Phase Q R1 — the detail open's own states: a loading line
+                (the list stays visible underneath) and a failure alert
+                that names the note, never the list. */}
+            {postDetailLoading ? (
+              <div className="notes-state" role="status">
+                <span className="eyes-loader" aria-hidden="true"><span /><span /></span>
+                <p>{c.postDetailLoading}</p>
+              </div>
+            ) : null}
+            {postDetailFailed ? (
+              <div className="notes-state" role="alert">
+                <div className="notes-state-mascot"><Mascot state="oops" /></div>
+                <div>
+                  <p>{c.postDetailFailed}</p>
+                  <p><a href={whatsapp}>{c.whatsappLabel} · <span dir="ltr">{whatsappNumber}</span></a></p>
+                </div>
+              </div>
+            ) : null}
           </section>
 
           {/* Slice 12 — FAQ rewritten, unspoken questions first (DESIGN.md
@@ -1855,7 +1927,8 @@ export default function App() {
                   </div>
                   <p className="enquiry-reply">{c.enquiryReply}</p>
                   <p className="enquiry-whatsapp">{c.enquiryWhatsAppInstead} <a href={whatsappEnquiry}>{c.whatsappLabel} · <span dir="ltr">{whatsappNumber}</span></a></p>
-                  {enquiry.error ? <p role="alert">{c.enquiryFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
+                  {enquiry.error === 'timeout' ? <p role="alert">{c.enquiryTimeout} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
+                  {enquiry.error === 'failed' ? <p role="alert">{c.enquiryFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
                 </form>
               )}
 
@@ -1866,7 +1939,9 @@ export default function App() {
                 <button disabled={lookup.checking} className="secondary">{lookup.checking ? c.lookupChecking : c.lookupButton}</button>
               </form>
               {lookup.result ? <p role="status">{lookup.result}</p> : null}
+              {lookup.error === 'format' ? <p role="alert">{c.lookupFormat} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
               {lookup.error === 'notfound' ? <p role="alert">{c.lookupNotFound} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
+              {lookup.error === 'timeout' ? <p role="alert">{c.lookupTimeout} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
               {lookup.error === 'failed' ? <p role="alert">{c.lookupFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
             </div>
 

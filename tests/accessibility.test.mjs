@@ -148,7 +148,7 @@ test('mobile menu: CSS hides the desktop nav and shows the button below 880px', 
   assert.ok(css.includes('.mobile-menu{position:absolute;top:100%;inset-inline:0;z-index:20;'), 'the panel must drop down from the header');
   assert.ok(css.includes('.mobile-menu a{display:flex;align-items:center;min-height:44px;'), 'menu links must be 44px-tall rows');
   assert.ok(css.includes('.nav-actions .small-button{display:none}'), 'the workspace link must hide from the bar below 880px (it lives in the menu)');
-  assert.ok(css.includes('.nav{position:relative}'), 'the header must anchor the absolutely-positioned panel');
+  assert.ok(css.includes('.nav{position:sticky;top:0}'), 'the header must anchor the absolutely-positioned panel (sticky is a positioned ancestor, and the header is sticky per DESIGN §4.1.0)');
   // The hamburger becomes an x while open; the bars are decoration.
   assert.ok(css.includes('.menu-button[aria-expanded="true"] .menu-icon span:nth-child(2){opacity:0}'), 'the open button must show an x');
   assert.ok(app.includes('<span className="menu-icon" aria-hidden="true">'), 'the hamburger icon must be hidden from assistive tech');

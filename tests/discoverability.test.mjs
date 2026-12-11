@@ -42,7 +42,7 @@ test('CSP /demos/** rule is last in the marketing headers array', () => {
   // must not.
   for (const rule of marketing.headers.slice(0, -1)) {
     const csp = rule.headers.find((h) => h.key === 'Content-Security-Policy').value;
-    assert.ok(csp.includes('sha256-R9Lf707vgVklgxLrZ8zLDNTiXn8nM5EA1p8AF9eIXEk='), `strict rule ${rule.source} lost the inline-script hash`);
+    assert.ok(csp.includes('sha256-Vnk8QkSShy8jV3Hw1hFXez6Ip7NtJ2fZCFMGUsMVusI='), `strict rule ${rule.source} lost the inline-script hash`);
   }
   assert.ok(!lastCsp.includes('sha256-'), 'demos CSP rule must not carry the inline-script hash');
 });

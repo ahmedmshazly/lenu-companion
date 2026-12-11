@@ -15,7 +15,11 @@
 .wrap{max-width:1280px;margin:auto;padding-inline:clamp(20px,5vw,76px)}
 
 /* --- Nav --- */
-.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:91px;border-bottom:1px solid var(--color-line)}
+/* Phase Q R1 — sticky per DESIGN §4.1.0: the header stays put so the
+ * WhatsApp CTA / nav are reachable on a long page. It needs its own
+ * background (it used to rely on the page behind it) and a z-index so
+ * page content cannot scroll over it. */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:91px;border-bottom:1px solid var(--color-line);position:sticky;top:0;z-index:10;background:var(--color-surface-warm)}
 .nav img{display:block}
 .nav nav,.nav-actions,.actions{display:flex;gap:22px;align-items:center}
 .nav nav{font-size:14px;font-weight:600}
@@ -577,9 +581,8 @@ details p{color:var(--color-text-muted)}
  * §4.2): 96px = the 64px rhythm token + 32px, above the 91px desktop
  * header (72px on phones). This replaces the notes/founder-only rule:
  * an anchor jump or a menu navigation must never land a focused
- * heading under the header. (The header itself is not position:sticky
- * in the shipped CSS — DESIGN.md §4.1.0 says sticky; flagged for
- * Phase Q — the margin is harmless either way.) */
+ * heading under the header. The header is position:sticky (DESIGN.md
+ * §4.1.0, Phase Q R1) at both widths, so the 96px margin clears it. */
 main [id]{scroll-margin-top:calc(var(--space-8) + var(--space-6))}
 /* The two section classes keep their own rule (same value) so the
  * class-coverage test still finds a `.notes` / `.founder` selector —
@@ -637,7 +640,9 @@ main [id]{scroll-margin-top:calc(var(--space-8) + var(--space-6))}
  * The desktop nav is display:none below 880px (see the 880px block near
  * the top of this file); the menu button is the reverse — display:none
  * on desktop, a 44×44 button in the bar on phones. The panel drops down
- * from the header (which is position:relative below 880px), edge to
+ * from the header (which stays position:sticky below 880px — sticky is
+ * a positioned ancestor, so it still anchors the absolute panel — and
+ * keeps the header reachable on phones), edge to
  * edge, with the same horizontal padding as .wrap; its links are
  * 44px-tall rows in lede size. The workspace link hides from the bar
  * below 880px (it lives in the menu instead); the language switch stays
@@ -650,7 +655,7 @@ main [id]{scroll-margin-top:calc(var(--space-8) + var(--space-6))}
 .menu-button{display:none}
 .footer-motion{border:1px solid var(--color-line);border-radius:12px;padding:10px 16px;background:transparent;color:var(--color-text-ink);font-weight:650;cursor:pointer;min-height:44px;min-width:44px}
 @media(max-width:880px){
-  .nav{position:relative}
+  .nav{position:sticky;top:0}
   .nav-actions .small-button{display:none}
   .menu-button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;min-width:44px;padding:0;border:1px solid var(--color-line);border-radius:12px;background:transparent;cursor:pointer}
   .menu-icon{display:grid;gap:5px;width:20px}
