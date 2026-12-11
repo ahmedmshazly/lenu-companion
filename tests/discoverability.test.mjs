@@ -16,6 +16,7 @@ const PUBLIC = join(ROOT, 'apps/marketing/public');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const faqSection = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founderSection = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
+const contactSection = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
 const demosSection = readFileSync(join(SRC, 'components/DemosSection.tsx'), 'utf8');
 const servicesSection = readFileSync(join(SRC, 'components/ServicesSection.tsx'), 'utf8');
 const workSection = readFileSync(join(SRC, 'components/WorkSection.tsx'), 'utf8');
@@ -260,7 +261,10 @@ test('brand film is cut: no film block, no video, no poster reference', () => {
   const homeMain = app.indexOf('<main id="main"');
   // (App.tsx split step 7: the founder section lives in its component
   // now — expand the mount so the position check still sees the section.)
-  const home = app.slice(homeMain).replace('<FounderSection c={c} onOpenKigaliFaq={openKigaliFaq} />', founderSection);
+  const home = app.slice(homeMain).replace('<FounderSection c={c} onOpenKigaliFaq={openKigaliFaq} />', founderSection)
+    // (App.tsx split step 14: the contact section lives in ContactSection.tsx now —
+    // expand the mount so the position check still sees the section.)
+    .replace('<ContactSection c={c} lang={lang} whatsapp={whatsapp} whatsappNumber={whatsappNumber} email={email} emailHref={emailHref} link={link} enquiry={enquiry} enquiryErrors={enquiryErrors} enquiryFocus={enquiryFocus} enquiryMascotState={enquiryMascotState} enquirySuccessRef={enquirySuccessRef} lookup={lookup} onEnquiryFocus={handleEnquiryFocus} onEnquiryBlur={handleEnquiryBlur} onBlurEnquiryField={blurEnquiryField} onClearEnquiryFieldError={clearEnquiryFieldError} onSubmitEnquiry={submitEnquiry} onSubmitLookup={submitLookup} />', contactSection);
   const contactStart = home.indexOf('<section id="contact"');
   assert.ok(contactStart > 0, 'contact section not found');
   const contactEnd = home.indexOf('</section>', contactStart);

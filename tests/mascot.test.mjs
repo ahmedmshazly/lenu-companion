@@ -115,7 +115,11 @@ test('the hero choreographs the mascot: greet → follow → sleepy (parent-owne
   // only renders the state it is given. The old static
   // <Mascot state="greet" /> is gone — a static greet can never reach
   // follow or sleepy.
-  assert.ok(app.includes("import Mascot, { type MascotState } from './components/Mascot'"), 'App.tsx does not import Mascot + MascotState');
+  // (App.tsx split step 14: App.tsx no longer renders Mascot itself —
+  // the hero renders it in HeroSection.tsx and the enquiry in
+  // ContactSection.tsx; App.tsx keeps the MascotState type for the
+  // parent-owned hero + enquiry mascot states.)
+  assert.ok(app.includes("import { type MascotState } from './components/Mascot'"), 'App.tsx does not import the MascotState type');
   assert.ok(app.includes("useState<MascotState>('greet')"), 'hero does not start the mascot in greet');
   // (App.tsx split step 8: the hero JSX lives in
   // components/HeroSection.tsx now — the mascot render assertion reads

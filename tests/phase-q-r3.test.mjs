@@ -34,6 +34,7 @@ const workSection = readFileSync(join(SRC, 'components/WorkSection.tsx'), 'utf8'
 const processSection = readFileSync(join(SRC, 'components/ProcessSection.tsx'), 'utf8');
 const pricingSection = readFileSync(join(SRC, 'components/PricingSection.tsx'), 'utf8');
 const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
+const contactSection = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const mascot = readFileSync(join(SRC, 'components/Mascot.tsx'), 'utf8');
@@ -181,7 +182,7 @@ test('reveal coverage: every home section + breathing zones + footer reveal; her
   // App.tsx split step 9: same for the demos section.
   // App.tsx split step 10: same for the services section.
   // App.tsx split step 11: same for the work + process sections.)
-  const sections = app + hero + pain + demos + services + faq + founder + workSection + processSection + pricingSection + notesSection;
+  const sections = app + hero + pain + demos + services + faq + founder + workSection + processSection + pricingSection + notesSection + contactSection;
   const sectionTag = (id) => {
     const m = sections.match(new RegExp(`<section[^>]*id="${id}"[^>]*>`));
     assert.ok(m, `section #${id} not found`);

@@ -17,6 +17,7 @@ import { ApiError, TIMEOUTS, createInFlightGuard, fetchJson } from '../apps/mark
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const contact = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
 const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const indexHtml = readFileSync(join(ROOT, 'apps/marketing/index.html'), 'utf8');
@@ -195,9 +196,9 @@ test('wiring: timeout + format error states exist in copy (both languages) and r
   for (const key of ['enquiryTimeout', 'lookupTimeout', 'lookupFormat', 'postDetailLoading', 'postDetailFailed', 'commentSending', 'commentFailed']) {
     assert.equal((copySrc.match(new RegExp(`${key}: '`, 'g')) || []).length, 2, `copy key ${key} must exist in both languages`);
   }
-  assert.ok(app.includes("{enquiry.error === 'timeout' ? <p role=\"alert\">{c.enquiryTimeout} <a href={whatsapp}>"), 'enquiry timeout state missing');
-  assert.ok(app.includes("{lookup.error === 'format' ? <p role=\"alert\">{c.lookupFormat} <a href={whatsapp}>"), 'lookup format state missing');
-  assert.ok(app.includes("{lookup.error === 'timeout' ? <p role=\"alert\">{c.lookupTimeout} <a href={whatsapp}>"), 'lookup timeout state missing');
+  assert.ok(contact.includes("{enquiry.error === 'timeout' ? <p role=\"alert\">{c.enquiryTimeout} <a href={whatsapp}>"), 'enquiry timeout state missing');
+  assert.ok(contact.includes("{lookup.error === 'format' ? <p role=\"alert\">{c.lookupFormat} <a href={whatsapp}>"), 'lookup format state missing');
+  assert.ok(contact.includes("{lookup.error === 'timeout' ? <p role=\"alert\">{c.lookupTimeout} <a href={whatsapp}>"), 'lookup timeout state missing');
   assert.ok(app.includes("error: 'format'"), 'lookup never sets the format error');
   // Lookup validation happens before any network call.
   const lookupStart = app.indexOf('async function submitLookup');

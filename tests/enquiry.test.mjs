@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const contact = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const sectorsSrc = readFileSync(join(SRC, 'lib/sectors.ts'), 'utf8');
 const componentsCss = readFileSync(join(SRC, 'components.css'), 'utf8');
@@ -31,7 +32,7 @@ function fnBody(src, start) {
 
 test('the form has exactly the design’s four fields — business and budget are gone', () => {
   for (const f of ['name="name"', 'name="phone"', 'name="sector"', 'name="message"']) {
-    assert.ok(app.includes(f), `enquiry form is missing field ${f}`);
+    assert.ok(contact.includes(f), `enquiry form is missing field ${f}`);
   }
   assert.ok(!app.includes('name="business"'), 'old business-name field still in App.tsx');
   assert.ok(!app.includes('name="budget"'), 'old budget field still in App.tsx');
@@ -43,7 +44,7 @@ test('the form has exactly the design’s four fields — business and budget ar
   // sectors plus `other`). A sector must never exist in the demos and be
   // missing from the form.
   assert.ok(sectorsSrc.includes('const enquirySectors = sectors;'), 'sector dropdown is not the shared API sector list');
-  assert.ok(app.includes('enquirySectors.map((s)'), 'sector select does not use enquirySectors');
+  assert.ok(contact.includes('enquirySectors.map((s)'), 'sector select does not use enquirySectors');
   for (const s of ['clinic', 'lab', 'furniture', 'education', 'real-estate', 'automotive', 'hotel', 'retail', 'gym', 'travel', 'pharmacy', 'restaurant', 'wedding', 'car-rental', 'printing']) {
     assert.ok(sectorsSrc.includes(`'${s}'`), `demo sector missing from the sector list: ${s}`);
   }
@@ -52,9 +53,9 @@ test('the form has exactly the design’s four fields — business and budget ar
 
 test('validation runs on blur, in عامية, and never wipes input on error', () => {
   assert.ok(app.includes('blurEnquiryField'), 'no blur-validation handler');
-  assert.ok(app.includes("onBlur={(e) => blurEnquiryField('name', e.currentTarget.value)}"), 'name field has no blur validation');
-  assert.ok(app.includes("onBlur={(e) => blurEnquiryField('phone', e.currentTarget.value)}"), 'phone field has no blur validation');
-  assert.ok(app.includes('noValidate'), 'form does not disable native validation (native bubbles would replace the عامية errors)');
+  assert.ok(contact.includes("onBlur={(e) => onBlurEnquiryField('name', e.currentTarget.value)}"), 'name field has no blur validation');
+  assert.ok(contact.includes("onBlur={(e) => onBlurEnquiryField('phone', e.currentTarget.value)}"), 'phone field has no blur validation');
+  assert.ok(contact.includes('noValidate'), 'form does not disable native validation (native bubbles would replace the عامية errors)');
   // Inline errors name the problem and the fix, in the visitor's words.
   assert.ok(copySrc.includes("enquiryNameError: 'اكتب اسمك عشان نعرف نرد عليك باسمك.'"), 'Arabic name error is not the design’s copy');
   assert.ok(copySrc.includes("enquiryPhoneError: 'الرقم ده شكله ناقص — اكتب رقم موبايل مصري 11 رقم، زي 01xxxxxxxxx.'"), 'Arabic phone error is not the design’s copy');
@@ -63,16 +64,16 @@ test('validation runs on blur, in عامية, and never wipes input on error', (
   // validation, no aria-invalid on the textarea — a short message is
   // accepted, never an error.
   assert.ok(!app.includes('enquiryMessageError') && !copySrc.includes('enquiryMessageError'), 'message error key still present');
-  assert.ok(!app.includes("blurEnquiryField('message'"), 'message field still has blur validation');
-  assert.ok(!app.includes("enquiryErrors.message"), 'message field still carries an error state');
+  assert.ok(!contact.includes("onBlurEnquiryField('message'"), 'message field still has blur validation');
+  assert.ok(!contact.includes("enquiryErrors.message"), 'message field still carries an error state');
   // The form is reset only after a successful submit — never on error.
   const submit = fnBody(app, 'async function submitEnquiry');
   assert.equal((submit.match(/\.reset\(\)/g) || []).length, 1, 'submitEnquiry must reset exactly once (on success)');
   const catchBlock = submit.slice(submit.indexOf('} catch {'));
   assert.ok(!catchBlock.includes('.reset()'), 'submitEnquiry resets the form on failure');
   // Errors are tied to their fields for assistive tech.
-  assert.ok(app.includes('aria-invalid={enquiryErrors.name'), 'name field has no aria-invalid');
-  assert.ok(app.includes('aria-describedby={enquiryErrors.phone'), 'phone field has no aria-describedby');
+  assert.ok(contact.includes('aria-invalid={enquiryErrors.name'), 'name field has no aria-invalid');
+  assert.ok(contact.includes('aria-describedby={enquiryErrors.phone'), 'phone field has no aria-describedby');
 });
 
 test('phone is validated as an Egyptian mobile — 11 digits starting 01', () => {
@@ -83,17 +84,17 @@ test('phone is validated as an Egyptian mobile — 11 digits starting 01', () =>
   assert.ok(phone.includes("local.startsWith('+20')"), '+20 spelling is not normalised to 01…');
   assert.ok(phone.includes("local.startsWith('0020')"), '0020 spelling is not normalised to 01…');
   assert.ok(phone.includes('٠-٩'), 'Arabic-Indic digits are not normalised to 01…');
-  assert.ok(app.includes('inputMode="tel"'), 'phone field does not open the numeric keypad');
-  assert.ok(app.includes('enquiryPhoneError'), 'phone error key missing');
+  assert.ok(contact.includes('inputMode="tel"'), 'phone field does not open the numeric keypad');
+  assert.ok(contact.includes('enquiryPhoneError'), 'phone error key missing');
 });
 
 test('the WhatsApp escape hatch is on the form, the success state, and every error state', () => {
   assert.ok(copySrc.includes("enquiryWhatsAppInstead: 'أو ابعت لنا على واتساب على طول:'"), 'Arabic escape-hatch line missing');
   assert.ok(copySrc.includes("enquiryWhatsAppInstead: 'Or message us on WhatsApp instead:'"), 'English escape-hatch line missing');
-  assert.ok(app.includes('<p className="enquiry-whatsapp">{c.enquiryWhatsAppInstead}'), 'escape hatch is not rendered on the form');
-  assert.ok(app.includes('whatsappEnquiry'), 'pre-filled WhatsApp link (visitor sends it themself) missing');
+  assert.ok(contact.includes('<p className="enquiry-whatsapp">{c.enquiryWhatsAppInstead}'), 'escape hatch is not rendered on the form');
+  assert.ok(contact.includes('whatsappEnquiry'), 'pre-filled WhatsApp link (visitor sends it themself) missing');
   // Success repeats the WhatsApp link, next to the reference.
-  const success = app.slice(app.indexOf('enquiry-success" role="status"'), app.indexOf('enquiry-success" role="status"') + 800);
+  const success = contact.slice(contact.indexOf('enquiry-success" role="status"'), contact.indexOf('enquiry-success" role="status"') + 800);
   assert.ok(success.includes('href={whatsapp}'), 'success state does not repeat the WhatsApp link');
   // Send failure names WhatsApp with the number and links to it — both
   // the generic failure and the timeout state (Phase Q R1).
@@ -101,23 +102,23 @@ test('the WhatsApp escape hatch is on the form, the success state, and every err
   // 01154684553); the old 01554684553 was a wrong number in the copy.
   assert.ok(copySrc.includes('01154684553'), 'failure copy does not carry the WhatsApp number');
   assert.ok(!copySrc.includes('01554684553'), 'failure copy still carries the wrong WhatsApp number 01554684553');
-  assert.ok(app.includes("{enquiry.error === 'failed' ? <p role=\"alert\">{c.enquiryFailed} <a href={whatsapp}>"), 'failure state has no WhatsApp link');
-  assert.ok(app.includes("{enquiry.error === 'timeout' ? <p role=\"alert\">{c.enquiryTimeout} <a href={whatsapp}>"), 'timeout state has no WhatsApp link');
+  assert.ok(contact.includes("{enquiry.error === 'failed' ? <p role=\"alert\">{c.enquiryFailed} <a href={whatsapp}>"), 'failure state has no WhatsApp link');
+  assert.ok(contact.includes("{enquiry.error === 'timeout' ? <p role=\"alert\">{c.enquiryTimeout} <a href={whatsapp}>"), 'timeout state has no WhatsApp link');
   // Phase Q leftover (PLAN.md §5) — the 429 and 400 states are WhatsApp
   // escape hatches too: a rate-limited visitor is sent to WhatsApp now,
   // not left retrying a limit that will fail again.
-  assert.ok(app.includes("{enquiry.error === 'ratelimited' ? <p role=\"alert\">{c.enquiryRateLimited} <a href={whatsapp}>"), 'rate-limited state has no WhatsApp link');
-  assert.ok(app.includes("{enquiry.error === 'invalid' ? <p role=\"alert\">{c.enquiryInvalid} <a href={whatsapp}>"), 'invalid-details state has no WhatsApp link');
+  assert.ok(contact.includes("{enquiry.error === 'ratelimited' ? <p role=\"alert\">{c.enquiryRateLimited} <a href={whatsapp}>"), 'rate-limited state has no WhatsApp link');
+  assert.ok(contact.includes("{enquiry.error === 'invalid' ? <p role=\"alert\">{c.enquiryInvalid} <a href={whatsapp}>"), 'invalid-details state has no WhatsApp link');
   // No-API is a WhatsApp card, not a paragraph.
-  assert.ok(app.includes('className="enquiry-noapi"'), 'no-API WhatsApp card missing');
-  assert.ok(app.includes('href={whatsappEnquiry}>{c.whatsappLabel}'), 'no-API card has no WhatsApp button');
+  assert.ok(contact.includes('className="enquiry-noapi"'), 'no-API WhatsApp card missing');
+  assert.ok(contact.includes('href={whatsappEnquiry}>{c.whatsappLabel}'), 'no-API card has no WhatsApp button');
   // Lookup errors point to WhatsApp too.
-  assert.ok(app.includes("{lookup.error === 'notfound' ? <p role=\"alert\">{c.lookupNotFound} <a href={whatsapp}>"), 'lookup not-found has no WhatsApp link');
-  assert.ok(app.includes("{lookup.error === 'failed' ? <p role=\"alert\">{c.lookupFailed} <a href={whatsapp}>"), 'lookup failed has no WhatsApp link');
-  assert.ok(app.includes("{lookup.error === 'ratelimited' ? <p role=\"alert\">{c.lookupRateLimited} <a href={whatsapp}>"), 'lookup rate-limited has no WhatsApp link');
+  assert.ok(contact.includes("{lookup.error === 'notfound' ? <p role=\"alert\">{c.lookupNotFound} <a href={whatsapp}>"), 'lookup not-found has no WhatsApp link');
+  assert.ok(contact.includes("{lookup.error === 'failed' ? <p role=\"alert\">{c.lookupFailed} <a href={whatsapp}>"), 'lookup failed has no WhatsApp link');
+  assert.ok(contact.includes("{lookup.error === 'ratelimited' ? <p role=\"alert\">{c.lookupRateLimited} <a href={whatsapp}>"), 'lookup rate-limited has no WhatsApp link');
   // The reference is never put into a WhatsApp message (needs Ahmed's
   // explicit approval for that specific message — not given here).
-  const prefill = app.slice(app.indexOf('const whatsappEnquiry ='), app.indexOf('const whatsappEnquiry =') + 300);
+  const prefill = contact.slice(contact.indexOf('const whatsappEnquiry ='), contact.indexOf('const whatsappEnquiry =') + 300);
   assert.ok(!/reference|LN-/.test(prefill), 'prefilled WhatsApp text mentions a reference');
 });
 
@@ -148,9 +149,9 @@ test('429 and 400 branch into their own error states — never the generic “co
   assert.ok(copySrc.includes("lookupRateLimited: 'بتدور كتير في وقت قصير — استنى شوية وحاول تاني، أو كلّمنا على واتساب.'"), 'Arabic lookup rate-limit copy missing or changed');
   assert.ok(copySrc.includes("lookupRateLimited: 'Too many checks in a short time — wait a little and try again, or message us on WhatsApp.'"), 'English lookup rate-limit copy missing or changed');
   // The new states render as role="alert" like the other error states.
-  assert.ok(app.includes("{enquiry.error === 'ratelimited' ? <p role=\"alert\">{c.enquiryRateLimited}"), 'ratelimited enquiry state is not rendered');
-  assert.ok(app.includes("{enquiry.error === 'invalid' ? <p role=\"alert\">{c.enquiryInvalid}"), 'invalid enquiry state is not rendered');
-  assert.ok(app.includes("{lookup.error === 'ratelimited' ? <p role=\"alert\">{c.lookupRateLimited}"), 'ratelimited lookup state is not rendered');
+  assert.ok(contact.includes("{enquiry.error === 'ratelimited' ? <p role=\"alert\">{c.enquiryRateLimited}"), 'ratelimited enquiry state is not rendered');
+  assert.ok(contact.includes("{enquiry.error === 'invalid' ? <p role=\"alert\">{c.enquiryInvalid}"), 'invalid enquiry state is not rendered');
+  assert.ok(contact.includes("{lookup.error === 'ratelimited' ? <p role=\"alert\">{c.lookupRateLimited}"), 'ratelimited lookup state is not rendered');
 });
 
 test('lookup has its own no-API state — never the generic “could not check” failure', () => {
@@ -163,7 +164,7 @@ test('lookup has its own no-API state — never the generic “could not check�
   assert.ok(!lookup.includes("if (!apiUrl) { setLookup({ checking: false, result: '', error: 'failed' }); return; }"), 'lookup still collapses unconfigured API into failed');
   assert.ok(copySrc.includes("lookupNoApi: 'Status checks aren’t available right now — message us on WhatsApp right away with your reference number.'"), 'English lookup no-API copy missing or changed');
   assert.ok(copySrc.includes("lookupNoApi: 'متابعة الحالة مش شغالة دلوقتي — ابعت لنا على واتساب على طول، وقولنا رقم المرجع.'"), 'Arabic lookup no-API copy missing or changed');
-  assert.ok(app.includes("{lookup.error === 'noapi' ? <p role=\"alert\">{c.lookupNoApi} <a href={whatsapp}>"), 'no-API lookup state is not rendered with a WhatsApp link');
+  assert.ok(contact.includes("{lookup.error === 'noapi' ? <p role=\"alert\">{c.lookupNoApi} <a href={whatsapp}>"), 'no-API lookup state is not rendered with a WhatsApp link');
 });
 
 test('comment submit 429 and 400 branch into their own error states — never the generic “connection weak” failure', () => {
@@ -217,8 +218,8 @@ test('the reply promise is the published one (2 working days) — the design’s
 });
 
 test('the mascot is wired into the enquiry flow — focus / delight / oops', () => {
-  assert.ok(app.includes('<Mascot state={enquiryMascotState}'), 'enquiry does not render the mascot with the parent-owned state');
-  assert.ok(app.includes("lookAt={enquiryMascotState === 'focus' ? enquiryFocus : null}"), 'mascot is not given lookAt in focus state');
+  assert.ok(contact.includes('<Mascot state={enquiryMascotState}'), 'enquiry does not render the mascot with the parent-owned state');
+  assert.ok(contact.includes("lookAt={enquiryMascotState === 'focus' ? enquiryFocus : null}"), 'mascot is not given lookAt in focus state');
   assert.ok(app.includes("enquiry.reference || lookup.result ? 'delight'"), 'mascot does not show delight on success');
   assert.ok(app.includes("enquiryHasError ? 'oops'"), 'mascot does not show oops on error');
   assert.ok(app.includes("enquiryFocus ? 'focus' : 'follow'"), 'mascot does not show focus while a field has focus');
@@ -227,7 +228,7 @@ test('the mascot is wired into the enquiry flow — focus / delight / oops', () 
   assert.ok(app.includes('r.right - r.width / 6'), 'focus aim does not use the inline-start third in RTL');
   assert.ok(app.includes('r.left + r.width / 6'), 'focus aim does not use the inline-start third in LTR');
   // The mascot sits in the flow next to the heading — never overlapping.
-  assert.ok(app.includes('<div className="enquiry-mascot">'), 'enquiry mascot container missing');
+  assert.ok(contact.includes('<div className="enquiry-mascot">'), 'enquiry mascot container missing');
   assert.ok(componentsCss.includes('.enquiry-mascot{width:72px'), 'enquiry mascot has no small in-flow size rule');
 });
 
@@ -277,7 +278,7 @@ test('on success, focus moves to the success panel — the form unmounts, so foc
   // success panel is the focus target (tabIndex -1, same discipline as
   // the Slice 12 view-change focus on the post/legal headings).
   assert.ok(app.includes('const enquirySuccessRef = useRef<HTMLDivElement | null>(null);'), 'no enquirySuccessRef declared');
-  assert.ok(app.includes('<div className="enquiry-success" role="status" ref={enquirySuccessRef} tabIndex={-1}>'), 'success panel is not a tabIndex -1 focus target');
+  assert.ok(contact.includes('<div className="enquiry-success" role="status" ref={enquirySuccessRef} tabIndex={-1}>'), 'success panel is not a tabIndex -1 focus target');
   assert.ok(app.includes('enquirySuccessRef.current?.focus()'), 'nothing focuses the success panel');
   // The effect runs on the reference only — a language switch or a
   // lookup result must not steal focus mid-page.

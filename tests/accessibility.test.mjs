@@ -30,6 +30,7 @@ const workSection = readFileSync(join(SRC, 'components/WorkSection.tsx'), 'utf8'
 const processSection = readFileSync(join(SRC, 'components/ProcessSection.tsx'), 'utf8');
 const pricingSection = readFileSync(join(SRC, 'components/PricingSection.tsx'), 'utf8');
 const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
+const contact = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const guide = readFileSync(join(SRC, 'CompanionGuide.tsx'), 'utf8');
 const hook = readFileSync(join(SRC, 'lib/useReducedMotion.ts'), 'utf8');
@@ -188,6 +189,9 @@ test('work + process sections: mounted from their components (App.tsx split step
   // state (openCase + toggleCase) stays parent-owned, like the demos
   // section's openDemo + toggleDemo.
   assert.ok(app.includes('<WorkSection c={c} lang={lang} openCase={openCase} onToggleCase={toggleCase} />'), 'App.tsx does not mount WorkSection with copy + language + open-row state + toggle');
+  // (App.tsx split step 14: the contact section lives in ContactSection.tsx now.)
+  assert.ok(app.includes('<ContactSection c={c} lang={lang} whatsapp={whatsapp} whatsappNumber={whatsappNumber} email={email} emailHref={emailHref} link={link} enquiry={enquiry} enquiryErrors={enquiryErrors} enquiryFocus={enquiryFocus} enquiryMascotState={enquiryMascotState} enquirySuccessRef={enquirySuccessRef} lookup={lookup} onEnquiryFocus={handleEnquiryFocus} onEnquiryBlur={handleEnquiryBlur} onBlurEnquiryField={blurEnquiryField} onClearEnquiryFieldError={clearEnquiryFieldError} onSubmitEnquiry={submitEnquiry} onSubmitLookup={submitLookup} />'), 'App.tsx does not mount ContactSection with copy + language + links + enquiry/lookup state + handlers');
+  assert.ok(!app.includes('<section id="contact"'), 'the contact section markup remains in App.tsx');
   assert.ok(app.includes('<ProcessSection c={c} />'), 'App.tsx does not mount ProcessSection with copy');
   assert.ok(!app.includes('<section id="work"'), 'the work section markup remains in App.tsx');
   assert.ok(!app.includes('<section id="process"'), 'the process section markup remains in App.tsx');
@@ -254,7 +258,7 @@ test('headings: one h1 per view, no skipped levels, no h4-h6', () => {
   // App.tsx split step 11: same for the work + process sections.
   // App.tsx split step 12: same for the pricing section.
   // App.tsx split step 13: same for the notes section.)
-  const sections = app + hero + pain + demos + services + faq + founder + workSection + processSection + pricingSection + notesSection;
+  const sections = app + hero + pain + demos + services + faq + founder + workSection + processSection + pricingSection + notesSection + contact;
   for (const id of ['demos', 'services', 'work', 'process', 'pricing', 'notes', 'faq', 'founder', 'contact']) {
     assert.ok(sections.includes(`id="${id}"`), `the #${id} section must exist`);
   }
@@ -263,7 +267,7 @@ test('headings: one h1 per view, no skipped levels, no h4-h6', () => {
 test('images and icons: alt text on every image, aria-hidden on every decorative SVG, labels on icon-only controls', () => {
   // (App.tsx split step 6: the header logo lives in SiteHeader.tsx now,
   // so the <img> scan covers App.tsx + the header + the footer.)
-  const imgs = [...(app + header + footer).matchAll(/<img[^>]*>/g)].map((m) => m[0]);
+  const imgs = [...(app + header + footer + contact).matchAll(/<img[^>]*>/g)].map((m) => m[0]);
   assert.equal(imgs.length, 3, `expected 3 <img> renders, found ${imgs.length}`);
   for (const img of imgs) assert.ok(img.includes('alt='), `<img> without alt: ${img}`);
   // The header logo sits inside a labelled link, so its alt is empty
@@ -271,7 +275,7 @@ test('images and icons: alt text on every image, aria-hidden on every decorative
   // mascot carry theirs (the mascot is decorative, alt="").
   assert.ok(header.includes('<img src="/brand/logo.svg" alt="" width="136" />'), 'the header logo must have an empty alt inside its labelled link');
   assert.ok(footer.includes('<img src="/brand/logo.svg" alt="Lenu" width="110" />'), 'the footer logo must carry alt="Lenu"');
-  assert.ok(app.includes('<img src="/brand/hero-mascot.svg" alt="" />'), 'the contact mascot must be decorative (empty alt)');
+  assert.ok(contact.includes('<img src="/brand/hero-mascot.svg" alt="" />'), 'the contact mascot must be decorative (empty alt)');
   // Every <svg> in the marketing source is decorative and aria-hidden.
   const tsx = [join(SRC, 'CompanionGuide.tsx'), join(SRC, 'components/Mascot.tsx'),
     ...readdirSync(join(SRC, 'components/illustrations')).map((f) => join(SRC, 'components/illustrations', f))];
@@ -346,19 +350,19 @@ test('forms: every control is labelled; errors are announced, never silent', () 
   // field is optional and has no error state, so it wires no aria-invalid
   // and no aria-describedby.
   for (const f of ['name', 'phone']) {
-    assert.ok(app.includes(`aria-invalid={enquiryErrors.${f} ? true : undefined}`), `enquiry ${f} must expose aria-invalid`);
-    assert.ok(app.includes(`aria-describedby={enquiryErrors.${f} ? 'enquiry-${f}-error' : undefined}`), `enquiry ${f} must link its error with aria-describedby`);
-    assert.ok(app.includes(`id="enquiry-${f}-error"`), `enquiry ${f} must render its error with a matching id`);
+    assert.ok(contact.includes(`aria-invalid={enquiryErrors.${f} ? true : undefined}`), `enquiry ${f} must expose aria-invalid`);
+    assert.ok(contact.includes(`aria-describedby={enquiryErrors.${f} ? 'enquiry-${f}-error' : undefined}`), `enquiry ${f} must link its error with aria-describedby`);
+    assert.ok(contact.includes(`id="enquiry-${f}-error"`), `enquiry ${f} must render its error with a matching id`);
   }
   // Lookup + comment controls are label-wrapped.
-  assert.ok(app.includes('<label>{c.lookupRef}<input'), 'the lookup reference field must be labelled');
-  assert.ok(app.includes('<label>{c.lookupPhone}<input'), 'the lookup phone field must be labelled');
+  assert.ok(contact.includes('<label>{c.lookupRef}<input'), 'the lookup reference field must be labelled');
+  assert.ok(contact.includes('<label>{c.lookupPhone}<input'), 'the lookup phone field must be labelled');
   assert.ok(app.includes('<label>{c.commentName}<input'), 'the comment name field must be labelled');
   assert.ok(app.includes('<label>{c.commentBody}<textarea'), 'the comment body field must be labelled');
   // Errors use role="alert", successes/results use role="status" — and
   // no aria-live sits on a decorative or animated container.
-  assert.ok(app.includes('role="alert"'), 'errors must be announced with role="alert"');
-  assert.ok(app.includes('role="status"'), 'successes and results must be announced with role="status"');
+  assert.ok((app + contact).includes('role="alert"'), 'errors must be announced with role="alert"');
+  assert.ok((app + contact).includes('role="status"'), 'successes and results must be announced with role="status"');
   for (const f of cssFiles) {
     const src = readFileSync(join(SRC, f), 'utf8');
     assert.ok(!src.includes('aria-live'), `${f} must not put a live region on a decorative container`);
