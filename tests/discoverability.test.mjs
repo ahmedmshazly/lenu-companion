@@ -14,6 +14,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const PUBLIC = join(ROOT, 'apps/marketing/public');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const faqSection = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
+const founderSection = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 const indexHtml = readFileSync(join(ROOT, 'apps/marketing/index.html'), 'utf8');
@@ -211,7 +213,9 @@ test('nav is the 5-item DESIGN §4.2 nav, in page order, in both languages', () 
   // the previous one in the home view.
   const homeMain = app.indexOf('<main id="main"');
   assert.ok(homeMain > 0, 'home <main> not found');
-  const home = app.slice(homeMain);
+  // (App.tsx split step 7: the FAQ section lives in FaqSection.tsx now —
+  // expand the mount so the order check still sees it in page order.)
+  const home = app.slice(homeMain).replace('<FaqSection c={c} whatsapp={whatsapp} />', faqSection);
   const positions = EXPECTED_NAV.map((id) => {
     const p = home.indexOf(`<section id="${id}"`);
     assert.ok(p > 0, `section #${id} not found in the home view`);
@@ -241,7 +245,9 @@ test('brand film is cut: no film block, no video, no poster reference', () => {
   assert.ok(!css.includes('.brand-film'), 'brand-film rules remain in the marketing CSS');
   // The contact section ends at the enquiry + lookup: nothing after it.
   const homeMain = app.indexOf('<main id="main"');
-  const home = app.slice(homeMain);
+  // (App.tsx split step 7: the founder section lives in its component
+  // now — expand the mount so the position check still sees the section.)
+  const home = app.slice(homeMain).replace('<FounderSection c={c} onOpenKigaliFaq={openKigaliFaq} />', founderSection);
   const contactStart = home.indexOf('<section id="contact"');
   assert.ok(contactStart > 0, 'contact section not found');
   const contactEnd = home.indexOf('</section>', contactStart);

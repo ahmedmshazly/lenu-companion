@@ -1,6 +1,8 @@
 import CompanionGuide from './CompanionGuide';
 import Mascot, { type MascotState } from './components/Mascot';
 import AntennaMark from './components/illustrations/AntennaMark';
+import FaqSection from './components/FaqSection';
+import FounderSection from './components/FounderSection';
 import ServiceArt from './components/ServiceArt';
 import CaseArtefact from './components/CaseArtefact';
 import SiteFooter from './components/SiteFooter';
@@ -973,48 +975,16 @@ export default function App() {
               a WhatsApp link. The three price questions answer in one or
               two sentences and link to the pricing section, where the
               fuller answers already live — linked, not duplicated. */}
-          <section id="faq" className="wrap section faq" aria-labelledby="faq-title" data-reveal="true">
-            {/* Phase Q R2 — the FAQ head is the big-statement one (REVIEW.md
-                Pass 2, finding 11): the eyebrow carries no antenna mark,
-                and the h2 is one scale up (see .faq h2) — the left column
-                is a statement, the answers sit beside it. */}
-            <p className="faq-eyebrow">{c.faqEyebrow}</p>
-            <h2 id="faq-title">{c.faqTitle}</h2>
-            <div>{c.faq.map(([q, a, link], i) => (
-              <details key={q} id={i === 2 ? 'faq-kigali' : undefined}>
-                <summary>{q}</summary>
-                <p>{a}</p>
-                {link === 'pricing' ? <p><a href="#pricing">{c.faqPricingLink}</a></p> : null}
-                <p className="faq-ask"><a href={whatsapp}>{c.faqAsk}</a></p>
-              </details>
-            ))}</div>
-          </section>
+          {/* App.tsx split step 7 (PLAN.md §5): the FAQ section lives in
+              components/FaqSection.tsx — same markup, same copy, same
+              behaviour; copy + WhatsApp URL arrive as props. */}
+          <FaqSection c={c} whatsapp={whatsapp} />
 
-          {/* Slice 12 — Founder, rebuilt (DESIGN.md §4.1.12, §5.3, §7 slice
-              12). Ahmed, one person, plainly: name, role (data engineer),
-              MSc candidate at Carnegie Mellon University Africa,
-              graduating May 2027, published paper with its link, portfolio
-              link. Continuity as structure — documented code, data with
-              the client, a written handover note, 30 days of fixes — not
-              as reassurance. The Kigali semester is NOT restated here:
-              the link below opens the FAQ answer, where it is answered
-              once, in full, with dates. No city-origin claim. */}
-          <section id="founder" className="wrap section founder" aria-labelledby="founder-title" data-reveal="true">
-            <p className="founder-eyebrow"><AntennaMark />{c.founderEyebrow}</p>
-            <h2 id="founder-title">{c.founderTitle}</h2>
-            <div className="founder-grid">
-              <div className="founder-main">
-                <h3>{c.founderName} · {c.founderRole}</h3>
-                <p>{c.founderText}</p>
-                <p>{c.founderContinuity}</p>
-                <p className="founder-kigali"><a href="#faq-kigali" onClick={openKigaliFaq}>{c.founderKigaliLink}</a></p>
-              </div>
-              <p className="founder-links">
-                <a href="https://ahmdmshazly.me">{c.founderPortfolio}<span aria-hidden> ↗</span></a>
-                <a href="https://doi.org/10.5281/zenodo.20712838">{c.founderPaper}<span aria-hidden> ↗</span></a>
-              </p>
-            </div>
-          </section>
+          {/* App.tsx split step 7 (PLAN.md §5): the founder section lives
+              in components/FounderSection.tsx — same markup, same copy,
+              same behaviour; copy + the Kigali-link opener arrive as
+              props. */}
+          <FounderSection c={c} onOpenKigaliFaq={openKigaliFaq} />
 
           <section id="contact" className="wrap" data-reveal="true">
             <div className="contact-block">

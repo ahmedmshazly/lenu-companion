@@ -36,6 +36,8 @@ import {fileURLToPath} from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const faqSection = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
+const founderSection = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
@@ -98,10 +100,11 @@ test('FAQ: 16 questions in each language, unspoken questions first', () => {
   assert.ok(blocks.some((b) => faqEntries(b)[2][0].includes('كيغالي')), 'third FAQ question must be Kigali (ar)');
   assert.ok(blocks.some((b) => faqEntries(b)[2][0].includes('Kigali')), 'third FAQ question must be Kigali (en)');
   // A WhatsApp link follows every answer; the section keeps its anchor.
-  assert.ok(app.includes('className="faq-ask"'), 'FAQ answers must end in a WhatsApp link');
+  // (App.tsx split step 7: the FAQ section lives in FaqSection.tsx now.)
+  assert.ok(faqSection.includes('className="faq-ask"'), 'FAQ answers must end in a WhatsApp link');
   assert.ok(copySrc.includes("faqAsk: 'Ask us on WhatsApp'"), 'FAQ WhatsApp link missing (en)');
   assert.ok(copySrc.includes("faqAsk: 'اسألنا على واتساب'"), 'FAQ WhatsApp link missing (ar)');
-  assert.ok(app.includes('id="faq"'), 'the #faq anchor must remain');
+  assert.ok(faqSection.includes('id="faq"'), 'the #faq anchor must remain');
 });
 
 test('Kigali is answered once, in full, in the FAQ — with dates', () => {
@@ -116,8 +119,10 @@ test('Kigali is answered once, in full, in the FAQ — with dates', () => {
   // The founder section links to it (and opens it) rather than repeating
   // it: the Kigali <details> carries the anchor, the founder link points
   // at it, and the founder copy carries NO Kigali date range.
-  assert.ok(app.includes("id={i === 2 ? 'faq-kigali' : undefined}"), 'the Kigali answer must carry id="faq-kigali"');
-  assert.ok(app.includes('href="#faq-kigali"'), 'the founder section must link to the Kigali answer');
+  // (App.tsx split step 7: the FAQ section lives in FaqSection.tsx, the
+  // founder section in FounderSection.tsx; the opener stays in App.tsx.)
+  assert.ok(faqSection.includes("id={i === 2 ? 'faq-kigali' : undefined}"), 'the Kigali answer must carry id="faq-kigali"');
+  assert.ok(founderSection.includes('href="#faq-kigali"'), 'the founder section must link to the Kigali answer');
   assert.ok(app.includes('function openKigaliFaq()'), 'the founder link must open the Kigali answer, not just scroll to it');
   const founder = copyBlocks('founderTitle:', 'contact:');
   for (const b of founder) {
@@ -140,7 +145,7 @@ test('the old FAQ list is replaced', () => {
     'Can you help after launch?', 'هل يوجد دعم بعد الإطلاق؟',
     'How much does it cost?', 'ما تكلفة المشروع؟',
   ]) {
-    assert.ok(!app.includes(gone), `old FAQ question remains: ${gone}`);
+    assert.ok(!(app + faqSection).includes(gone), `old FAQ question remains: ${gone}`);
   }
 });
 
@@ -162,8 +167,9 @@ test('founder: Ahmed, one person, plainly — continuity as structure', () => {
   assert.ok(blocks.some((b) => b.includes('30 يوم إصلاحات')), 'continuity must name the 30 days of fixes (ar)');
   assert.ok(blocks.some((b) => b.includes('30 days of fixes')), 'continuity must name the 30 days of fixes (en)');
   // Links: portfolio + published paper (DOI), rendered in the section.
-  assert.ok(app.includes('href="https://ahmdmshazly.me">{c.founderPortfolio}'), 'founder must link the portfolio');
-  assert.ok(app.includes('href="https://doi.org/10.5281/zenodo.20712838">{c.founderPaper}'), 'founder must link the published paper');
+  // (App.tsx split step 7: the founder links live in FounderSection.tsx.)
+  assert.ok(founderSection.includes('href="https://ahmdmshazly.me">{c.founderPortfolio}'), 'founder must link the portfolio');
+  assert.ok(founderSection.includes('href="https://doi.org/10.5281/zenodo.20712838">{c.founderPaper}'), 'founder must link the published paper');
   assert.ok(blocks.some((b) => b.includes('EduBridge Analytica')), 'founder must name the published paper');
   for (const b of blocks) {
     for (const s of ORIGIN_CLAIMS) {
@@ -198,7 +204,9 @@ test('notes: designed loading, empty and failed states — no bare "…"', () =>
   assert.ok(app.includes('<Mascot state="oops" />'), 'the failed state must show the mascot (oops)');
   assert.ok(app.includes('role="alert"'), 'the failed state must be announced');
   // Both states point to WhatsApp in the same view (never a dead end).
-  const notesJsx = app.slice(app.indexOf('id="notes"'), app.indexOf('id="faq"'));
+  // (App.tsx split step 7: the notes section ends at the FaqSection
+  // mount now — the section itself is the next thing in the file.)
+  const notesJsx = app.slice(app.indexOf('id="notes"'), app.indexOf('<FaqSection'));
   assert.ok((notesJsx.match(/href=\{whatsapp\}/g) || []).length >= 2, 'empty and failed states must both link to WhatsApp');
 });
 

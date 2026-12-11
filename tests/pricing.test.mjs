@@ -23,6 +23,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
+const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 const whatsappSrc = readFileSync(join(SRC, 'lib/whatsapp.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
@@ -58,7 +59,9 @@ test('the old 3-card pricing grid is gone (source + CSS)', () => {
 
 test('#pricing anchor and nav position are kept', () => {
   assert.ok(app.includes('id="pricing"'), 'the #pricing anchor must remain');
-  assert.ok(app.includes("'pricing'"), 'pricing must remain in the section ids / nav');
+  // (App.tsx split step 7: the FAQ's `link === 'pricing'` literal moved
+  // to FaqSection.tsx with the section — the nav entry is the real pin.)
+  assert.ok(navSrc.includes("'pricing'"), 'pricing must remain in the section ids / nav');
   assert.ok(app.includes('className="wrap section pricing-section"'), 'the pricing section must keep its section wrapper');
   assert.ok(app.includes('aria-labelledby="pricing-title"'), 'the pricing section must label its heading');
   assert.ok(app.includes('className="pricing-eyebrow"'), 'the pricing section must carry the antenna-mark eyebrow');

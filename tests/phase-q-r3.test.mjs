@@ -24,6 +24,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const PUBLIC = join(ROOT, 'apps/marketing/public');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
+const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const mascot = readFileSync(join(SRC, 'components/Mascot.tsx'), 'utf8');
@@ -165,8 +167,11 @@ test('reveal CSS: one language — opacity + 8px, 300ms, enter easing', () => {
 });
 
 test('reveal coverage: every home section + breathing zones + footer reveal; hero does not', () => {
+  // (App.tsx split step 7: the FAQ + founder sections live in their
+  // components now, so the section-tag scan covers App.tsx + both.)
+  const sections = app + faq + founder;
   const sectionTag = (id) => {
-    const m = app.match(new RegExp(`<section[^>]*id="${id}"[^>]*>`));
+    const m = sections.match(new RegExp(`<section[^>]*id="${id}"[^>]*>`));
     assert.ok(m, `section #${id} not found`);
     return m[0];
   };

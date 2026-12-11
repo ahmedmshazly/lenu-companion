@@ -20,6 +20,8 @@ const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const header = readFileSync(join(SRC, 'components/SiteHeader.tsx'), 'utf8');
+const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
+const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const guide = readFileSync(join(SRC, 'CompanionGuide.tsx'), 'utf8');
 const hook = readFileSync(join(SRC, 'lib/useReducedMotion.ts'), 'utf8');
@@ -150,6 +152,18 @@ test('mobile menu: button + focus-trapped panel, Escape, aria, closes on navigat
   assert.ok(header.includes('window.innerWidth > 880'), 'resizing past the breakpoint must close the menu');
 });
 
+test('FAQ + founder sections: mounted from their components (App.tsx split step 7)', () => {
+  // Wiring pin (App.tsx split step 7): App.tsx mounts the extracted
+  // FAQ + founder sections with copy (+ WhatsApp URL / Kigali opener),
+  // and the section markup lives in the components now.
+  assert.ok(app.includes('<FaqSection c={c} whatsapp={whatsapp} />'), 'App.tsx does not mount FaqSection with copy + WhatsApp URL');
+  assert.ok(app.includes('<FounderSection c={c} onOpenKigaliFaq={openKigaliFaq} />'), 'App.tsx does not mount FounderSection with copy + Kigali opener');
+  assert.ok(!app.includes('<section id="faq"'), 'the FAQ section markup remains in App.tsx');
+  assert.ok(!app.includes('<section id="founder"'), 'the founder section markup remains in App.tsx');
+  assert.ok(faq.includes('<section id="faq"'), 'the FAQ section must exist in FaqSection.tsx');
+  assert.ok(founder.includes('<section id="founder"'), 'the founder section must exist in FounderSection.tsx');
+});
+
 test('mobile menu: CSS hides the desktop nav and shows the button below 880px', () => {
   assert.ok(css.includes('.menu-button{display:none}'), 'the menu button must be hidden on desktop');
   // Direct-child combinator, not a descendant selector: the mobile menu's
@@ -197,8 +211,11 @@ test('headings: one h1 per view, no skipped levels, no h4-h6', () => {
   assert.ok(app.includes('ref={postHeadingRef} tabIndex={-1}'), 'the post h1 must be the focus target');
   assert.doesNotMatch(app, /<h[4-6][\s>]/, 'no h4-h6 may appear (levels must not skip)');
   // Every section heading is an h2; sub-sections are h3.
+  // (App.tsx split step 7: the FAQ + founder sections live in their
+  // components now, so the id check covers App.tsx + both files.)
+  const sections = app + faq + founder;
   for (const id of ['demos', 'services', 'work', 'process', 'pricing', 'notes', 'faq', 'founder', 'contact']) {
-    assert.ok(app.includes(`id="${id}"`), `the #${id} section must exist`);
+    assert.ok(sections.includes(`id="${id}"`), `the #${id} section must exist`);
   }
 });
 

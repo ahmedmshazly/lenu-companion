@@ -15,6 +15,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
+const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const sectorsSrc = readFileSync(join(SRC, 'lib/sectors.ts'), 'utf8');
@@ -149,13 +151,16 @@ test('section heads vary: work quiet, pricing inverted, FAQ big-statement', () =
   assert.ok(pricing.indexOf('className="pricing-honesty"') < pricing.indexOf('id="pricing-title"'), 'pricing h2 still precedes the honesty furniture');
   assert.ok(pricing.indexOf('id="pricing-title"') < pricing.indexOf('className="pricing-list"'), 'pricing h2 must lead into the engagements');
   // FAQ: the eyebrow carries no antenna mark, and the h2 is one scale up.
-  assert.ok(app.includes('<p className="faq-eyebrow">{c.faqEyebrow}</p>'), 'FAQ eyebrow still carries the antenna mark');
+  // (App.tsx split step 7: the FAQ section lives in FaqSection.tsx now.)
+  assert.ok(faq.includes('<p className="faq-eyebrow">{c.faqEyebrow}</p>'), 'FAQ eyebrow still carries the antenna mark');
   assert.ok(css.includes('.faq h2{font-size:clamp(34px,4.5vw,56px)}'), 'FAQ h2 is not the big-statement scale');
   // The other heads are untouched: demos, services, process, notes,
   // founder still use the eyebrow + mark + h2 pattern.
-  for (const cls of ['demo-eyebrow', 'services-eyebrow', 'process-eyebrow', 'notes-eyebrow', 'founder-eyebrow']) {
+  // (App.tsx split step 7: the founder head lives in FounderSection.tsx.)
+  for (const cls of ['demo-eyebrow', 'services-eyebrow', 'process-eyebrow', 'notes-eyebrow']) {
     assert.ok(app.includes(`className="${cls}"`), `${cls} changed — only work, pricing and FAQ heads vary in this slice`);
   }
+  assert.ok(founder.includes('className="founder-eyebrow"'), 'founder-eyebrow changed — only work, pricing and FAQ heads vary in this slice');
 });
 
 test('process is one real drawn artefact: the handover note', () => {

@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const faq = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
+const founder = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 
@@ -22,7 +24,12 @@ const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 // it; tabIndex={-1} makes the main a focusable skip-link target, slice 14).
 const homeMain = app.indexOf('<main id="main"');
 assert.ok(homeMain > 0, 'home <main> not found');
-const home = app.slice(homeMain);
+// (App.tsx split step 7: the FAQ + founder sections live in their
+// components now — expand the mounts so the order + anchor checks still
+// see the sections in page order.)
+const home = app.slice(homeMain)
+  .replace('<FaqSection c={c} whatsapp={whatsapp} />', faq)
+  .replace('<FounderSection c={c} onOpenKigaliFaq={openKigaliFaq} />', founder);
 
 const EXPECTED_ORDER = [
   'home', 'pain', 'demos', 'services', 'work', 'process',
@@ -67,7 +74,7 @@ test('every nav anchor resolves to a section that exists', () => {
   // either a section id, a heading id, or a details id. (The footer's
   // #privacy / #terms links are view switches handled by the legal state,
   // not DOM ids, so they are out of scope for this check.)
-  const homeMainText = app.slice(homeMain, app.indexOf('</main>', homeMain));
+  const homeMainText = home.slice(0, home.indexOf('</main>'));
   const anchors = [...homeMainText.matchAll(/href="#([^"'\s]+)"/g)].map((x) => x[1]);
   const known = new Set([...homeMainText.matchAll(/ id="([^"]+)"/g)].map((x) => x[1]));
   // The one id set by a conditional expression (faq-kigali) is collected
