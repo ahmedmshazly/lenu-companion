@@ -1,14 +1,12 @@
 import CompanionGuide from './CompanionGuide';
 import Mascot, { type MascotState } from './components/Mascot';
 import AntennaMark from './components/illustrations/AntennaMark';
-import AutomationIllustration from './components/illustrations/Automation';
-import CaseDealeriqIllustration from './components/illustrations/CaseDealeriq';
-import CaseHcjohnIllustration from './components/illustrations/CaseHcjohn';
-import CaseNaserSalemIllustration from './components/illustrations/CaseNaserSalem';
-import CaseNiaDeltaIllustration from './components/illustrations/CaseNiaDelta';
-import DataIllustration from './components/illustrations/Data';
-import OperationsIllustration from './components/illustrations/Operations';
-import PresenceIllustration from './components/illustrations/Presence';
+import ServiceArt from './components/ServiceArt';
+import CaseArtefact from './components/CaseArtefact';
+import { sectorLabel, enquirySectors, type Sector } from './lib/sectors';
+import { whatsapp, whatsappNumber, demoWhatsApp, engagementWhatsApp } from './lib/whatsapp';
+import { sectionIds } from './lib/navigation';
+import { statusText } from './lib/status';
 import { useLanguage } from './useLanguage';
 import { useReducedMotion, setMotionPreference } from './lib/useReducedMotion';
 import { useReveal } from './lib/useReveal';
@@ -23,19 +21,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type For
 
 const portal = import.meta.env.VITE_PORTAL_URL || 'https://app.lenu.me';
 const apiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
-const whatsapp = 'https://wa.me/201154684553';
-const whatsappNumber = '+20 115 468 4553';
 const email = 'ahmed@lenu.me';
 const emailHref = 'mailto:ahmed@lenu.me';
-
-// Sectors, shared with the API (apps/api/domain.mjs `sectors`).
-const sectors = ['clinic', 'lab', 'furniture', 'education', 'real-estate', 'automotive', 'hotel', 'retail', 'gym', 'travel', 'pharmacy', 'restaurant', 'wedding', 'car-rental', 'printing', 'other'] as const;
-type Sector = (typeof sectors)[number];
-
-const sectorLabel: Record<'ar' | 'en', Record<Sector, string>> = {
-  ar: { clinic: 'عيادة', lab: 'معمل تحاليل', furniture: 'أثاث', education: 'أكاديمية أو مركز تعليمي', 'real-estate': 'عقارات', automotive: 'سيارات', hotel: 'فندق', retail: 'تجارة وتجزئة', gym: 'جيم أو نادٍ رياضي', travel: 'سفر وسياحة', pharmacy: 'صيدلية', restaurant: 'مطعم أو مقهى', wedding: 'قاعة أفراح', 'car-rental': 'تأجير سيارات', printing: 'مطبعة ودعاية', other: 'نشاط آخر' },
-  en: { clinic: 'Clinic', lab: 'Medical lab', furniture: 'Furniture', education: 'Academy or learning centre', 'real-estate': 'Real estate', automotive: 'Cars', hotel: 'Hotel', retail: 'Retail', gym: 'Gym or sports club', travel: 'Travel', pharmacy: 'Pharmacy', restaurant: 'Restaurant or café', wedding: 'Wedding hall', 'car-rental': 'Car rental', printing: 'Printing & advertising', other: 'Something else' },
-};
 
 // Slice 9 — enquiry validation + the API contract (DESIGN.md §5.6, §7
 // slice 9; RESEARCH_CONTENT_COMMERCIAL §§2.3, 3.2). The rebuilt form asks
@@ -56,80 +43,11 @@ const sectorLabel: Record<'ar' | 'en', Record<Sector, string>> = {
 // the visitor sees, and the normalised 01… form is what is sent (and what
 // the lookup matches against, so +20/01 spellings of one number agree).
 
-// Phase Q R2 — the sector dropdown covers ALL 15 demo sectors, not the
-// design's seven (DESIGN.md §5.6 listed seven; REVIEW.md Pass 2,
-// finding 9: a furniture shop, a pharmacy, a gym, a wedding hall or a
-// car-rental office had to pick "something else"). The dropdown is the
-// shared API sector list itself (`sectors` above): the 15 demo sectors
-// plus `other` as the escape hatch — so a sector can never exist in the
-// demos and be missing from the form. An unpicked sector is sent as
-// `other` — the API's unspecified bucket — never as a fabricated sector.
-const enquirySectors = sectors;
-
 // Enquiry validation lives in ./lib/enquiry-validation — exported and
 // behaviourally tested (the module-private copy had zero coverage).
 
-// Prefilled WhatsApp draft per demo (RESEARCH_CONTENT_COMMERCIAL §7 rule 2:
-// WhatsApp is the front door — every demo). The visitor sends it themself;
-// it names the demo they saw and nothing else.
-function demoWhatsApp(d: (typeof demos)[number], lang: 'ar' | 'en'): string {
-  const enName = d.en.charAt(0).toLowerCase() + d.en.slice(1);
-  const text = lang === 'ar'
-    ? `سلام، شفت ديمو ${d.ar} وعايز واحد زيه لنشاطي.`
-    : `Hi, I saw the ${enName} demo and I want one like it for my business.`;
-  return whatsapp + '?text=' + encodeURIComponent(text);
-}
-
-// Slice 11 — pricing, made legible (DESIGN.md §7 slice 11, §5.5;
-// RESEARCH_CONTENT_COMMERCIAL §4). The engagement CTA is a conversation,
-// not a checkout: a prefilled WhatsApp draft naming the engagement the
-// visitor is asking about. The visitor sends it themself; nothing is
-// booked or bought from the page.
-function engagementWhatsApp(e: {name: string}, lang: 'ar' | 'en'): string {
-  const text = lang === 'ar'
-    ? `سلام، عايز أتكلم عن باقة ${e.name}.`
-    : `Hi, I would like to talk about ${e.name}.`;
-  return whatsapp + '?text=' + encodeURIComponent(text);
-}
-
-// The illustration for a service, drawn from its job (DESIGN.md §2.5).
-// One original SVG per service, in components/illustrations/.
-function ServiceArt({ id }: { id: Service['id'] }) {
-  if (id === 'operations') return <OperationsIllustration />;
-  if (id === 'presence') return <PresenceIllustration />;
-  if (id === 'data') return <DataIllustration />;
-  return <AutomationIllustration />;
-}
-
-// The artefact for a case note, drawn from the work itself (DESIGN.md
-// §2.5; slice 10). One original SVG per note, in components/illustrations/:
-// a drawn representation of what was built, never a screenshot —
-// NaserSalem and NiaDelta have no public artefact to screenshot, and the
-// two that do (hcjohn.com, the DealerIQ repo) are linked from the note.
-function CaseArtefact({ kind }: { kind: CaseNote['artefact'] }) {
-  if (kind === 'nasersalem') return <CaseNaserSalemIllustration />;
-  if (kind === 'hcjohn') return <CaseHcjohnIllustration />;
-  if (kind === 'niadelta') return <CaseNiaDeltaIllustration />;
-  return <CaseDealeriqIllustration />;
-}
-
 type Post = { id: string; slug: string; title: string; body: string; lang: string; publishedAt: string | null };
 type Comment = { id: string; authorName: string; authorBusiness: string; body: string; createdAt: string };
-
-// Slice 13 — 5-item nav (DESIGN.md §4.2): demos, services, work, pricing,
-// FAQ, in page order. Process, Notes and Founder are reached by scrolling
-// and by in-page links from the sections that reference them — they are no
-// longer nav items.
-const sectionIds = ['demos', 'services', 'work', 'pricing', 'faq'];
-
-function statusText(c: Copy, status: string) {
-  if (status === 'new') return c.statusNew;
-  if (status === 'qualified') return c.statusQualified;
-  if (status === 'proposal') return c.statusProposal;
-  if (status === 'won') return c.statusWon;
-  if (status === 'lost') return c.statusLost;
-  return status;
-}
 
 export default function App() {
   // Language is resolved before first paint by the inline script in

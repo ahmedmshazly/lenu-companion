@@ -20,6 +20,8 @@ const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const data = readFileSync(join(SRC, 'lib/data.ts'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
+const artefactSrc = readFileSync(join(SRC, 'components/CaseArtefact.tsx'), 'utf8');
+const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
   .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
@@ -68,7 +70,7 @@ test('four stable work-* ids exist and services still link to them', () => {
     assert.ok(app.includes('className="case-row" id={n.id}'), 'case-note id must be on the row article');
   }
   assert.ok(app.includes('id="work"'), 'the #work anchor must remain');
-  assert.ok(app.includes("'work'"), 'work must remain in the section ids / nav');
+  assert.ok(navSrc.includes("'work'"), 'work must remain in the section ids / nav');
   assert.ok(app.includes('className="wrap section work"'), 'the work section must keep its section wrapper');
   assert.ok(app.includes('aria-labelledby="work-title"'), 'the work section must label its heading');
 });
@@ -237,13 +239,13 @@ test('artefacts: one original code-drawn SVG per note, one coral accent each', (
     // The switch covers the kind: an explicit branch, or the default
     // return for the last kind (dealeriq — same shape as ServiceArt).
     if (kind === 'dealeriq') {
-      assert.ok(app.includes('return <CaseDealeriqIllustration />'), 'CaseArtefact must return the DealerIQ artefact by default');
+      assert.ok(artefactSrc.includes('return <CaseDealeriqIllustration />'), 'CaseArtefact must return the DealerIQ artefact by default');
     } else {
-      assert.ok(app.includes(`if (kind === '${kind}')`), `CaseArtefact must switch on ${kind}`);
+      assert.ok(artefactSrc.includes(`if (kind === '${kind}')`), `CaseArtefact must switch on ${kind}`);
     }
   }
-  assert.ok(app.includes("import CaseNaserSalemIllustration from './components/illustrations/CaseNaserSalem'"), 'NaserSalem illustration must be imported');
-  assert.ok(app.includes("import CaseDealeriqIllustration from './components/illustrations/CaseDealeriq'"), 'DealerIQ illustration must be imported');
+  assert.ok(artefactSrc.includes("import CaseNaserSalemIllustration from './illustrations/CaseNaserSalem'"), 'NaserSalem illustration must be imported');
+  assert.ok(artefactSrc.includes("import CaseDealeriqIllustration from './illustrations/CaseDealeriq'"), 'DealerIQ illustration must be imported');
 });
 
 test('no invented social proof in the work section', () => {

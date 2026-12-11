@@ -15,6 +15,7 @@ const SRC = join(ROOT, 'apps/marketing/src');
 const PUBLIC = join(ROOT, 'apps/marketing/public');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
+const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 const indexHtml = readFileSync(join(ROOT, 'apps/marketing/index.html'), 'utf8');
 const firebase = JSON.parse(readFileSync(join(ROOT, 'firebase.json'), 'utf8'));
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
@@ -196,7 +197,7 @@ function navArrays() {
 }
 
 test('nav is the 5-item DESIGN §4.2 nav, in page order, in both languages', () => {
-  const m = app.match(/const sectionIds = \[([^\]]*)\]/);
+  const m = navSrc.match(/const sectionIds = \[([^\]]*)\]/);
   assert.ok(m, 'sectionIds array not found');
   const ids = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
   assert.deepEqual(ids, EXPECTED_NAV, `sectionIds must be ${EXPECTED_NAV.join(', ')}`);

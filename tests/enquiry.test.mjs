@@ -16,6 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
+const sectorsSrc = readFileSync(join(SRC, 'lib/sectors.ts'), 'utf8');
 const componentsCss = readFileSync(join(SRC, 'components.css'), 'utf8');
 const api = readFileSync(join(ROOT, 'apps/api/index.mjs'), 'utf8');
 
@@ -41,12 +42,12 @@ test('the form has exactly the design’s four fields — business and budget ar
   // design's seven: it is the shared API sector list itself (the 15 demo
   // sectors plus `other`). A sector must never exist in the demos and be
   // missing from the form.
-  assert.ok(app.includes('const enquirySectors = sectors;'), 'sector dropdown is not the shared API sector list');
+  assert.ok(sectorsSrc.includes('const enquirySectors = sectors;'), 'sector dropdown is not the shared API sector list');
   assert.ok(app.includes('enquirySectors.map((s)'), 'sector select does not use enquirySectors');
   for (const s of ['clinic', 'lab', 'furniture', 'education', 'real-estate', 'automotive', 'hotel', 'retail', 'gym', 'travel', 'pharmacy', 'restaurant', 'wedding', 'car-rental', 'printing']) {
-    assert.ok(app.includes(`'${s}'`), `demo sector missing from the sector list: ${s}`);
+    assert.ok(sectorsSrc.includes(`'${s}'`), `demo sector missing from the sector list: ${s}`);
   }
-  assert.ok(app.includes("'other'"), 'the `other` escape hatch must remain in the sector list');
+  assert.ok(sectorsSrc.includes("'other'"), 'the `other` escape hatch must remain in the sector list');
 });
 
 test('validation runs on blur, in عامية, and never wipes input on error', () => {

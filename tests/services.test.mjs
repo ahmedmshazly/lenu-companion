@@ -18,6 +18,7 @@ const DEMOS_DIR = join(ROOT, 'apps/marketing/public/demos');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const data = readFileSync(join(SRC, 'lib/data.ts'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
+const serviceArtSrc = readFileSync(join(SRC, 'components/ServiceArt.tsx'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
   .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
@@ -107,7 +108,7 @@ test('one original SVG illustration per service, drawn in code, one coral accent
     assert.ok(svg.includes('aria-hidden'), `${file} must be decorative (aria-hidden)`);
     assert.equal((svg.match(/#e75a3d/gi) || []).length, 1, `${file} must have exactly one coral accent`);
   }
-  assert.ok(app.includes("illustrations/Operations") && app.includes("illustrations/Presence") && app.includes("illustrations/Data") && app.includes("illustrations/Automation"), 'all four illustrations must be imported in App.tsx');
+  assert.ok(serviceArtSrc.includes("illustrations/Operations") && serviceArtSrc.includes("illustrations/Presence") && serviceArtSrc.includes("illustrations/Data") && serviceArtSrc.includes("illustrations/Automation"), 'all four illustrations must be imported in ServiceArt');
   assert.ok(app.includes('<ServiceArt id={'), 'illustrations must render per service');
 });
 

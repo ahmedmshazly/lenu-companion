@@ -20,6 +20,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
+const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
   .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
@@ -52,7 +53,7 @@ test('#process anchor is kept; process is not a nav item', () => {
   // pricing, FAQ). Process is reached by scrolling and by in-page links, so
   // it must not be in sectionIds. (Slice 12.5's version of this test
   // asserted the opposite; the 5-item nav supersedes it.)
-  const m = app.match(/const sectionIds = \[([^\]]*)\]/);
+  const m = navSrc.match(/const sectionIds = \[([^\]]*)\]/);
   assert.ok(m, 'sectionIds array not found');
   assert.ok(!m[1].includes("'process'"), 'process must not be a nav item');
 });

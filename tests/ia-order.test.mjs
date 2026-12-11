@@ -15,6 +15,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
+const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 
 // The home view starts at the bare <main id="main" tabIndex={-1}> (the
 // legal and post views use <main className="wrap legal" id="main"> above
@@ -55,7 +56,7 @@ test('the second breathing zone sits between work and process', () => {
 test('every nav anchor resolves to a section that exists', () => {
   // The nav is built from the sectionIds array paired with c.nav labels;
   // each entry must have a matching <section id="..."> in the home view.
-  const m = app.match(/const sectionIds = \[([^\]]*)\]/);
+  const m = navSrc.match(/const sectionIds = \[([^\]]*)\]/);
   assert.ok(m, 'sectionIds array not found');
   const ids = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
   assert.ok(ids.length > 0, 'sectionIds is empty');

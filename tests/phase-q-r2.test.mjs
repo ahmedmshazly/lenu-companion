@@ -16,6 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
+const sectorsSrc = readFileSync(join(SRC, 'lib/sectors.ts'), 'utf8');
 const guide = readFileSync(join(SRC, 'CompanionGuide.tsx'), 'utf8');
 const indexHtml = readFileSync(join(ROOT, 'apps/marketing/index.html'), 'utf8');
 const token = readFileSync(join(SRC, 'lib/replyPromise.ts'), 'utf8');
@@ -178,8 +179,8 @@ test('case notes: hcjohn link on the row, no repeated disclaimer', () => {
 });
 
 test('sector dropdown covers all 15 demo sectors; short messages are accepted', () => {
-  assert.ok(app.includes('const enquirySectors = sectors;'), 'sector dropdown is not the shared sector list');
-  const sectorList = app.match(/const sectors = \[([^\]]+)\]/)?.[1] ?? '';
+  assert.ok(sectorsSrc.includes('const enquirySectors = sectors;'), 'sector dropdown is not the shared sector list');
+  const sectorList = sectorsSrc.match(/const sectors = \[([^\]]+)\]/)?.[1] ?? '';
   for (const s of ['clinic', 'lab', 'furniture', 'education', 'real-estate', 'automotive', 'hotel', 'retail', 'gym', 'travel', 'pharmacy', 'restaurant', 'wedding', 'car-rental', 'printing']) {
     assert.ok(sectorList.includes(`'${s}'`), `demo sector not in the shared list: ${s}`);
   }

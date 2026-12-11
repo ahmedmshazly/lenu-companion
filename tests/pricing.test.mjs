@@ -23,6 +23,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
+const whatsappSrc = readFileSync(join(SRC, 'lib/whatsapp.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
   .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
@@ -149,10 +150,10 @@ test('pricing FAQ underneath: what moves it, what is excluded, payment, scope ch
 });
 
 test('CTA is a conversation: WhatsApp per engagement + enquiry form — never a checkout', () => {
-  assert.ok(app.includes('function engagementWhatsApp'), 'per-engagement WhatsApp helper missing');
+  assert.ok(whatsappSrc.includes('function engagementWhatsApp'), 'per-engagement WhatsApp helper missing');
   assert.ok(app.includes('engagementWhatsApp(e, lang)'), 'engagement CTA must use the WhatsApp helper');
-  assert.ok(app.includes('سلام، عايز أتكلم عن باقة'), 'WhatsApp draft must name the engagement (ar)');
-  assert.ok(app.includes('I would like to talk about'), 'WhatsApp draft must name the engagement (en)');
+  assert.ok(whatsappSrc.includes('سلام، عايز أتكلم عن باقة'), 'WhatsApp draft must name the engagement (ar)');
+  assert.ok(whatsappSrc.includes('I would like to talk about'), 'WhatsApp draft must name the engagement (en)');
   assert.ok(app.includes('className="pricing-cta"'), 'WhatsApp CTA must render per engagement');
   assert.ok(app.includes('<a href="#contact">{c.pricingCtaAlt}'), 'enquiry-form link must sit next to the WhatsApp CTA');
   for (const b of pricingCopyBlocks()) {
