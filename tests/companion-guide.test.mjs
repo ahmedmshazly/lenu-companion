@@ -225,11 +225,16 @@ test('the guide uses the shared mascot state machine, with no duplicate mascot',
 });
 
 test('the guide keeps its motion toggle and its honesty labels', () => {
-  assert.ok(guide.includes("localStorage.getItem('lenu-guide-motion')"), 'guide motion preference is gone');
+  // Unified motion preference (PLAN.md §5, 2026-12-11): the guide
+  // shares the page-wide choice with the footer toggle — one stored
+  // key ('lenu-motion'), one hook, one setter. No guide-local key.
+  assert.ok(!guide.includes('lenu-guide-motion'), 'guide still has its own motion key — the toggles are not unified');
+  assert.ok(guide.includes("import { useReducedMotion, setMotionPreference } from './lib/useReducedMotion'"), 'guide does not use the shared motion hook');
+  assert.ok(guide.includes('setMotionPreference(!still)'), 'guide toggle does not flip the shared motion preference');
   assert.ok(guide.includes('aria-pressed={still}'), 'guide motion toggle lost its pressed state');
   assert.ok(guide.includes('Built-in guidance · not live chat'), 'guide lost its "not live chat" label (English)');
   assert.ok(guide.includes('مساعدة مبرمجة مسبقاً، وليست دردشة مباشرة'), 'guide lost its "not live chat" label (Arabic)');
-  // The guide-local pause must actually stop the character: state
+  // The shared pause must actually stop the character: state
   // 'still' stops Mascot's JS loops, and the .guide-still rule kills
   // the shared CSS idle loop that state alone cannot reach.
   assert.ok(guide.includes('guide-still'), 'guide does not mark the paused state on its container');
