@@ -1,31 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Lenu — التقنية في صفّك.">
   <title>Lenu — التقنية في صفّك.</title>
   <!--
-    OG / social preview art — ORIGINAL code-built mascot art (slice 13).
-    Mascot paths are verbatim from public/brand/hero-mascot.svg (the Lenu
-    companion: folded antenna, coral body, ink visor, two eyes, smile).
-    Tagline is the brand line; the layout mirrors the hero (text at the RTL
-    reading edge, mascot as counterweight). Rendered to og-mascot.png with
-    headless Chromium at 1200×630; the PNG is what og:image points at,
-    because WhatsApp / X / Facebook do not render SVG previews.
+    OG / social preview art — ORIGINAL code-built mascot art (slice 13,
+    re-composed Phase Q R3 for thumbnail legibility).
+    Mascot paths are verbatim from components/Mascot.tsx — the ONE
+    canonical drawing (folded antenna + coral tip + signal arcs, coral
+    body, visor highlight, ink visor, r=5 eyes, smile), same draw order
+    as the live character and as public/brand/hero-mascot.svg.
+    R3 re-composition (the slice-13 layout was illegible at WhatsApp
+    preview size: tagline too small, robot dominating): the tagline is
+    now 120px (was 96px), the mascot is 260px (was 410px) at the lower
+    left, and the eyebrow line is dropped — tagline + coral rule +
+    "Lenu · lenu.me" only. Rendered to og-mascot.png with headless
+    Chromium at 1200×630; the PNG is what og:image points at, because
+    WhatsApp / X / Facebook do not render SVG previews.
     No AI-generated imagery, no stock, no photography.
   -->
   <rect width="1200" height="630" fill="#FFF8F2"/>
-  <g transform="translate(88 110) scale(2.05)">
+  <g transform="translate(80 185) scale(1.3)">
+    <ellipse cx="100" cy="181" rx="60" ry="7" fill="#29282D" opacity=".10"/>
     <path d="M48 62V30Q48 20 58 20H91L75 38H67V62Z" fill="#29282D"/>
+    <path d="M55 27H76L68 35H55Z" fill="#E75A3D"/>
+    <g fill="none" stroke="#B43622" stroke-width="4" stroke-linecap="round">
+      <path d="M98 29Q111 15 125 29"/>
+      <path d="M90 19Q111 -2 132 19"/>
+    </g>
     <rect x="20" y="59" width="160" height="115" rx="43" fill="#E75A3D"/>
+    <path d="M43 80Q59 65 85 65H114" stroke="#FBB8A2" stroke-width="4" stroke-linecap="round" fill="none"/>
     <rect x="34" y="74" width="132" height="84" rx="30" fill="#29282D"/>
     <g fill="#FFF8F2">
-      <circle cx="72" cy="107" r="8"/>
-      <circle cx="128" cy="107" r="8"/>
+      <circle cx="72" cy="107" r="5"/>
+      <circle cx="128" cy="107" r="5"/>
     </g>
-    <path d="M87 129Q100 141 113 129" stroke="#FFF8F2" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M87 129Q100 141 113 129" stroke="#FFF8F2" stroke-width="4.5" stroke-linecap="round" fill="none"/>
   </g>
   <g text-anchor="end" font-family="Noto Sans Arabic, Noto Sans, sans-serif">
-    <text x="1130" y="180" font-size="30" font-weight="400" fill="#62575A">استوديو تقني مستقل · سوهاج، مصر</text>
-    <text x="1130" y="300" font-size="96" font-weight="700" fill="#29282D">التقنية</text>
-    <text x="1130" y="420" font-size="96" font-weight="700" fill="#29282D">في صفّك.</text>
-    <rect x="1034" y="500" width="96" height="8" fill="#E75A3D"/>
-    <text x="1130" y="552" font-size="34" font-weight="700" fill="#B43622" font-family="Noto Sans, Noto Sans Arabic, sans-serif">Lenu · lenu.me</text>
+    <text x="1130" y="270" font-size="120" font-weight="700" fill="#29282D">التقنية</text>
+    <text x="1130" y="420" font-size="120" font-weight="700" fill="#29282D">في صفّك.</text>
+    <rect x="1034" y="478" width="96" height="8" fill="#E75A3D"/>
+    <text x="1130" y="545" font-size="40" font-weight="700" fill="#B43622" font-family="Noto Sans, Noto Sans Arabic, sans-serif">Lenu · lenu.me</text>
   </g>
 </svg>

@@ -208,10 +208,15 @@ test('the guide uses the shared mascot state machine, with no duplicate mascot',
   assert.ok(guide.includes("FOCUS_SECTIONS.includes(c)?'focus':'follow'"), 'guide does not map sections to focus/follow');
   assert.ok(guide.includes("const FOCUS_SECTIONS:Context[]=['pricing','contact','legal']"), 'focus sections are not pricing/contact/legal');
   assert.ok(guide.includes('setTimeout(()=>setGreeted(true),500)'), 'guide does not greet once on mount');
-  // Both render sites — the launcher avatar and the panel mini — use the
-  // same component and the same derived state.
+  // Phase Q R3 — the launcher is DORMANT: the fixed corner avatar
+  // renders still (no blink loop, no tracking, no bob) so the hero
+  // mascot stays the one living character on the page. Only the panel
+  // mini-mascot uses the derived state, and it only exists while the
+  // panel is open (delight while open) — the guide's mascot becomes
+  // alive when the guide is opened, never before.
   const mascots = [...guide.matchAll(/<Mascot state=\{state\} \/>/g)];
-  assert.equal(mascots.length, 2, `expected 2 shared-Mascot renders (avatar + panel mini), found ${mascots.length}`);
+  assert.equal(mascots.length, 1, `expected 1 derived-state Mascot render (panel mini only), found ${mascots.length}`);
+  assert.ok(guide.includes('<span className="lg-avatar"><Mascot state="still" /></span>'), 'launcher avatar does not render the dormant still mascot');
   // App.tsx passes the WhatsApp base URL; the guide builds prefilled
   // drafts from it (the visitor sends them themself).
   assert.ok(app.includes('whatsappUrl={whatsapp}'), 'App.tsx does not pass whatsappUrl to the guide');

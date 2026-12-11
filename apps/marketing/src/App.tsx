@@ -11,6 +11,7 @@ import OperationsIllustration from './components/illustrations/Operations';
 import PresenceIllustration from './components/illustrations/Presence';
 import { useLanguage } from './useLanguage';
 import { useReducedMotion, setMotionPreference } from './lib/useReducedMotion';
+import { useReveal } from './lib/useReveal';
 import { normalizeEgyptianPhone } from './lib/phone';
 import { REPLY_PROMISE } from './lib/replyPromise';
 import ProcessHandoverIllustration from './components/illustrations/ProcessHandover';
@@ -646,10 +647,10 @@ const copy = {
     lookupPhone: 'رقم الموبايل اللي بعتّ بيه',
     lookupButton: 'تحقق من الحالة',
     lookupChecking: 'جارٍ التحقق…',
-    lookupNotFound: 'لا يوجد طلب يطابق هذا المرجع ورقم الهاتف. راجع البيانات، أو راسلنا على واتساب.',
-    lookupFailed: 'تعذّر التحقق الآن. حاول مرة أخرى، أو راسلنا على واتساب.',
-    lookupTimeout: 'التحقق خد وقت أطول من اللازم — النت عندك ممكن يكون ضعيف. حاول مرة أخرى، أو راسلنا على واتساب.',
-    lookupFormat: 'راجع صيغة رقم الموبايل — لازم يكون رقم مصري 11 رقم، زي 01xxxxxxxxx.',
+    lookupNotFound: 'مفيش طلب مطابق للمرجع ورقم الموبايل دول — اتأكد من البيانات، أو كلّمنا على واتساب.',
+    lookupFailed: 'مقدرناش نجيب الحالة دلوقتي — حاول تاني، أو كلّمنا على واتساب.',
+    lookupTimeout: 'التحقق خد وقت أطول من اللازم — النت عندك ممكن يكون ضعيف. حاول تاني، أو كلّمنا على واتساب.',
+    lookupFormat: 'رقم الموبايل مش مظبوط — لازم يبقى رقم مصري 11 رقم، زي 01xxxxxxxxx.',
     statusNew: 'وصلنا طلبك',
     statusQualified: 'بنتواصل معاك',
     statusProposal: 'بعتنا لك الديمو',
@@ -968,6 +969,10 @@ export default function App() {
   const demoFlipFirstRef = useRef(new Map<string, number>());
   const demoFlipAnimsRef = useRef<Animation[]>([]);
   const reducedMotion = useReducedMotion();
+  // Phase Q R3 — the one site-wide scroll-reveal system (DESIGN §3.2):
+  // sections carry data-reveal; the hook observes them once via
+  // IntersectionObserver and never hides content under reduced motion.
+  useReveal();
 
   // Slice 14 — mobile menu (DESIGN.md §4.2, §7 slice 14). The desktop nav
   // is display:none below 880px, so the menu is the only way to reach the
@@ -1431,7 +1436,7 @@ export default function App() {
               large type. The antenna mark above it is the divider into
               the next section (§2.4). No button, no paragraph, nothing
               else competes. */}
-          <div className="breathing-zone wrap">
+          <div className="breathing-zone wrap" data-reveal="true">
             <AntennaMark className="breathing-mark" />
             <p className="breathing-line">{c.breathingZone}</p>
           </div>
@@ -1443,7 +1448,7 @@ export default function App() {
               in the same quiet turn, then the hard line and the demo-first
               turn with a real anchor to #demos. No numbers anywhere in
               this section — the loss is named in words, never counted. */}
-          <section id="pain" className="wrap pain" aria-labelledby="pain-title">
+          <section id="pain" className="wrap pain" aria-labelledby="pain-title" data-reveal="true">
             <div className="pain-grid">
               <div className="pain-main">
                 <p className="pain-eyebrow"><AntennaMark className="pain-mark" />{c.painEyebrow}</p>
@@ -1480,7 +1485,7 @@ export default function App() {
               and links to the real demo, labelled as such (see
               featuredNote). Demos themselves are untouched; every link
               is /demos/<slug>/. */}
-          <section id="demos" className="wrap section" aria-labelledby="demos-title">
+          <section id="demos" className="wrap section" aria-labelledby="demos-title" data-reveal="true">
             <p className="demo-eyebrow"><AntennaMark />{c.demosEyebrow}</p>
             <h2 id="demos-title">{c.demosTitle}</h2>
             <p className="demo-intro">{c.demosIntro}</p>
@@ -1534,7 +1539,7 @@ export default function App() {
               is a dead end — the decorative arrow that linked nowhere is
               gone. The dominant service also links to the demo gallery
               (#demos). */}
-          <section id="services" className="wrap section" aria-labelledby="services-title">
+          <section id="services" className="wrap section" aria-labelledby="services-title" data-reveal="true">
             <p className="services-eyebrow"><AntennaMark />{c.servicesEyebrow}</p>
             <h2 id="services-title">{c.servicesTitle}</h2>
             <p className="services-intro">{c.servicesIntro}</p>
@@ -1588,7 +1593,7 @@ export default function App() {
               own words (§4.1.6). DealerIQ is labelled "live demo ·
               synthetic data" on its row, not in a footnote. The section
               keeps id="work" and its nav position. */}
-          <section id="work" className="wrap section work" aria-labelledby="work-title">
+          <section id="work" className="wrap section work" aria-labelledby="work-title" data-reveal="true">
             {/* Phase Q R2 — the work head is the quiet one (REVIEW.md Pass
                 2, finding 11): no eyebrow, no antenna mark, the h2 one
                 scale down — the section is announced by its content (the
@@ -1650,7 +1655,7 @@ export default function App() {
               line, large, alone — the ownership promise. Same
               breathing-zone markup as slice 4's zone above the pain
               section; no button, no paragraph, nothing else competes. */}
-          <div className="breathing-zone wrap">
+          <div className="breathing-zone wrap" data-reveal="true">
             <AntennaMark className="breathing-mark" />
             <p className="breathing-line">{c.breathingZone2}</p>
           </div>
@@ -1669,7 +1674,7 @@ export default function App() {
               ones. The intake questions and the before/after description
               are deleted with the cut artefacts — their copy keys are
               gone, not parked. */}
-          <section id="process" className="wrap section process" aria-labelledby="process-title">
+          <section id="process" className="wrap section process" aria-labelledby="process-title" data-reveal="true">
             <p className="process-eyebrow"><AntennaMark />{c.processEyebrow}</p>
             <h2 id="process-title">{c.processTitle}</h2>
             <p className="process-intro">{c.processIntro}</p>
@@ -1709,7 +1714,7 @@ export default function App() {
               conversation — WhatsApp with a prefilled draft naming the
               engagement, or the enquiry form — never a checkout. The section
               keeps id="pricing" and its nav position. */}
-          <section id="pricing" className="wrap section pricing-section" aria-labelledby="pricing-title">
+          <section id="pricing" className="wrap section pricing-section" aria-labelledby="pricing-title" data-reveal="true">
             <p className="pricing-eyebrow"><AntennaMark />{c.pricingEyebrow}</p>
             {/* Phase Q R2 — the pricing head is the inverted one (REVIEW.md
                 Pass 2, finding 11): the honesty furniture leads, the h2
@@ -1724,8 +1729,8 @@ export default function App() {
             </div>
             <h2 id="pricing-title">{c.pricingTitle}</h2>
             <div className="pricing-list">
-              {c.engagements.map((e) => (
-                <article key={e.name} className="pricing-engagement">
+              {c.engagements.map((e, i) => (
+                <article key={e.name} className="pricing-engagement" data-reveal="true" data-reveal-delay={i * 60}>
                   <div className="pricing-main">
                     <h3>{e.name}</h3>
                     <p className="pricing-outcome">{e.outcome}</p>
@@ -1771,7 +1776,7 @@ export default function App() {
               restores focus to this row. Comments are unchanged in
               behaviour (moderated, held for approval) — see the detail
               view above. */}
-          <section id="notes" className="wrap section notes" aria-labelledby="notes-title">
+          <section id="notes" className="wrap section notes" aria-labelledby="notes-title" data-reveal="true">
             <p className="notes-eyebrow"><AntennaMark />{c.notesEyebrow}</p>
             <h2 id="notes-title">{c.notesTitle}</h2>
             <p>{c.notesIntro}</p>
@@ -1838,7 +1843,7 @@ export default function App() {
               a WhatsApp link. The three price questions answer in one or
               two sentences and link to the pricing section, where the
               fuller answers already live — linked, not duplicated. */}
-          <section id="faq" className="wrap section faq" aria-labelledby="faq-title">
+          <section id="faq" className="wrap section faq" aria-labelledby="faq-title" data-reveal="true">
             {/* Phase Q R2 — the FAQ head is the big-statement one (REVIEW.md
                 Pass 2, finding 11): the eyebrow carries no antenna mark,
                 and the h2 is one scale up (see .faq h2) — the left column
@@ -1864,7 +1869,7 @@ export default function App() {
               as reassurance. The Kigali semester is NOT restated here:
               the link below opens the FAQ answer, where it is answered
               once, in full, with dates. No city-origin claim. */}
-          <section id="founder" className="wrap section founder" aria-labelledby="founder-title">
+          <section id="founder" className="wrap section founder" aria-labelledby="founder-title" data-reveal="true">
             <p className="founder-eyebrow"><AntennaMark />{c.founderEyebrow}</p>
             <h2 id="founder-title">{c.founderTitle}</h2>
             <div className="founder-grid">
@@ -1881,7 +1886,7 @@ export default function App() {
             </div>
           </section>
 
-          <section id="contact" className="wrap">
+          <section id="contact" className="wrap" data-reveal="true">
             <div className="contact-block">
               <img src="/brand/hero-mascot.svg" alt="" />
               <div>
@@ -1976,7 +1981,7 @@ export default function App() {
           it was. All footer content is kept (logo, legal links, founder
           link, WhatsApp, email, motion toggle, ©); restyled and
           restructured only. */}
-      <footer className="wrap footer">
+      <footer className="wrap footer" data-reveal="true">
         <AntennaMark className="footer-mark" />
         <p className="footer-tagline">{c.foot}</p>
         <p className="footer-contact">{c.founderName} · <a href={whatsapp}>WhatsApp · <span dir="ltr">{whatsappNumber}</span></a> · <a href={emailHref} dir="ltr">{email}</a></p>

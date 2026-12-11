@@ -40,7 +40,7 @@ import './companion.css';
 // The mascot is the shared state machine (components/Mascot.tsx, slice
 // 5) — the guide's old Character (its own SVG + mood logic) is deleted.
 // States used: greet (mount, 420ms rise-in, once), follow (the default
-// section state — the avatar's eyes track the pointer), focus (the
+// section state for the panel mascot), focus (the
 // detail-reading sections: pricing, contact, legal), delight (while the
 // panel is open), still (the guide's own motion toggle; Mascot also
 // forces still itself under prefers-reduced-motion). oops/sleepy stay
@@ -51,6 +51,15 @@ import './companion.css';
 // companion.css (which also kills the shared CSS idle loop that state
 // alone cannot reach — Mascot's blink and tracking loops are gated on
 // the state, so they stop too).
+//
+// Phase Q R3 — the launcher is DORMANT (REVIEW_Q_CREATIVE_DIRECTOR §3):
+// the fixed corner avatar renders <Mascot state="still" /> — no blink
+// loop, no pupil tracking, no bob — so the hero mascot stays the one
+// living character on the page. Only the panel's mascot uses the
+// derived `state` below, and it only exists while the panel is open
+// (delight while open): the guide's mascot becomes alive when the
+// guide is opened, never before. The derived greet/follow/focus
+// branches below feed that panel mascot's state variable.
 export type Context='home'|'demos'|'services'|'work'|'process'|'pricing'|'notes'|'faq'|'founder'|'contact'|'legal';
 type Lang='ar'|'en';
 // An option is an ACTION, never a nav restatement: a prefilled WhatsApp
@@ -101,4 +110,4 @@ export default function CompanionGuide({lang,context,whatsappUrl,onNavigate,obse
  function dismiss(){setOpen(false);launcher.current?.focus()}
  function navigate(target:Context){setOpen(false);if(onNavigate)onNavigate(target);else location.hash=target;launcher.current?.focus()}
  function toggleMotion(){setStill(old=>{try{localStorage.setItem('lenu-guide-motion',old?'on':'off')}catch{}return !old})}
- return <section className={`lenu-guide${still?' guide-still':''}`} aria-label={rtl?'دليل لينو':'Lenu guide'} dir={rtl?'rtl':'ltr'} onKeyDown={e=>{if(e.key==='Escape'&&open){e.preventDefault();dismiss()}}}>{open&&<div id={panelId} className="lg-panel" role="region" aria-label={rtl?'مساعدة حسب الصفحة':'Contextual help'}><header><div className="lg-mini"><Mascot state={state} /></div><div><strong>Lenu · {rtl?'دليل الموقع':'Site guide'}</strong><small>{rtl?'مساعدة مبرمجة مسبقاً، وليست دردشة مباشرة':'Built-in guidance · not live chat'}</small></div><button ref={close} type="button" className="lg-close" aria-label={rtl?'إغلاق المساعدة':'Close help'} onClick={dismiss}>×</button></header><div className="lg-copy"><h2>{text.title}</h2><p>{text.body}</p></div><div className="lg-options">{text.options.map(o=>o.target==='whatsapp'?<a key={o.label} href={whatsappUrl+'?text='+encodeURIComponent(o.text||'')}>{o.label}<span aria-hidden="true">↗</span></a>:<button key={o.target} type="button" onClick={()=>navigate(o.target as Context)}>{o.label}<span aria-hidden="true">↗</span></button>)}</div><footer><button type="button" className="lg-motion" onClick={toggleMotion} aria-pressed={still}>{still?(rtl?'تشغيل الحركة':'Enable motion'):(rtl?'إيقاف الحركة':'Pause motion')}</button></footer></div>}<button ref={launcher} type="button" className="lg-launch" aria-label={open?(rtl?'إغلاق دليل لينو':'Close Lenu guide'):(rtl?'افتح دليل لينو':'Open Lenu guide')} aria-expanded={open} aria-controls={open?panelId:undefined} onClick={()=>open?dismiss():setOpen(true)}><span className="lg-avatar"><Mascot state={state} /></span><span className="lg-label"><strong>{rtl?'لينو معاك':'Lenu is here'}</strong><small>{rtl?'مساعدة؟':'Need a hand?'}</small></span><span aria-hidden="true" className="lg-arrow">{open?'×':'+'}</span></button></section>}
+ return <section className={`lenu-guide${still?' guide-still':''}`} aria-label={rtl?'دليل لينو':'Lenu guide'} dir={rtl?'rtl':'ltr'} onKeyDown={e=>{if(e.key==='Escape'&&open){e.preventDefault();dismiss()}}}>{open&&<div id={panelId} className="lg-panel" role="region" aria-label={rtl?'مساعدة حسب الصفحة':'Contextual help'}><header><div className="lg-mini"><Mascot state={state} /></div><div><strong>Lenu · {rtl?'دليل الموقع':'Site guide'}</strong><small>{rtl?'مساعدة مبرمجة مسبقاً، وليست دردشة مباشرة':'Built-in guidance · not live chat'}</small></div><button ref={close} type="button" className="lg-close" aria-label={rtl?'إغلاق المساعدة':'Close help'} onClick={dismiss}>×</button></header><div className="lg-copy"><h2>{text.title}</h2><p>{text.body}</p></div><div className="lg-options">{text.options.map(o=>o.target==='whatsapp'?<a key={o.label} href={whatsappUrl+'?text='+encodeURIComponent(o.text||'')}>{o.label}<span aria-hidden="true">↗</span></a>:<button key={o.target} type="button" onClick={()=>navigate(o.target as Context)}>{o.label}<span aria-hidden="true">↗</span></button>)}</div><footer><button type="button" className="lg-motion" onClick={toggleMotion} aria-pressed={still}>{still?(rtl?'تشغيل الحركة':'Enable motion'):(rtl?'إيقاف الحركة':'Pause motion')}</button></footer></div>}<button ref={launcher} type="button" className="lg-launch" aria-label={open?(rtl?'إغلاق دليل لينو':'Close Lenu guide'):(rtl?'افتح دليل لينو':'Open Lenu guide')} aria-expanded={open} aria-controls={open?panelId:undefined} onClick={()=>open?dismiss():setOpen(true)}><span className="lg-avatar"><Mascot state="still" /></span><span className="lg-label"><strong>{rtl?'لينو معاك':'Lenu is here'}</strong><small>{rtl?'مساعدة؟':'Need a hand?'}</small></span><span aria-hidden="true" className="lg-arrow">{open?'×':'+'}</span></button></section>}

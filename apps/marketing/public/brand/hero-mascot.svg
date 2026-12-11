@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Lenu Companion"><title>Lenu Companion</title><path d="M48 62V30Q48 20 58 20H91L75 38H67V62Z" fill="#29282D"/><rect x="20" y="59" width="160" height="115" rx="43" fill="#E75A3D"/><rect x="34" y="74" width="132" height="84" rx="30" fill="#29282D"/><g fill="#FFF8F2" color="#FFF8F2"><circle cx="72" cy="107" r="8"/><circle cx="128" cy="107" r="8"/></g><path d="M87 129Q100 141 113 129" stroke="#FFF8F2" stroke-width="5" stroke-linecap="round" fill="none"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Lenu Companion"><title>Lenu Companion</title><!--
+  Static lockup of the ONE canonical mascot drawing (Phase Q R3).
+  Source of truth is components/Mascot.tsx: the paths below are verbatim
+  from it, in the same draw order (shadow, antenna + coral tip + signal
+  arcs, coral body, visor highlight, ink visor, r=5 eyes, smile) — the
+  previous version of this file was a second, different drawing (plain
+  ink antenna, no tip/arcs/highlight, r=8 eyes). The live mascot fires
+  the signal arcs only on state transitions (motion.css); this still
+  shows the full drawing, arcs included, as a lockup.
+--><ellipse cx="100" cy="181" rx="60" ry="7" fill="#29282D" opacity=".10"/><path d="M48 62V30Q48 20 58 20H91L75 38H67V62Z" fill="#29282D"/><path d="M55 27H76L68 35H55Z" fill="#E75A3D"/><g fill="none" stroke="#B43622" stroke-width="4" stroke-linecap="round"><path d="M98 29Q111 15 125 29"/><path d="M90 19Q111 -2 132 19"/></g><rect x="20" y="59" width="160" height="115" rx="43" fill="#E75A3D"/><path d="M43 80Q59 65 85 65H114" stroke="#FBB8A2" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="34" y="74" width="132" height="84" rx="30" fill="#29282D"/><g fill="#FFF8F2"><circle cx="72" cy="107" r="5"/><circle cx="128" cy="107" r="5"/></g><path d="M87 129Q100 141 113 129" stroke="#FFF8F2" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>

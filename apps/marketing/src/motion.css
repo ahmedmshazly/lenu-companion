@@ -39,7 +39,7 @@
 .msc-head{transform-box:view-box;transform-origin:100px 116px}
 .msc-eyes{fill:#FFF8F2;stroke:#FFF8F2;stroke-width:6;stroke-linecap:round}
 .msc-eye-blink{transform-box:fill-box;transform-origin:center}
-.msc-signal{transform-box:fill-box;transform-origin:center}
+.msc-signal{transform-box:fill-box;transform-origin:center;opacity:0}
 .msc-fx{pointer-events:none}
 .msc-spark{opacity:0;transform-box:fill-box;transform-origin:center}
 /* Still: static neutral pose, signal arcs hidden (matches the guide's
@@ -65,7 +65,20 @@
      longer duration (5.2s vs the body's 4.8s), softer easing. It follows
      the head, never leads it. */
   .msc-antenna-sway{animation:msc-sway 5.2s var(--ease-calm) .3s infinite}
-  .msc-signal{animation:msc-signal 2.7s ease-out infinite}
+  /* Signal arcs: NO infinite pulse (DESIGN §2.4 — the 2.7s loop is
+     cut). The arcs fire once, as a transition signal, when the mascot
+     enters greet / follow / focus / delight; at rest they are hidden
+     (base opacity:0 above). A state change re-applies the rule, so the
+     one-shot re-fires on each transition; it never loops. oops, sleepy
+     and still never pulse. */
+  .msc-state-greet .msc-signal,.msc-state-follow .msc-signal,.msc-state-focus .msc-signal,.msc-state-delight .msc-signal{animation:msc-signal 2.7s ease-out 1}
+  /* still: a static pose, not a paused loop. The idle loop above is
+     not state-scoped, so a 'still' mascot used to keep breathing —
+     including the Companion launcher, which renders still until the
+     guide opens (CompanionGuide.tsx). No bob, no sway, no shadow
+     pulse, no signal. (Reduced motion already stills everything via
+     the kill-switch; this makes the state itself honest.) */
+  .msc-state-still .msc-body,.msc-state-still .msc-shadow,.msc-state-still .msc-antenna-sway{animation:none}
 
   /* greet: one-shot rise-in (the one expressive moment, 420ms), then the
      idle loop; the antenna perks once after the rise (listed after sway,
@@ -126,4 +139,20 @@
  * removes all animation, so no second rule is needed here. --- */
 @media(prefers-reduced-motion:no-preference){
   ::view-transition-old-root,::view-transition-new-root{animation-duration:300ms}
+}
+
+/* --- Phase Q R3: scroll reveals (DESIGN.md §3.2;
+ * RESEARCH_MOTION_ENGINEERING §1.2–§1.3, §1.7). The ONE site-wide
+ * reveal language: opacity + 8px translate-up, 300ms, enter easing
+ * cubic-bezier(0,0,0.2,1), firing once via IntersectionObserver (see
+ * lib/useReveal.ts), unobserving after. An author-set
+ * data-reveal-delay (ms) becomes --reveal-delay, clamped 0–800ms;
+ * peer groups stagger at 60ms steps (REVEAL_STAGGER_MS), same cap.
+ * The hidden state applies ONLY when JS has added .reveal-ready to
+ * <html> AND motion is allowed: without JS, or under reduced motion
+ * (OS setting or the manual toggle — the hook never adds the class
+ * then), content is simply there, never gated on animation. --- */
+@media(prefers-reduced-motion:no-preference){
+  .reveal-ready .reveal{opacity:0;transform:translateY(8px);transition:opacity 300ms var(--ease-enter),transform 300ms var(--ease-enter);transition-delay:var(--reveal-delay,0ms)}
+  .reveal-ready .reveal.is-revealed{opacity:1;transform:translateY(0)}
 }
