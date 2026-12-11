@@ -95,7 +95,10 @@ test('the WhatsApp escape hatch is on the form, the success state, and every err
   assert.ok(success.includes('href={whatsapp}'), 'success state does not repeat the WhatsApp link');
   // Send failure names WhatsApp with the number and links to it — both
   // the generic failure and the timeout state (Phase Q R1).
-  assert.ok(app.includes('01554684553'), 'failure copy does not carry the WhatsApp number');
+  // The number is the real Lenu number (+20 115 468 4553 → local
+  // 01154684553); the old 01554684553 was a wrong number in the copy.
+  assert.ok(app.includes('01154684553'), 'failure copy does not carry the WhatsApp number');
+  assert.ok(!app.includes('01554684553'), 'failure copy still carries the wrong WhatsApp number 01554684553');
   assert.ok(app.includes("{enquiry.error === 'failed' ? <p role=\"alert\">{c.enquiryFailed} <a href={whatsapp}>"), 'failure state has no WhatsApp link');
   assert.ok(app.includes("{enquiry.error === 'timeout' ? <p role=\"alert\">{c.enquiryTimeout} <a href={whatsapp}>"), 'timeout state has no WhatsApp link');
   // Phase Q leftover (PLAN.md §5) — the 429 and 400 states are WhatsApp
@@ -136,8 +139,8 @@ test('429 and 400 branch into their own error states — never the generic “co
   assert.ok(lookupCatch.includes("err.status === 404"), 'lookup lost the 404 not-found branch');
   // Copy: both languages, and the rate-limit line never blames the
   // connection — it tells the visitor to wait, with WhatsApp now.
-  assert.ok(app.includes("enquiryRateLimited: 'بعتّ طلبات كتير في وقت قصير — استنى شوية وحاول تاني، أو ابعت لنا على واتساب على طول: 01554684553.'"), 'Arabic enquiry rate-limit copy missing or changed');
-  assert.ok(app.includes("enquiryRateLimited: 'Too many requests in a short time — wait a little and try again, or message us on WhatsApp right away: 01554684553.'"), 'English enquiry rate-limit copy missing or changed');
+  assert.ok(app.includes("enquiryRateLimited: 'بعتّ طلبات كتير في وقت قصير — استنى شوية وحاول تاني، أو ابعت لنا على واتساب على طول: 01154684553.'"), 'Arabic enquiry rate-limit copy missing or changed');
+  assert.ok(app.includes("enquiryRateLimited: 'Too many requests in a short time — wait a little and try again, or message us on WhatsApp right away: 01154684553.'"), 'English enquiry rate-limit copy missing or changed');
   assert.ok(app.includes("enquiryInvalid: 'البيانات اللي بعتّها ما اتقبلتش — راجع الاسم ورقم الموبايل، وحاول تاني.'"), 'Arabic invalid-details copy missing or changed');
   assert.ok(app.includes("enquiryInvalid: 'The details weren’t accepted — check your name and mobile number, then try again.'"), 'English invalid-details copy missing or changed');
   assert.ok(app.includes("lookupRateLimited: 'بتدور كتير في وقت قصير — استنى شوية وحاول تاني، أو كلّمنا على واتساب.'"), 'Arabic lookup rate-limit copy missing or changed');
