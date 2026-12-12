@@ -23,13 +23,14 @@ import { useLanguage } from './useLanguage';
 import { useReducedMotion, setMotionPreference } from './lib/useReducedMotion';
 import { useReveal } from './lib/useReveal';
 import { useHeroMascot } from './lib/useHeroMascot';
+import { useDemoFlip } from './lib/useDemoFlip';
 import { normalizeEgyptianPhone } from './lib/phone';
 import { validateEnquiry, enquiryFieldError, type EnquiryErrors } from './lib/enquiry-validation';
 import { copy, type Copy } from './lib/copy';
 import { services } from './lib/data';
 import { ApiError, TIMEOUTS, createInFlightGuard, fetchJson } from './lib/api';
 import { flushSync } from 'react-dom';
-import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react';
 
 const portal = import.meta.env.VITE_PORTAL_URL || 'https://app.lenu.me';
 const apiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
@@ -153,19 +154,6 @@ export default function App() {
     });
   }
 
-  // Slice 6 — Demo index (DESIGN.md §4.1.4, §7 slice 6; RESEARCH_DESIGN
-  // principle 2.2: the work is the menu). One row open at a time; the open
-  // row expands in place. FLIP, transform-only, via WAAPI (§3.2): the click
-  // handler cancels any running row-shift animation first — a cancelled
-  // animation snaps the row back to its natural position, so the "first"
-  // measurement below is always the true layout, never a mid-flight
-  // transform — then measures every row's top and toggles; a layout effect
-  // measures the new tops and plays the shift. Interruptible by
-  // construction: a new click cancels, re-measures, and re-plays. Under
-  // reduced motion there is no FLIP at all — the row opens instantly.
-  const [openDemo, setOpenDemo] = useState<string | null>(null);
-  const demoListRef = useRef<HTMLDivElement | null>(null);
-
   // Slice 10 — case notes: one open row at a time, like the demo index,
   // but with no FLIP (four rows, short list — the row opens in place and
   // the detail fades up 200ms; under reduced motion it opens instantly).
@@ -173,13 +161,15 @@ export default function App() {
   function toggleCase(id: string) {
     setOpenCase((cur) => (cur === id ? null : id));
   }
-  const demoFlipFirstRef = useRef(new Map<string, number>());
-  const demoFlipAnimsRef = useRef<Animation[]>([]);
   const reducedMotion = useReducedMotion();
   // Phase Q R3 — the one site-wide scroll-reveal system (DESIGN §3.2):
   // sections carry data-reveal; the hook observes them once via
   // IntersectionObserver and never hides content under reduced motion.
   useReveal();
+  // Slice 6 — demo index FLIP row expansion lives in lib/useDemoFlip
+  // (one row open at a time, transform-only, interruptible, no FLIP
+  // under reduced motion); App only passes the state to DemosSection.
+  const { openDemo, toggleDemo, demoListRef } = useDemoFlip(reducedMotion);
 
   // (App.tsx split step 6: the header + mobile menu live in
   // components/SiteHeader.tsx now — menu state, focus trap, Escape,
@@ -193,40 +183,6 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('reduce-motion', reducedMotion);
   }, [reducedMotion]);
-
-  function toggleDemo(slug: string) {
-    for (const a of demoFlipAnimsRef.current) a.cancel();
-    demoFlipAnimsRef.current = [];
-    const list = demoListRef.current;
-    if (list && !reducedMotion) {
-      const first = new Map<string, number>();
-      for (const row of list.querySelectorAll<HTMLElement>('[data-demo-row]')) {
-        first.set(row.dataset.demoRow || '', row.getBoundingClientRect().top);
-      }
-      demoFlipFirstRef.current = first;
-    }
-    setOpenDemo((cur) => (cur === slug ? null : slug));
-  }
-
-  useLayoutEffect(() => {
-    const list = demoListRef.current;
-    const first = demoFlipFirstRef.current;
-    demoFlipFirstRef.current = new Map();
-    if (!list || first.size === 0 || reducedMotion) return;
-    const anims: Animation[] = [];
-    for (const row of list.querySelectorAll<HTMLElement>('[data-demo-row]')) {
-      const f = first.get(row.dataset.demoRow || '');
-      if (f === undefined) continue;
-      const delta = f - row.getBoundingClientRect().top;
-      if (delta === 0) continue;
-      anims.push(row.animate(
-        [{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }],
-        { duration: 300, easing: 'cubic-bezier(0,0,0.2,1)' },
-      ));
-    }
-    demoFlipAnimsRef.current = anims;
-    return () => { for (const a of anims) a.cancel(); };
-  }, [openDemo, reducedMotion]);
 
   // Slice 4 — hero mascot choreography lives in lib/useHeroMascot
   // (greet → follow → sleepy on idle, wake on input); App only passes
@@ -520,8 +476,8 @@ export default function App() {
           {/* App.tsx split step 9 (PLAN.md §5): the demos section lives in
               components/DemosSection.tsx — same markup, same copy, same
               behaviour; copy + language + the open-row state arrive as
-              props. The FLIP row-expansion logic (toggleDemo + the layout
-              effect) stays parent-owned in App.tsx. */}
+              props. The FLIP row-expansion logic lives in
+              lib/useDemoFlip. */}
           <DemosSection c={c} lang={lang} openDemo={openDemo} onToggleDemo={toggleDemo} demoListRef={demoListRef} />
 
           <ServicesSection c={c} lang={lang} dominantService={dominantService} clusterServices={clusterServices} whatsapp={whatsapp} />

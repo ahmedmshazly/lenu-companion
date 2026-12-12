@@ -8,8 +8,8 @@ import type { Lang } from '../useLanguage';
 // DemosSection — the demo index as proof, extracted from App.tsx (PLAN.md §5,
 // App.tsx split step 9). Moved verbatim: the copy, the language, the
 // open-row state and the row toggle arrive as props; the FLIP row-expansion
-// logic itself (toggleDemo + the layout effect) stays parent-owned in
-// App.tsx, as does the demo data (lib/data.ts).
+// logic itself (toggleDemo + the layout effect) lives in lib/useDemoFlip,
+// and the demo data in lib/data.ts.
 // Slice 6 — Demo index as proof (DESIGN.md §4.1.4, §7 slice 6;
 //     RESEARCH_DESIGN principle 2.2: the work is the menu). The
 //     3-column card grid is deleted as a pattern: the 15 demos are

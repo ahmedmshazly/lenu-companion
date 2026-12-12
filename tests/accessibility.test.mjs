@@ -21,6 +21,7 @@ const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const hero = readFileSync(join(SRC, 'components/HeroSection.tsx'), 'utf8');
 const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
 const demos = readFileSync(join(SRC, 'components/DemosSection.tsx'), 'utf8');
+const demoFlip = readFileSync(join(SRC, 'lib/useDemoFlip.ts'), 'utf8');
 const services = readFileSync(join(SRC, 'components/ServicesSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const header = readFileSync(join(SRC, 'components/SiteHeader.tsx'), 'utf8');
@@ -189,7 +190,7 @@ test('work + process sections: mounted from their components (App.tsx split step
   // Wiring pin (App.tsx split step 11): App.tsx mounts the extracted
   // sections and holds no work/process section markup; the row-expansion
   // state (openCase + toggleCase) stays parent-owned, like the demos
-  // section's openDemo + toggleDemo.
+  // section's openDemo + toggleDemo (lib/useDemoFlip).
   assert.ok(app.includes('<WorkSection c={c} lang={lang} openCase={openCase} onToggleCase={toggleCase} />'), 'App.tsx does not mount WorkSection with copy + language + open-row state + toggle');
   // (App.tsx split step 14: the contact section lives in ContactSection.tsx now.)
   assert.ok(app.includes('<ContactSection c={c} lang={lang} whatsapp={whatsapp} whatsappNumber={whatsappNumber} email={email} emailHref={emailHref} link={link} enquiry={enquiry} enquiryErrors={enquiryErrors} enquiryFocus={enquiryFocus} enquiryMascotState={enquiryMascotState} enquirySuccessRef={enquirySuccessRef} lookup={lookup} onEnquiryFocus={handleEnquiryFocus} onEnquiryBlur={handleEnquiryBlur} onBlurEnquiryField={blurEnquiryField} onClearEnquiryFieldError={clearEnquiryFieldError} onSubmitEnquiry={submitEnquiry} onSubmitLookup={submitLookup} />'), 'App.tsx does not mount ContactSection with copy + language + links + enquiry/lookup state + handlers');
@@ -406,7 +407,7 @@ test('reduced motion: OS preference + stored manual choice, footer toggle, class
   assert.ok(mascot.includes('useReducedMotion()'), 'the mascot must use the hook');
   // View Transitions and FLIP stay gated on the same flag.
   assert.ok(app.includes('!reducedMotion && typeof doc.startViewTransition'), 'View Transitions must stay gated on reduced motion');
-  assert.ok(app.includes('if (list && !reducedMotion)'), 'FLIP must stay gated on reduced motion');
+  assert.ok(demoFlip.includes('if (list && !reducedMotion)'), 'FLIP must stay gated on reduced motion');
   // The detail fades and the eyes loader are opted in under
   // no-preference, so they default to still.
   assert.ok(css.includes('@media(prefers-reduced-motion:no-preference){'), 'motion must be opted in under no-preference, not opted out under reduce');

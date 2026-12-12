@@ -17,6 +17,7 @@ const SRC = join(ROOT, 'apps/marketing/src');
 const DEMOS_DIR = join(ROOT, 'apps/marketing/public/demos');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const demosSection = readFileSync(join(SRC, 'components/DemosSection.tsx'), 'utf8');
+const demoFlip = readFileSync(join(SRC, 'lib/useDemoFlip.ts'), 'utf8');
 const data = readFileSync(join(SRC, 'lib/data.ts'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
@@ -85,14 +86,14 @@ test('every demo entry carries the honesty label', () => {
 });
 
 test('FLIP row expansion is present, transform-only, interruptible, reduced-motion safe', () => {
-  // The FLIP logic (measure + WAAPI + cancel) stays parent-owned in
-  // App.tsx; the row markup (expanded state + detail region) lives in
+  // The FLIP logic (measure + WAAPI + cancel) lives in lib/useDemoFlip;
+  // the row markup (expanded state + detail region) lives in
   // DemosSection.tsx.
-  assert.ok(app.includes('useReducedMotion'), 'FLIP must be gated on the reduced-motion hook');
-  assert.ok(app.includes('.animate('), 'FLIP must play via WAAPI');
-  assert.ok(app.includes('translateY('), 'FLIP must be transform-only');
-  assert.ok(app.includes('getBoundingClientRect'), 'FLIP must measure first/last positions');
-  assert.ok(app.includes('.cancel()'), 'FLIP must cancel a running animation before re-measuring (interruptible)');
+  assert.ok(app.includes('useDemoFlip(reducedMotion)'), 'FLIP must be gated on the reduced-motion hook');
+  assert.ok(demoFlip.includes('.animate('), 'FLIP must play via WAAPI');
+  assert.ok(demoFlip.includes('translateY('), 'FLIP must be transform-only');
+  assert.ok(demoFlip.includes('getBoundingClientRect'), 'FLIP must measure first/last positions');
+  assert.ok(demoFlip.includes('.cancel()'), 'FLIP must cancel a running animation before re-measuring (interruptible)');
   assert.ok(demosSection.includes('aria-expanded'), 'rows must expose their expanded state');
   assert.ok(demosSection.includes('aria-controls'), 'rows must point at their detail region');
 });
@@ -100,13 +101,14 @@ test('FLIP row expansion is present, transform-only, interruptible, reduced-moti
 test('demos section: mounted from its component (App.tsx split step 9)', () => {
   // Wiring pin (App.tsx split step 9): App.tsx mounts the extracted
   // demos section with copy + language + the open-row state, and the
-  // section markup lives in the component now. The FLIP logic stays in
-  // App.tsx (toggleDemo + the layout effect).
+  // section markup lives in the component now. The FLIP logic lives in
+  // lib/useDemoFlip (toggleDemo + the layout effect).
   assert.ok(app.includes('<DemosSection c={c} lang={lang} openDemo={openDemo} onToggleDemo={toggleDemo} demoListRef={demoListRef} />'), 'App.tsx does not mount DemosSection with copy + language + open-row state');
   assert.ok(!app.includes('<section id="demos"'), 'the demos section markup remains in App.tsx');
   assert.ok(demosSection.includes('<section id="demos"'), 'the demos section must exist in DemosSection.tsx');
-  assert.ok(app.includes('function toggleDemo(slug: string)'), 'the FLIP toggle must stay parent-owned in App.tsx');
-  assert.ok(app.includes('}, [openDemo, reducedMotion]);'), 'the FLIP layout effect must stay parent-owned in App.tsx');
+  assert.ok(demoFlip.includes('function toggleDemo(slug: string)'), 'the FLIP toggle must live in lib/useDemoFlip');
+  assert.ok(demoFlip.includes('}, [openDemo, reducedMotion]);'), 'the FLIP layout effect must live in lib/useDemoFlip');
+  assert.ok(!app.includes('function toggleDemo'), 'the FLIP toggle remains in App.tsx');
 });
 
 test('no invented numbers in the new demo copy', () => {
