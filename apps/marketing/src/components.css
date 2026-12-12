@@ -651,6 +651,13 @@ main [id]{scroll-margin-top:calc(var(--space-8) + var(--space-6))}
 
 /* Legal (DESIGN.md §4.3): finalised to current practice — short
  * paragraphs, plain language, no "finalise me later" scaffolding. */
+/* The view-change effect focuses the h1, and the browser scrolls it to
+ * the top of the viewport — under the sticky header, half-clipping the
+ * back link above it. The scroll margin (144px = the 96px section
+ * clearance + 48px for the back link and its spacing) lands the whole
+ * link below the header instead. Shared by the post-detail view, which
+ * reuses .legal and the same focus pattern. */
+.legal h1{scroll-margin-top:calc(var(--space-8) + var(--space-6) + var(--space-7))}
 .legal p{margin:0 0 var(--space-4)}
 
 /* --- Slice 14: Mobile menu + footer motion toggle (DESIGN.md §4.2, §3.5,

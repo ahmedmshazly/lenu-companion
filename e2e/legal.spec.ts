@@ -62,6 +62,15 @@ test('footer links open the legal pages from the homepage', async ({ page, conso
   await expect(page.locator('main.legal h1')).toHaveText('Privacy');
   await expect(page.locator('main.legal h1')).toBeFocused();
 
+  // Regression: focusing the h1 scrolled it under the sticky header,
+  // half-clipping the back link above it. The whole link must land
+  // below the header bar.
+  const navBox = await page.locator('.nav').boundingBox();
+  const backBox = await page.locator('main.legal a[href="#home"]').boundingBox();
+  expect(navBox).not.toBeNull();
+  expect(backBox).not.toBeNull();
+  expect(backBox!.y).toBeGreaterThanOrEqual(navBox!.y + navBox!.height - 1);
+
   await page.locator('main.legal a[href="#home"]').click();
   await expect(page.locator('footer a[href="#privacy"]')).toBeFocused();
 

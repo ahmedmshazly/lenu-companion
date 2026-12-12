@@ -297,6 +297,9 @@ test('legal: finalised to current practice, no "finalise me later" text', () => 
   // Rendered as paragraphs, not one block of text.
   // (App.tsx split step 15: the legal view lives in LegalView.tsx now.)
   assert.ok(legalView.includes('(legal === \'privacy\' ? c.privacyParas : c.termsParas).map((p) => <p'), 'legal pages must render short paragraphs');
+  // The focused h1 must clear the sticky header with the back link
+  // above it fully visible (144px scroll margin — see components.css).
+  assert.ok(css.includes('.legal h1{scroll-margin-top:calc(var(--space-8) + var(--space-6) + var(--space-7))}'), 'legal h1 needs the back-link-clearing scroll margin');
 });
 
 test('numeral audit: every digit in the new slice-12 copy is a verified figure', () => {
