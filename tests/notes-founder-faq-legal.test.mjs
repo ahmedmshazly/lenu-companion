@@ -36,6 +36,7 @@ import {fileURLToPath} from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const notesHook = readFileSync(join(SRC, 'lib/useNotes.ts'), 'utf8');
 const faqSection = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founderSection = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
@@ -214,7 +215,7 @@ test('notes: designed loading, empty and failed states — no bare "…"', () =>
   assert.ok((notesSection.match(/href=\{whatsapp\}/g) || []).length >= 2, 'empty and failed states must both link to WhatsApp');
   // No-API build: nothing to load — the unavailable state, never an
   // eternal loading line (the enquiry/lookup no-API discipline).
-  assert.ok(app.includes('if (!apiUrl) { setPostsFailed(true); return; }'), 'no-API build must show notes unavailable, not load forever');
+  assert.ok(notesHook.includes('if (!apiUrl) { setPostsFailed(true); return; }'), 'no-API build must show notes unavailable, not load forever');
 });
 
 test('notes section is a mounted component (App.tsx split step 13)', () => {
@@ -232,29 +233,30 @@ test('legal + post-detail views are mounted components (App.tsx split step 15)',
   assert.ok(!app.includes('className="wrap legal"'), 'the legal/post-detail view markup must not remain in App.tsx');
   assert.ok(!app.includes('className="comment-form"'), 'the comment form markup must not remain in App.tsx');
   assert.ok(app.includes("const [legal, setLegal] = useState<'privacy' | 'terms' | ''>"), 'the legal state must stay parent-owned in App.tsx');
-  assert.ok(app.includes('function closePostDetail()') && app.includes('async function submitComment'), 'the close + comment-submit handlers must stay parent-owned in App.tsx');
+  assert.ok(notesHook.includes('function closePostDetail()') && notesHook.includes('async function submitComment'), 'the close + comment-submit handlers must live in lib/useNotes');
+  assert.ok(app.includes('useNotes(apiUrl, reducedMotion, legal, c, legalHeadingRef)'), 'App.tsx must use the notes hook');
 });
 
 test('post detail: focus-managed, title follows, focus restored on close', () => {
   assert.ok(postDetail.includes('ref={headingRef} tabIndex={-1}'), 'the detail heading must be the focus target');
-  assert.ok(app.includes('postHeadingRef.current?.focus()'), 'opening a post must move focus to its heading');
-  assert.ok(app.includes("document.title = openPost.post.title + ' — Lenu'"), 'opening a post must update document.title');
-  assert.ok(app.includes('function closePostDetail()'), 'closing a post must go through the focus-restoring close');
-  assert.ok(app.includes("document.querySelector<HTMLButtonElement>('[data-post-slug=\"'"), 'closing must restore focus to the list row it came from');
+  assert.ok(notesHook.includes('postHeadingRef.current?.focus()'), 'opening a post must move focus to its heading');
+  assert.ok(notesHook.includes("document.title = openPost.post.title + ' — Lenu'"), 'opening a post must update document.title');
+  assert.ok(notesHook.includes('function closePostDetail()'), 'closing a post must go through the focus-restoring close');
+  assert.ok(notesHook.includes("document.querySelector<HTMLButtonElement>('[data-post-slug=\"'"), 'closing must restore focus to the list row it came from');
   assert.ok(notesSection.includes('data-post-slug={p.slug}'), 'list rows must carry their slug for focus restore');
   // Legal views get the same treatment (DESIGN.md §4.2: focus + title on
   // every view change). (App.tsx split step 15: the legal view lives in
   // LegalView.tsx now; the heading ref arrives as a prop.)
   assert.ok(legalView.includes('ref={headingRef} tabIndex={-1}'), 'the legal heading must be the focus target');
-  assert.ok(app.includes('legalHeadingRef.current?.focus()'), 'opening a legal page must move focus to its heading');
-  assert.ok(app.includes("document.title = defaultTitleRef.current"), 'leaving a view must restore the page title');
+  assert.ok(notesHook.includes('legalHeadingRef.current?.focus()'), 'opening a legal page must move focus to its heading');
+  assert.ok(notesHook.includes("document.title = defaultTitleRef.current"), 'leaving a view must restore the page title');
 });
 
 test('post detail: View Transition as safe progressive enhancement', () => {
-  assert.ok(app.includes("import { flushSync } from 'react-dom'"), 'React 18 View Transitions need flushSync');
-  assert.ok(app.includes('function transitionView(update: () => void)'), 'a transition helper must wrap the view switch');
-  assert.ok(app.includes('startViewTransition'), 'the switch must use the View Transitions API where available');
-  assert.ok(app.includes('!reducedMotion && typeof doc.startViewTransition'), 'the transition must be gated behind reduced motion and feature detection');
+  assert.ok(notesHook.includes("import { flushSync } from 'react-dom'"), 'React 18 View Transitions need flushSync');
+  assert.ok(notesHook.includes('function transitionView(update: () => void)'), 'a transition helper must wrap the view switch');
+  assert.ok(notesHook.includes('startViewTransition'), 'the switch must use the View Transitions API where available');
+  assert.ok(notesHook.includes('!reducedMotion && typeof doc.startViewTransition'), 'the transition must be gated behind reduced motion and feature detection');
   // (App.tsx split step 15: the note-detail view lives in
   // PostDetailView.tsx now.)
   assert.ok(postDetail.includes("viewTransitionName: 'note-title'"), 'the note title must travel between list and detail');
@@ -263,8 +265,8 @@ test('post detail: View Transition as safe progressive enhancement', () => {
 });
 
 test('comments flow is unchanged (moderated, held for approval)', () => {
-  assert.ok(app.includes('async function submitComment'), 'comment submit must remain');
-  assert.ok(app.includes('setCommentSent(true)'), 'comment success must remain');
+  assert.ok(notesHook.includes('async function submitComment'), 'comment submit must remain');
+  assert.ok(notesHook.includes('setCommentSent(true)'), 'comment success must remain');
   // (App.tsx split step 15: the comment form lives in PostDetailView.tsx now.)
   assert.ok(postDetail.includes('c.commentHint'), 'the "reviewed before they appear" hint must remain');
   // Phase Q R2 — the hint is عامية now, same fact: comments are reviewed

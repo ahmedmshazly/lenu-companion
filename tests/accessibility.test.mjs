@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const notesHook = readFileSync(join(SRC, 'lib/useNotes.ts'), 'utf8');
 const hero = readFileSync(join(SRC, 'components/HeroSection.tsx'), 'utf8');
 const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
 const demos = readFileSync(join(SRC, 'components/DemosSection.tsx'), 'utf8');
@@ -312,15 +313,15 @@ test('images and icons: alt text on every image, aria-hidden on every decorative
 
 // --- 3. Focus restore on legal close (the slice-12 follow-up) ---
 test('focus restore: closing a legal page returns focus to the footer link that opened it', () => {
-  assert.ok(app.includes('restoreLegalRef'), 'the legal close must remember which page was open');
-  assert.ok(app.includes('restoreLegalRef.current = legal;'), 'opening a legal page must record it for restore');
-  assert.ok(app.includes("footer a[href=\"#"), 'the restore must target the footer link for that page');
-  assert.ok(app.includes('restoreLegalRef.current = null;'), 'the restore must clear after use');
+  assert.ok(notesHook.includes('restoreLegalRef'), 'the legal close must remember which page was open');
+  assert.ok(notesHook.includes('restoreLegalRef.current = legal;'), 'opening a legal page must record it for restore');
+  assert.ok(notesHook.includes("footer a[href=\"#"), 'the restore must target the footer link for that page');
+  assert.ok(notesHook.includes('restoreLegalRef.current = null;'), 'the restore must clear after use');
   // The post-detail restore is unchanged (regression pin).
-  assert.ok(app.includes("document.querySelector<HTMLButtonElement>('[data-post-slug=\"'"), 'post close must still restore focus to the list row');
+  assert.ok(notesHook.includes("document.querySelector<HTMLButtonElement>('[data-post-slug=\"'"), 'post close must still restore focus to the list row');
   // The language switch must not steal focus: the view-change effect
   // runs on openPost/legal only, and the switch is an in-place re-render.
-  assert.ok(app.includes('}, [openPost, legal]);'), 'the view-change effect must run on view changes only');
+  assert.ok(notesHook.includes('}, [openPost, legal]);'), 'the view-change effect must run on view changes only');
 });
 
 // --- 4. Touch targets + input font size ---
@@ -406,7 +407,7 @@ test('reduced motion: OS preference + stored manual choice, footer toggle, class
   assert.ok(mascot.includes("const effectiveState: MascotState = reduced ? 'still' : state;"), 'the mascot must render its static pose under reduced motion');
   assert.ok(mascot.includes('useReducedMotion()'), 'the mascot must use the hook');
   // View Transitions and FLIP stay gated on the same flag.
-  assert.ok(app.includes('!reducedMotion && typeof doc.startViewTransition'), 'View Transitions must stay gated on reduced motion');
+  assert.ok(notesHook.includes('!reducedMotion && typeof doc.startViewTransition'), 'View Transitions must stay gated on reduced motion');
   assert.ok(demoFlip.includes('if (list && !reducedMotion)'), 'FLIP must stay gated on reduced motion');
   // The detail fades and the eyes loader are opted in under
   // no-preference, so they default to still.

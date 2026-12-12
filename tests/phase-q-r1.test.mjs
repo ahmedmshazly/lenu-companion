@@ -18,6 +18,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const enquiryHook = readFileSync(join(SRC, 'lib/useEnquiry.ts'), 'utf8');
+const notesHook = readFileSync(join(SRC, 'lib/useNotes.ts'), 'utf8');
 const contact = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
 const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
 const postDetail = readFileSync(join(SRC, 'components/PostDetailView.tsx'), 'utf8');
@@ -164,35 +165,35 @@ test('wiring: no bare fetch( remains anywhere in the marketing app except the si
       assert.ok(!/[^A-Za-z0-9_]fetch\(/.test(src), `bare fetch( without a timeout signal in ${file}`);
     }
   }
-  // And App.tsx + lib/useEnquiry route every one of the five calls through the helper.
+  // And lib/useEnquiry + lib/useNotes route every one of the five calls through the helper.
   for (const call of ['/v1/public/posts', '/v1/public/posts/', '/comments']) {
-    assert.ok(app.includes(call), `App.tsx lost the ${call} call`);
+    assert.ok(notesHook.includes(call), `lib/useNotes lost the ${call} call`);
   }
   assert.ok(enquiryHook.includes('/v1/public/leads'), 'lib/useEnquiry lost the /v1/public/leads call');
-  assert.equal(((app + enquiryHook).match(/fetchJson\(/g) || []).length, 5, 'exactly the five API calls must go through fetchJson');
+  assert.equal(((notesHook + enquiryHook).match(/fetchJson\(/g) || []).length, 5, 'exactly the five API calls must go through fetchJson');
 });
 
 test('wiring: note detail has its own loading + failure state, separate from the list postsFailed', () => {
-  assert.ok(app.includes('const [postDetailLoading, setPostDetailLoading] = useState(false)'), 'no detail loading state');
-  assert.ok(app.includes('const [postDetailFailed, setPostDetailFailed] = useState(false)'), 'no detail failure state');
-  assert.ok(app.includes('setPostDetailFailed(true)'), 'detail failure never sets its own flag');
+  assert.ok(notesHook.includes('const [postDetailLoading, setPostDetailLoading] = useState(false)'), 'no detail loading state');
+  assert.ok(notesHook.includes('const [postDetailFailed, setPostDetailFailed] = useState(false)'), 'no detail failure state');
+  assert.ok(notesHook.includes('setPostDetailFailed(true)'), 'detail failure never sets its own flag');
   // (App.tsx split step 13: the detail-open states render in NotesSection.tsx now.)
   assert.ok(notesSection.includes('{postDetailLoading ? ('), 'detail loading state is never rendered');
   assert.ok(notesSection.includes('{postDetailFailed ? ('), 'detail failure state is never rendered');
   // The old conflation is gone: opening a detail must not set the list flag.
-  const detailFn = app.slice(app.indexOf('async function openPostDetail'), app.indexOf('function closePostDetail'));
+  const detailFn = notesHook.slice(notesHook.indexOf('async function openPostDetail'), notesHook.indexOf('function closePostDetail'));
   assert.ok(!detailFn.includes('setPostsFailed'), 'openPostDetail still sets the list failure flag');
 });
 
 test('wiring: comment submit has a sending guard, a disabled-while-sending button, and an error UI with retry', () => {
-  assert.ok(app.includes('commentGuardRef.current.tryStart()'), 'comment submit has no in-flight guard');
+  assert.ok(notesHook.includes('commentGuardRef.current.tryStart()'), 'comment submit has no in-flight guard');
   // (App.tsx split step 15: the comment form lives in PostDetailView.tsx now.)
   assert.ok(postDetail.includes('disabled={commentSending}'), 'comment button is not disabled while sending');
   assert.ok(postDetail.includes('{commentSending ? c.commentSending : c.commentSend}'), 'comment button shows no sending label');
   assert.ok(postDetail.includes("{commentError === 'failed' ? <p role=\"alert\">{c.commentFailed}"), 'failed comment shows no error UI');
-  assert.ok(app.includes("setCommentError(err instanceof ApiError && err.status === 429 ? 'ratelimited'"), 'failed comment never sets its branched error state');
+  assert.ok(notesHook.includes("setCommentError(err instanceof ApiError && err.status === 429 ? 'ratelimited'"), 'failed comment never sets its branched error state');
   // The form is not reset on failure, so the input is preserved for retry.
-  const commentFn = app.slice(app.indexOf('async function submitComment'));
+  const commentFn = notesHook.slice(notesHook.indexOf('async function submitComment'));
   assert.ok(commentFn.includes('commentGuardRef.current.finish()'), 'guard is never released — a failed comment could never retry');
 });
 

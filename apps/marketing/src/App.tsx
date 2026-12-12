@@ -9,9 +9,9 @@ import PricingSection from './components/PricingSection';
 import ServicesSection from './components/ServicesSection';
 import WorkSection from './components/WorkSection';
 import DemosSection from './components/DemosSection';
-import NotesSection, { type Post } from './components/NotesSection';
+import NotesSection from './components/NotesSection';
 import LegalView from './components/LegalView';
-import PostDetailView, { type Comment } from './components/PostDetailView';
+import PostDetailView from './components/PostDetailView';
 import ContactSection from './components/ContactSection';
 import SiteFooter from './components/SiteFooter';
 import SiteHeader from './components/SiteHeader';
@@ -22,11 +22,10 @@ import { useReveal } from './lib/useReveal';
 import { useHeroMascot } from './lib/useHeroMascot';
 import { useDemoFlip } from './lib/useDemoFlip';
 import { useEnquiry } from './lib/useEnquiry';
+import { useNotes } from './lib/useNotes';
 import { copy } from './lib/copy';
 import { services } from './lib/data';
-import { ApiError, TIMEOUTS, createInFlightGuard, fetchJson } from './lib/api';
-import { flushSync } from 'react-dom';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const portal = import.meta.env.VITE_PORTAL_URL || 'https://app.lenu.me';
 const apiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
@@ -69,41 +68,7 @@ export default function App() {
   const dominantService = services[0];
   const clusterServices = services.slice(1);
   const [legal, setLegal] = useState<'privacy' | 'terms' | ''>(location.hash === '#privacy' ? 'privacy' : location.hash === '#terms' ? 'terms' : '');
-  const [posts, setPosts] = useState<Post[] | null>(null);
-  const [postsFailed, setPostsFailed] = useState(false);
-  // Phase Q R1 — the note-detail open has its own loading + failure
-  // state, separate from the list's postsFailed: a detail-fetch failure
-  // must never mis-render the notes list as unavailable.
-  const [postDetailLoading, setPostDetailLoading] = useState(false);
-  const [postDetailFailed, setPostDetailFailed] = useState(false);
-  const [openPost, setOpenPost] = useState<{ post: Post; comments: Comment[] } | null>(null);
-  // Slice 12 — focus-managed view switches (DESIGN.md §4.2, §4.4, §7 slice
-  // 12; RESEARCH_MOTION_ENGINEERING §1.8/§3). The detail/legal headings
-  // are the focus targets (tabIndex -1); document.title follows the view
-  // and is restored to the page title on the way back; closing a post
-  // restores focus to the list row it came from. `vtSlug` gives the note
-  // title its shared view-transition-name in the list row and in the
-  // detail, so the title travels between the two views.
-  const postHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const legalHeadingRef = useRef<HTMLHeadingElement | null>(null);
-  const defaultTitleRef = useRef(typeof document !== 'undefined' ? document.title : 'Lenu');
-  const [vtSlug, setVtSlug] = useState<string | null>(null);
-  const restorePostRef = useRef<string | null>(null);
-  // Slice 14 — the legal close remembers which page was open, so focus
-  // returns to the footer link that opened it (DESIGN.md §4.2; the slice-12
-  // follow-up: posts restored focus, legal pages did not).
-  const restoreLegalRef = useRef<string | null>(null);
-  const [commentSent, setCommentSent] = useState(false);
-  // Phase Q R1 — comment submit: a sending guard (the in-flight guard
-  // in lib/api, so a second click cannot fire a second POST) and a
-  // failure state with retry — the form stays mounted and the input is
-  // preserved, so a failed comment is never silent. PLAN.md §5 follow-up
-  // (comment 429 slice): the error is a string like the enquiry's, so a
-  // 429 (rate limit) and a 400 (validation) get their own states instead
-  // of collapsing into the generic "connection weak" failure.
-  const [commentSending, setCommentSending] = useState(false);
-  const [commentError, setCommentError] = useState('');
-  const commentGuardRef = useRef(createInFlightGuard());
   // Enquiry + lookup state machine lives in lib/useEnquiry.
   const { enquiry, lookup, enquiryErrors, enquiryFocus, enquiryMascotState, enquirySuccessRef, handleEnquiryFocus, handleEnquiryBlur, blurEnquiryField, clearEnquiryFieldError, submitEnquiry, submitLookup } = useEnquiry(apiUrl, c);
   // Slice 10 — case notes: one open row at a time, like the demo index,
@@ -122,6 +87,8 @@ export default function App() {
   // (one row open at a time, transform-only, interruptible, no FLIP
   // under reduced motion); App only passes the state to DemosSection.
   const { openDemo, toggleDemo, demoListRef } = useDemoFlip(reducedMotion);
+  // Notes + post-detail + comment state machine lives in lib/useNotes.
+  const { posts, postsFailed, postDetailLoading, postDetailFailed, openPost, postHeadingRef, vtSlug, commentSent, commentSending, commentError, openPostDetail, closePostDetail, submitComment } = useNotes(apiUrl, reducedMotion, legal, c, legalHeadingRef);
 
   // (App.tsx split step 6: the header + mobile menu live in
   // components/SiteHeader.tsx now — menu state, focus trap, Escape,
@@ -145,71 +112,11 @@ export default function App() {
     window.addEventListener('hashchange', f);
     return () => window.removeEventListener('hashchange', f);
   }, []);
-  useEffect(() => {
-    // No-API build: there is nothing to load, so show the honest
-    // unavailable state (with WhatsApp) instead of loading forever —
-    // the same discipline as the enquiry/lookup no-API states.
-    if (!apiUrl) { setPostsFailed(true); return; }
-    // Phase Q R1 — every call goes through fetchJson (lib/api): a 10 s
-    // timeout, so a cold API cannot leave the notes loading forever.
-    fetchJson(apiUrl + '/v1/public/posts', { timeoutMs: TIMEOUTS.postsMs }).then((d) => {
-      const data = d as { items?: Post[] };
-      setPosts(data.items || []);
-    }).catch(() => setPostsFailed(true));
-  }, []);
-
   const link = portal + '/?lang=' + lang;
   // Slice 9 — the WhatsApp escape hatch with a pre-filled message (the
   // visitor sends it themself; Lenu sends nothing). No reference number is
   // ever put into a WhatsApp message — that needs Ahmed's explicit
   // approval for that specific message, and it is not given here.
-
-  // Slice 12 — same-document View Transition for the note list ↔ detail
-  // switch (DESIGN.md §3.2, §4.4; RESEARCH_MOTION_ENGINEERING §1.8/§3):
-  // feature-detected and gated behind reduced motion — non-supporting
-  // browsers and reduced-motion users get the plain DOM update, and the
-  // focus management + document.title below happen regardless of whether
-  // the transition runs. Never depend on the transition for correctness.
-  function transitionView(update: () => void) {
-    const doc = document as Document & { startViewTransition?: (callback: () => void) => void };
-    if (!reducedMotion && typeof doc.startViewTransition === 'function') {
-      doc.startViewTransition(() => { flushSync(update); });
-    } else {
-      update();
-    }
-  }
-
-  // Slice 12 — focus + title follow every view change (DESIGN.md §4.2):
-  // focus moves to the new view's <h1>, document.title names the view,
-  // and closing a post restores focus to the list row it came from (the
-  // row button carries data-post-slug). Slice 14 adds the same discipline
-  // to the legal pages: closing one restores focus to the footer link
-  // that opened it (#privacy / #terms). Runs on openPost/legal change
-  // only — a language switch must not steal focus mid-page.
-  useEffect(() => {
-    if (openPost) {
-      document.title = openPost.post.title + ' — Lenu';
-      postHeadingRef.current?.focus();
-    } else if (legal) {
-      document.title = (legal === 'privacy' ? c.privacyTitle : c.termsTitle) + ' — Lenu';
-      restoreLegalRef.current = legal;
-      legalHeadingRef.current?.focus();
-    } else {
-      document.title = defaultTitleRef.current;
-      if (restorePostRef.current) {
-        const slug = restorePostRef.current;
-        restorePostRef.current = null;
-        setVtSlug(null);
-        document.querySelector<HTMLButtonElement>('[data-post-slug="' + slug + '"]')?.focus();
-      }
-      if (restoreLegalRef.current) {
-        const which = restoreLegalRef.current;
-        restoreLegalRef.current = null;
-        document.querySelector<HTMLAnchorElement>('footer a[href="#' + which + '"]')?.focus();
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openPost, legal]);
 
   // Slice 12 — the founder section links to the FAQ for the Kigali
   // question instead of repeating it (DESIGN.md §4.1.12, §5.4): the link
@@ -218,72 +125,6 @@ export default function App() {
   function openKigaliFaq() {
     const el = document.getElementById('faq-kigali') as HTMLDetailsElement | null;
     if (el) el.open = true;
-  }
-
-  async function openPostDetail(slug: string) {
-    if (!apiUrl || postDetailLoading) return;
-    // Phase Q R1 — its own loading state (the list stays visible under
-    // it) and its own failure flag (postDetailFailed, never postsFailed).
-    setPostDetailLoading(true);
-    setPostDetailFailed(false);
-    try {
-      const d = await fetchJson(apiUrl + '/v1/public/posts/' + slug, { timeoutMs: TIMEOUTS.postDetailMs }) as { post: Post; comments?: Comment[] };
-      setVtSlug(slug);
-      transitionView(() => {
-        setOpenPost({ post: d.post, comments: d.comments || [] });
-        setCommentSent(false);
-        setCommentError('');
-      });
-    } catch {
-      setPostDetailFailed(true);
-    } finally {
-      setPostDetailLoading(false);
-    }
-  }
-
-  function closePostDetail() {
-    if (!openPost) return;
-    restorePostRef.current = openPost.post.slug;
-    transitionView(() => setOpenPost(null));
-  }
-
-  async function submitComment(e: FormEvent<HTMLFormElement>, slug: string) {
-    e.preventDefault();
-    if (!apiUrl || !openPost) return;
-    // Phase Q R1 — the in-flight guard drops a second submit while one
-    // is running (no double POST); the button is disabled too.
-    if (!commentGuardRef.current.tryStart()) return;
-    const fd = new FormData(e.currentTarget);
-    // P0 fix (2026-12-11, found by E2E): React nulls e.currentTarget once
-    // the handler's synchronous part finishes, so reading it after the
-    // await below threw TypeError and the catch overwrote the just-set
-    // success state with error='failed' — every successful comment
-    // showed the failure alert. Capture the form up front.
-    const form = e.currentTarget;
-    const body = { authorName: String(fd.get('authorName') || ''), authorBusiness: String(fd.get('authorBusiness') || ''), body: String(fd.get('body') || ''), website: '' };
-    setCommentSending(true);
-    setCommentError('');
-    try {
-      await fetchJson(apiUrl + '/v1/public/posts/' + slug + '/comments', { method: 'POST', body, timeoutMs: TIMEOUTS.commentSubmitMs });
-      setCommentSent(true);
-      form.reset();
-    } catch (err) {
-      // PLAN.md §5 follow-up (found during the enquiry 429/400 slice) —
-      // a 429 or a 400 is not a "connection may be weak" failure, and
-      // saying so would be wrong: 429 is the API's public comment rate
-      // limit (3/hour per IP — retrying at once fails again, so the
-      // visitor is told to wait and given WhatsApp now); 400 is the
-      // API's validation failure (its error handler maps Zod errors to
-      // 400 — it never returns 422 — so the visitor is told to check
-      // the name and comment, not the connection). The form stays
-      // mounted with the input preserved, and the error UI below offers
-      // a retry — a failed comment is never silent.
-      setCommentError(err instanceof ApiError && err.status === 429 ? 'ratelimited'
-        : err instanceof ApiError && err.status === 400 ? 'invalid' : 'failed');
-    } finally {
-      commentGuardRef.current.finish();
-      setCommentSending(false);
-    }
   }
 
   return (
@@ -296,8 +137,8 @@ export default function App() {
           components/PostDetailView.tsx — same markup, same copy, same
           behaviour; copy + the open post/page + comment state arrive as
           props, the heading refs arrive so the view-change focus effect
-          still targets them. The legal/post state, fetch, focus/title
-          effects and submit/close handlers stay parent-owned in App.tsx. */}
+          still targets them. The notes/post state, fetch, focus/title
+          effect and submit/close handlers live in lib/useNotes. */}
       {legal ? (
         <LegalView c={c} legal={legal} headingRef={legalHeadingRef} />
       ) : openPost ? (

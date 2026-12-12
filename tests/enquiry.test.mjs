@@ -16,6 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const enquiryHook = readFileSync(join(SRC, 'lib/useEnquiry.ts'), 'utf8');
+const notesHook = readFileSync(join(SRC, 'lib/useNotes.ts'), 'utf8');
 const contact = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
 const postDetail = readFileSync(join(SRC, 'components/PostDetailView.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
@@ -177,14 +178,14 @@ test('comment submit 429 and 400 branch into their own error states — never th
   // IP — and its error handler maps Zod failures to 400, never 422.
   assert.ok(api.includes("throw fail(429,'Too many comments."), 'API has no 429 on public comment submissions');
   assert.ok(api.includes('err instanceof z.ZodError?400'), 'API does not map Zod errors to 400');
-  const submit = fnBody(app, 'async function submitComment');
+  const submit = fnBody(notesHook, 'async function submitComment');
   const submitCatch = submit.slice(submit.indexOf('} catch (err) {'));
   assert.ok(submitCatch.includes("err.status === 429 ? 'ratelimited'"), 'comment submit does not branch 429 into ratelimited');
   assert.ok(submitCatch.includes("err.status === 400 ? 'invalid'"), 'comment submit does not branch 400 into invalid');
   assert.ok(submitCatch.includes(": 'failed'"), 'comment submit lost the generic failed branch');
   // The error state is a string like the enquiry's, reset on open and
   // on each new submit — never a boolean, never left stale.
-  assert.ok(app.includes("const [commentError, setCommentError] = useState('');"), 'commentError is not a string state');
+  assert.ok(notesHook.includes("const [commentError, setCommentError] = useState('');"), 'commentError is not a string state');
   assert.ok(submit.includes("setCommentError('');"), 'comment submit does not clear the error before sending');
   // Copy: both languages, and the rate-limit line never blames the
   // connection — it tells the visitor to wait, with WhatsApp now.
@@ -302,7 +303,7 @@ test('P0 (2026-12-11, found by E2E): a successful submit keeps its success state
   // showed the failure alert. Both submitters must capture the form
   // up front and reset the captured element.
   for (const fn of ['async function submitEnquiry', 'async function submitComment']) {
-    const body = fnBody(fn === 'async function submitEnquiry' ? enquiryHook : app, fn);
+    const body = fnBody(fn === 'async function submitEnquiry' ? enquiryHook : notesHook, fn);
     const captureAt = body.indexOf('const form = e.currentTarget;');
     assert.ok(captureAt >= 0, `${fn} does not capture the form before the await`);
     const awaitAt = body.indexOf('await fetchJson');
