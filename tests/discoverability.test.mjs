@@ -53,7 +53,7 @@ test('CSP /demos/** rule is last in the marketing headers array', () => {
   // must not.
   for (const rule of marketing.headers.slice(0, -1)) {
     const csp = rule.headers.find((h) => h.key === 'Content-Security-Policy').value;
-    assert.ok(csp.includes('sha256-Vnk8QkSShy8jV3Hw1hFXez6Ip7NtJ2fZCFMGUsMVusI='), `strict rule ${rule.source} lost the inline-script hash`);
+    assert.ok(csp.includes('sha256-tk8fjd01htRleDizWW7Na9soN3Cb7fcqWi8zbgh8Qvk='), `strict rule ${rule.source} lost the inline-script hash`);
   }
   assert.ok(!lastCsp.includes('sha256-'), 'demos CSP rule must not carry the inline-script hash');
 });
@@ -211,6 +211,22 @@ test('hreflang alternates: ar/en/x-default in head and sitemap, identical cluste
   for (const [lang, href] of cluster) {
     assert.ok(sitemap.includes(`<xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`), `sitemap missing hreflang ${lang}`);
   }
+});
+
+// --- 5c. Self-referencing canonical (2026-12-12 refinement) ---
+// Hreflang needs each language version to canonicalise to itself. The
+// static link is the bare homepage (Arabic default / x-default); the
+// pre-paint script repoints it only from an explicit ?lang=ar|en in the
+// URL — never from the stored language, which is a visitor preference,
+// not the identity of the URL being indexed.
+
+test('canonical: static bare homepage, pre-paint script follows ?lang= only', () => {
+  const links = indexHtml.match(/<link rel="canonical"[^>]*>/g) || [];
+  assert.deepEqual(links, ['<link rel="canonical" href="https://lenu.me/">'], 'exactly one static canonical, the bare homepage');
+  assert.ok(
+    indexHtml.includes(`var c=document.querySelector('link[rel="canonical"]');if(c&&(q==='en'||q==='ar'))c.href='https://lenu.me/?lang='+q;`),
+    'pre-paint script does not repoint the canonical from ?lang=',
+  );
 });
 
 // --- 6. Nav: 5 items (DESIGN §4.2), mirroring page order ---

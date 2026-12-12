@@ -144,3 +144,18 @@ test('hreflang alternates present in head and sitemap', async ({ page, consoleEr
   }
   expectNoConsoleErrors(consoleErrors);
 });
+
+test('canonical is self-referencing per ?lang= version', async ({ page, consoleErrors }) => {
+  await mockApi(page);
+  const canonical = page.locator('link[rel="canonical"]');
+  await page.goto('/');
+  await expect(canonical).toHaveCount(1);
+  await expect(canonical).toHaveAttribute('href', 'https://lenu.me/');
+  await page.goto('/?lang=en');
+  await expect(canonical).toHaveAttribute('href', 'https://lenu.me/?lang=en');
+  await page.goto('/?lang=ar');
+  await expect(canonical).toHaveAttribute('href', 'https://lenu.me/?lang=ar');
+  await page.goto('/?lang=fr');
+  await expect(canonical).toHaveAttribute('href', 'https://lenu.me/');
+  expectNoConsoleErrors(consoleErrors);
+});
