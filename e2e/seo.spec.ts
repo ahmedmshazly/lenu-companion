@@ -124,3 +124,23 @@ test('document.title in English from ?lang=en, and legal close restores it local
 
   expectNoConsoleErrors(consoleErrors);
 });
+
+test('hreflang alternates present in head and sitemap', async ({ page, consoleErrors }) => {
+  await mockApi(page);
+  await gotoHome(page, 'ar');
+  const cluster: Array<[string, string]> = [
+    ['ar', 'https://lenu.me/?lang=ar'],
+    ['en', 'https://lenu.me/?lang=en'],
+    ['x-default', 'https://lenu.me/'],
+  ];
+  for (const [lang, href] of cluster) {
+    await expect(page.locator(`link[rel="alternate"][hreflang="${lang}"]`)).toHaveAttribute('href', href);
+  }
+  const res = await page.request.get('/sitemap.xml');
+  expect(res.status()).toBe(200);
+  const body = await res.text();
+  for (const [lang, href] of cluster) {
+    expect(body).toContain(`hreflang="${lang}" href="${href}"`);
+  }
+  expectNoConsoleErrors(consoleErrors);
+});

@@ -191,6 +191,28 @@ test('sitemap lists only real routes; robots points at it', () => {
   assert.ok(existsSync(join(ROOT, 'apps/marketing/index.html')), 'homepage entry (index.html) must exist');
 });
 
+// --- 5b. Hreflang alternates (2026-12-12 refinement) ---
+// The page is bilingual via ?lang= (read pre-paint in index.html), but
+// nothing told search engines the ar/en versions exist. The head and the
+// sitemap now carry the same three-alternate cluster; x-default is the
+// bare homepage (Arabic default).
+
+test('hreflang alternates: ar/en/x-default in head and sitemap, identical cluster', () => {
+  const cluster = [
+    ['ar', 'https://lenu.me/?lang=ar'],
+    ['en', 'https://lenu.me/?lang=en'],
+    ['x-default', 'https://lenu.me/'],
+  ];
+  for (const [lang, href] of cluster) {
+    assert.ok(indexHtml.includes(`<link rel="alternate" hreflang="${lang}" href="${href}">`), `index.html missing hreflang ${lang}`);
+  }
+  const sitemap = readFileSync(join(PUBLIC, 'sitemap.xml'), 'utf8');
+  assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'sitemap missing xhtml namespace');
+  for (const [lang, href] of cluster) {
+    assert.ok(sitemap.includes(`<xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`), `sitemap missing hreflang ${lang}`);
+  }
+});
+
 // --- 6. Nav: 5 items (DESIGN §4.2), mirroring page order ---
 
 const EXPECTED_NAV = ['demos', 'services', 'work', 'pricing', 'faq'];
