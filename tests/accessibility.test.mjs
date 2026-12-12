@@ -30,6 +30,8 @@ const workSection = readFileSync(join(SRC, 'components/WorkSection.tsx'), 'utf8'
 const processSection = readFileSync(join(SRC, 'components/ProcessSection.tsx'), 'utf8');
 const pricingSection = readFileSync(join(SRC, 'components/PricingSection.tsx'), 'utf8');
 const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
+const legalView = readFileSync(join(SRC, 'components/LegalView.tsx'), 'utf8');
+const postDetail = readFileSync(join(SRC, 'components/PostDetailView.tsx'), 'utf8');
 const contact = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const guide = readFileSync(join(SRC, 'CompanionGuide.tsx'), 'utf8');
@@ -225,7 +227,7 @@ test('skip link: first in DOM, revealed on focus, targets a focusable main', () 
   assert.ok(app.includes('Skip to content') && app.includes('انتقل إلى المحتوى'), 'the skip link must be labelled in both languages');
   assert.ok(css.includes('.skip{position:absolute;top:-100px}'), 'the skip link must be visually hidden until focused');
   assert.ok(css.includes('.skip:focus{top:5px;'), 'the skip link must appear when focused');
-  const mains = app.match(/<main[^>]*tabIndex=\{-1\}/g) || [];
+  const mains = (app + legalView + postDetail).match(/<main[^>]*tabIndex=\{-1\}/g) || [];
   assert.equal(mains.length, 3, `all three mains (home, legal, post detail) must be focusable skip targets, found ${mains.length}`);
 });
 
@@ -243,11 +245,15 @@ test('focus-visible: one consistent ring on every interactive element', () => {
 });
 
 test('headings: one h1 per view, no skipped levels, no h4-h6', () => {
-  assert.equal((app.match(/<h1 /g) || []).length, 2, 'exactly two <h1> renders with refs (legal, post detail) — one per view');
-  // (App.tsx split step 8: the home h1 lives in HeroSection.tsx now.)
+  // (App.tsx split step 8: the home h1 lives in HeroSection.tsx now.
+  // App.tsx split step 15: the legal + post-detail h1s live in
+  // LegalView.tsx + PostDetailView.tsx now — App.tsx holds no h1.)
+  assert.ok(!app.includes('<h1 '), 'no h1 render may remain in App.tsx');
+  assert.equal((legalView.match(/<h1 /g) || []).length, 1, 'the legal view must render exactly one h1');
+  assert.equal((postDetail.match(/<h1 /g) || []).length, 1, 'the post-detail view must render exactly one h1');
   assert.ok(hero.includes('<h1>{c.title}</h1>'), 'the home h1 must be the tagline');
-  assert.ok(app.includes('ref={legalHeadingRef} tabIndex={-1}'), 'the legal h1 must be the focus target');
-  assert.ok(app.includes('ref={postHeadingRef} tabIndex={-1}'), 'the post h1 must be the focus target');
+  assert.ok(legalView.includes('ref={headingRef} tabIndex={-1}'), 'the legal h1 must be the focus target');
+  assert.ok(postDetail.includes('ref={headingRef} tabIndex={-1}'), 'the post h1 must be the focus target');
   assert.doesNotMatch(app, /<h[4-6][\s>]/, 'no h4-h6 may appear (levels must not skip)');
   // Every section heading is an h2; sub-sections are h3.
   // (App.tsx split step 7: the FAQ + founder sections live in their
@@ -357,8 +363,9 @@ test('forms: every control is labelled; errors are announced, never silent', () 
   // Lookup + comment controls are label-wrapped.
   assert.ok(contact.includes('<label>{c.lookupRef}<input'), 'the lookup reference field must be labelled');
   assert.ok(contact.includes('<label>{c.lookupPhone}<input'), 'the lookup phone field must be labelled');
-  assert.ok(app.includes('<label>{c.commentName}<input'), 'the comment name field must be labelled');
-  assert.ok(app.includes('<label>{c.commentBody}<textarea'), 'the comment body field must be labelled');
+  // (App.tsx split step 15: the comment form lives in PostDetailView.tsx now.)
+  assert.ok(postDetail.includes('<label>{c.commentName}<input'), 'the comment name field must be labelled');
+  assert.ok(postDetail.includes('<label>{c.commentBody}<textarea'), 'the comment body field must be labelled');
   // Errors use role="alert", successes/results use role="status" — and
   // no aria-live sits on a decorative or animated container.
   assert.ok((app + contact).includes('role="alert"'), 'errors must be announced with role="alert"');

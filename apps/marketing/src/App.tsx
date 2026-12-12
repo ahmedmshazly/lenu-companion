@@ -11,6 +11,8 @@ import ServicesSection from './components/ServicesSection';
 import WorkSection from './components/WorkSection';
 import DemosSection from './components/DemosSection';
 import NotesSection, { type Post } from './components/NotesSection';
+import LegalView from './components/LegalView';
+import PostDetailView, { type Comment } from './components/PostDetailView';
 import ContactSection from './components/ContactSection';
 import SiteFooter from './components/SiteFooter';
 import SiteHeader from './components/SiteHeader';
@@ -55,7 +57,8 @@ const emailHref = 'mailto:ahmed@lenu.me';
 // Enquiry validation lives in ./lib/enquiry-validation — exported and
 // behaviourally tested (the module-private copy had zero coverage).
 
-type Comment = { id: string; authorName: string; authorBusiness: string; body: string; createdAt: string };
+// (App.tsx split step 15: the Comment type lives in
+// components/PostDetailView.tsx now, like Post in NotesSection.)
 
 export default function App() {
   // Language is resolved before first paint by the inline script in
@@ -67,7 +70,7 @@ export default function App() {
   // array order is the page order.
   const dominantService = services[0];
   const clusterServices = services.slice(1);
-  const [legal, setLegal] = useState(location.hash === '#privacy' ? 'privacy' : location.hash === '#terms' ? 'terms' : '');
+  const [legal, setLegal] = useState<'privacy' | 'terms' | ''>(location.hash === '#privacy' ? 'privacy' : location.hash === '#terms' ? 'terms' : '');
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [postsFailed, setPostsFailed] = useState(false);
   // Phase Q R1 — the note-detail open has its own loading + failure
@@ -506,36 +509,17 @@ export default function App() {
       <a className="skip" href="#main">{lang === 'ar' ? 'انتقل إلى المحتوى' : 'Skip to content'}</a>
       <SiteHeader c={c} lang={lang} setLang={setLang} link={link} reducedMotion={reducedMotion} />
 
+      {/* App.tsx split step 15 (PLAN.md §5): the legal view lives in
+          components/LegalView.tsx and the note-detail view in
+          components/PostDetailView.tsx — same markup, same copy, same
+          behaviour; copy + the open post/page + comment state arrive as
+          props, the heading refs arrive so the view-change focus effect
+          still targets them. The legal/post state, fetch, focus/title
+          effects and submit/close handlers stay parent-owned in App.tsx. */}
       {legal ? (
-        <main className="wrap legal" id="main" tabIndex={-1}>
-          <a href="#home">{c.home}</a>
-          <h1 ref={legalHeadingRef} tabIndex={-1}>{legal === 'privacy' ? c.privacyTitle : c.termsTitle}</h1>
-          {(legal === 'privacy' ? c.privacyParas : c.termsParas).map((p) => <p key={p.slice(0, 24)} data-reveal="true">{p}</p>)}
-        </main>
+        <LegalView c={c} legal={legal} headingRef={legalHeadingRef} />
       ) : openPost ? (
-        <main className="wrap legal" id="main" tabIndex={-1}>
-          <a href="#notes" onClick={(e) => { e.preventDefault(); closePostDetail(); }}>{c.backToNotes}</a>
-          <h1 ref={postHeadingRef} tabIndex={-1} style={{ viewTransitionName: 'note-title' }}>{openPost.post.title}</h1>
-          <p className="pre" data-reveal="true">{openPost.post.body}</p>
-          <section data-reveal="true">
-            <h2>{c.commentsTitle}</h2>
-            {openPost.comments.length === 0 ? <p className="quiet">{c.commentsEmpty}</p> : openPost.comments.map((m) => (
-              <article key={m.id} className="comment"><strong>{m.authorName}</strong>{m.authorBusiness ? <span> · {m.authorBusiness}</span> : null}<p>{m.body}</p></article>
-            ))}
-            {commentSent ? <p role="status">{c.commentSent}</p> : (
-              <form className="comment-form" onSubmit={(e) => void submitComment(e, openPost.post.slug)}>
-                <label>{c.commentName}<input name="authorName" minLength={2} maxLength={80} required /></label>
-                <label>{c.commentBusiness}<input name="authorBusiness" maxLength={120} /></label>
-                <label>{c.commentBody}<textarea name="body" minLength={2} maxLength={1000} rows={4} required /></label>
-                <p className="quiet">{c.commentHint}</p>
-                <button disabled={commentSending} className="primary">{commentSending ? c.commentSending : c.commentSend}</button>
-                {commentError === 'failed' ? <p role="alert">{c.commentFailed} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
-                {commentError === 'ratelimited' ? <p role="alert">{c.commentRateLimited} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
-                {commentError === 'invalid' ? <p role="alert">{c.commentInvalid} <a href={whatsapp}>{c.whatsappLabel}</a></p> : null}
-              </form>
-            )}
-          </section>
-        </main>
+        <PostDetailView c={c} openPost={openPost} headingRef={postHeadingRef} commentSent={commentSent} commentSending={commentSending} commentError={commentError} whatsapp={whatsapp} onClosePostDetail={closePostDetail} onSubmitComment={submitComment} />
       ) : (
         <main id="main" tabIndex={-1}>
           {/* App.tsx split step 8 (PLAN.md §5): the hero lives in
@@ -585,7 +569,9 @@ export default function App() {
           {/* App.tsx split step 13 (PLAN.md §5): the notes section lives in
               components/NotesSection.tsx — same markup, same copy, same
               behaviour; copy + language + the posts state + the detail-open
-              handler arrive as props. The post-detail view stays in App.tsx. */}
+              handler arrive as props. (App.tsx split step 15: the
+              post-detail view itself lives in
+              components/PostDetailView.tsx now.) */}
           <NotesSection c={c} lang={lang} posts={posts} postsFailed={postsFailed} postDetailLoading={postDetailLoading} postDetailFailed={postDetailFailed} vtSlug={vtSlug} whatsapp={whatsapp} whatsappNumber={whatsappNumber} onOpenPostDetail={openPostDetail} />
 
           {/* Slice 12 — FAQ rewritten, unspoken questions first (DESIGN.md

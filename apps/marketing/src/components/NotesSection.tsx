@@ -8,8 +8,9 @@ export type Post = { id: string; slug: string; title: string; body: string; lang
 // NotesSection — notes as a typographic list, extracted from App.tsx
 // (PLAN.md §5, App.tsx split step 13). Moved verbatim: the copy and
 // language arrive as props, the posts state and the detail-open handler
-// arrive from the parent (the detail view itself stays in App.tsx —
-// its fetch, focus management and comment form are parent-owned).
+// arrive from the parent (the detail view itself lives in
+// PostDetailView.tsx now — its fetch, focus management and comment form
+// are parent-owned).
 // Slice 12 — Notes as a typographic list (DESIGN.md §4.1.10,
 // §4.4, §7 slice 12; §3.4 for the states). One problem per note:
 // title + one line + the published date from the API (no

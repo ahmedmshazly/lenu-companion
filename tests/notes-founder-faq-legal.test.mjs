@@ -39,6 +39,8 @@ const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const faqSection = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founderSection = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
+const legalView = readFileSync(join(SRC, 'components/LegalView.tsx'), 'utf8');
+const postDetail = readFileSync(join(SRC, 'components/PostDetailView.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
@@ -203,7 +205,10 @@ test('notes: designed loading, empty and failed states — no bare "…"', () =>
   assert.ok(notesSection.includes('className="notes-state"'), 'notes states must be designed surfaces');
   // Failed: mascot oops + a plain statement + WhatsApp with the number.
   assert.ok(notesSection.includes('<Mascot state="oops" />'), 'the failed state must show the mascot (oops)');
-  assert.ok(app.includes('role="alert"'), 'the failed state must be announced');
+  // (App.tsx split step 15: the comment form's role="alert" moved to
+  // PostDetailView.tsx with it — the notes failed state announces
+  // from NotesSection.tsx itself.)
+  assert.ok(notesSection.includes('role="alert"'), 'the failed state must be announced');
   // Both states point to WhatsApp in the same view (never a dead end).
   // (App.tsx split step 13: the notes section lives in NotesSection.tsx now.)
   assert.ok((notesSection.match(/href=\{whatsapp\}/g) || []).length >= 2, 'empty and failed states must both link to WhatsApp');
@@ -216,16 +221,28 @@ test('notes section is a mounted component (App.tsx split step 13)', () => {
   assert.ok(!app.includes('className="post-list"'), 'the notes list markup must not remain in App.tsx');
 });
 
+test('legal + post-detail views are mounted components (App.tsx split step 15)', () => {
+  // (App.tsx split step 15: the legal view lives in LegalView.tsx and
+  // the note-detail view in PostDetailView.tsx now.)
+  assert.ok(app.includes('<LegalView c={c} legal={legal} headingRef={legalHeadingRef} />'), 'App.tsx must mount the legal view with copy + open page + heading ref');
+  assert.ok(app.includes('<PostDetailView c={c} openPost={openPost} headingRef={postHeadingRef} commentSent={commentSent} commentSending={commentSending} commentError={commentError} whatsapp={whatsapp} onClosePostDetail={closePostDetail} onSubmitComment={submitComment} />'), 'App.tsx must mount the post-detail view with copy + open post + comment state + handlers');
+  assert.ok(!app.includes('className="wrap legal"'), 'the legal/post-detail view markup must not remain in App.tsx');
+  assert.ok(!app.includes('className="comment-form"'), 'the comment form markup must not remain in App.tsx');
+  assert.ok(app.includes("const [legal, setLegal] = useState<'privacy' | 'terms' | ''>"), 'the legal state must stay parent-owned in App.tsx');
+  assert.ok(app.includes('function closePostDetail()') && app.includes('async function submitComment'), 'the close + comment-submit handlers must stay parent-owned in App.tsx');
+});
+
 test('post detail: focus-managed, title follows, focus restored on close', () => {
-  assert.ok(app.includes('ref={postHeadingRef} tabIndex={-1}'), 'the detail heading must be the focus target');
+  assert.ok(postDetail.includes('ref={headingRef} tabIndex={-1}'), 'the detail heading must be the focus target');
   assert.ok(app.includes('postHeadingRef.current?.focus()'), 'opening a post must move focus to its heading');
   assert.ok(app.includes("document.title = openPost.post.title + ' — Lenu'"), 'opening a post must update document.title');
   assert.ok(app.includes('function closePostDetail()'), 'closing a post must go through the focus-restoring close');
   assert.ok(app.includes("document.querySelector<HTMLButtonElement>('[data-post-slug=\"'"), 'closing must restore focus to the list row it came from');
   assert.ok(notesSection.includes('data-post-slug={p.slug}'), 'list rows must carry their slug for focus restore');
   // Legal views get the same treatment (DESIGN.md §4.2: focus + title on
-  // every view change).
-  assert.ok(app.includes('ref={legalHeadingRef} tabIndex={-1}'), 'the legal heading must be the focus target');
+  // every view change). (App.tsx split step 15: the legal view lives in
+  // LegalView.tsx now; the heading ref arrives as a prop.)
+  assert.ok(legalView.includes('ref={headingRef} tabIndex={-1}'), 'the legal heading must be the focus target');
   assert.ok(app.includes('legalHeadingRef.current?.focus()'), 'opening a legal page must move focus to its heading');
   assert.ok(app.includes("document.title = defaultTitleRef.current"), 'leaving a view must restore the page title');
 });
@@ -235,7 +252,9 @@ test('post detail: View Transition as safe progressive enhancement', () => {
   assert.ok(app.includes('function transitionView(update: () => void)'), 'a transition helper must wrap the view switch');
   assert.ok(app.includes('startViewTransition'), 'the switch must use the View Transitions API where available');
   assert.ok(app.includes('!reducedMotion && typeof doc.startViewTransition'), 'the transition must be gated behind reduced motion and feature detection');
-  assert.ok(app.includes("viewTransitionName: 'note-title'"), 'the note title must travel between list and detail');
+  // (App.tsx split step 15: the note-detail view lives in
+  // PostDetailView.tsx now.)
+  assert.ok(postDetail.includes("viewTransitionName: 'note-title'"), 'the note title must travel between list and detail');
   assert.ok(notesSection.includes('viewTransitionName: vtSlug === p.slug'), 'only the opening row carries the shared name');
   assert.ok(css.includes('::view-transition-old-root'), 'the root transition timing must be set');
 });
@@ -243,7 +262,8 @@ test('post detail: View Transition as safe progressive enhancement', () => {
 test('comments flow is unchanged (moderated, held for approval)', () => {
   assert.ok(app.includes('async function submitComment'), 'comment submit must remain');
   assert.ok(app.includes('setCommentSent(true)'), 'comment success must remain');
-  assert.ok(app.includes('c.commentHint'), 'the "reviewed before they appear" hint must remain');
+  // (App.tsx split step 15: the comment form lives in PostDetailView.tsx now.)
+  assert.ok(postDetail.includes('c.commentHint'), 'the "reviewed before they appear" hint must remain');
   // Phase Q R2 — the hint is عامية now, same fact: comments are reviewed
   // before they appear, and no account is needed.
   assert.ok(copySrc.includes('comments are reviewed before they appear') || copySrc.includes('التعليقات بتتراجع قبل ما تظهر'), 'the moderation hint must remain in copy');
@@ -275,7 +295,8 @@ test('legal: finalised to current practice, no "finalise me later" text', () => 
     assert.ok(/official tax invoice|فاتورة ضريبية رسمية/i.test(b), 'terms must state workspace documents are not official tax invoices');
   }
   // Rendered as paragraphs, not one block of text.
-  assert.ok(app.includes('(legal === \'privacy\' ? c.privacyParas : c.termsParas).map((p) => <p'), 'legal pages must render short paragraphs');
+  // (App.tsx split step 15: the legal view lives in LegalView.tsx now.)
+  assert.ok(legalView.includes('(legal === \'privacy\' ? c.privacyParas : c.termsParas).map((p) => <p'), 'legal pages must render short paragraphs');
 });
 
 test('numeral audit: every digit in the new slice-12 copy is a verified figure', () => {

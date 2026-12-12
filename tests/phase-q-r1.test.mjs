@@ -19,6 +19,7 @@ const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const contact = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
 const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
+const postDetail = readFileSync(join(SRC, 'components/PostDetailView.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const indexHtml = readFileSync(join(ROOT, 'apps/marketing/index.html'), 'utf8');
 const componentsCss = readFileSync(join(SRC, 'components.css'), 'utf8');
@@ -183,9 +184,10 @@ test('wiring: note detail has its own loading + failure state, separate from the
 
 test('wiring: comment submit has a sending guard, a disabled-while-sending button, and an error UI with retry', () => {
   assert.ok(app.includes('commentGuardRef.current.tryStart()'), 'comment submit has no in-flight guard');
-  assert.ok(app.includes('disabled={commentSending}'), 'comment button is not disabled while sending');
-  assert.ok(app.includes('{commentSending ? c.commentSending : c.commentSend}'), 'comment button shows no sending label');
-  assert.ok(app.includes("{commentError === 'failed' ? <p role=\"alert\">{c.commentFailed}"), 'failed comment shows no error UI');
+  // (App.tsx split step 15: the comment form lives in PostDetailView.tsx now.)
+  assert.ok(postDetail.includes('disabled={commentSending}'), 'comment button is not disabled while sending');
+  assert.ok(postDetail.includes('{commentSending ? c.commentSending : c.commentSend}'), 'comment button shows no sending label');
+  assert.ok(postDetail.includes("{commentError === 'failed' ? <p role=\"alert\">{c.commentFailed}"), 'failed comment shows no error UI');
   assert.ok(app.includes("setCommentError(err instanceof ApiError && err.status === 429 ? 'ratelimited'"), 'failed comment never sets its branched error state');
   // The form is not reset on failure, so the input is preserved for retry.
   const commentFn = app.slice(app.indexOf('async function submitComment'), app.indexOf('async function submitEnquiry'));

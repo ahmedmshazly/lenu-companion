@@ -16,6 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const contact = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
+const postDetail = readFileSync(join(SRC, 'components/PostDetailView.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const sectorsSrc = readFileSync(join(SRC, 'lib/sectors.ts'), 'utf8');
 const componentsCss = readFileSync(join(SRC, 'components.css'), 'utf8');
@@ -191,9 +192,10 @@ test('comment submit 429 and 400 branch into their own error states — never th
   assert.ok(copySrc.includes("commentInvalid: 'The comment wasn’t accepted — check your name and comment, then try again.'"), 'English comment invalid copy missing or changed');
   // The new states render as role="alert" with a WhatsApp escape hatch,
   // and the generic failure keeps its own state.
-  assert.ok(app.includes("{commentError === 'ratelimited' ? <p role=\"alert\">{c.commentRateLimited} <a href={whatsapp}>"), 'ratelimited comment state is not rendered');
-  assert.ok(app.includes("{commentError === 'invalid' ? <p role=\"alert\">{c.commentInvalid} <a href={whatsapp}>"), 'invalid comment state is not rendered');
-  assert.ok(app.includes("{commentError === 'failed' ? <p role=\"alert\">{c.commentFailed} <a href={whatsapp}>"), 'failed comment state is not rendered');
+  // (App.tsx split step 15: the comment form lives in PostDetailView.tsx now.)
+  assert.ok(postDetail.includes("{commentError === 'ratelimited' ? <p role=\"alert\">{c.commentRateLimited} <a href={whatsapp}>"), 'ratelimited comment state is not rendered');
+  assert.ok(postDetail.includes("{commentError === 'invalid' ? <p role=\"alert\">{c.commentInvalid} <a href={whatsapp}>"), 'invalid comment state is not rendered');
+  assert.ok(postDetail.includes("{commentError === 'failed' ? <p role=\"alert\">{c.commentFailed} <a href={whatsapp}>"), 'failed comment state is not rendered');
   assert.ok(!app.includes("{commentError ? <p role=\"alert\">{c.commentFailed}"), 'boolean commentError render still present');
 });
 

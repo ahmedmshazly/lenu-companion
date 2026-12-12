@@ -34,6 +34,8 @@ const workSection = readFileSync(join(SRC, 'components/WorkSection.tsx'), 'utf8'
 const processSection = readFileSync(join(SRC, 'components/ProcessSection.tsx'), 'utf8');
 const pricingSection = readFileSync(join(SRC, 'components/PricingSection.tsx'), 'utf8');
 const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
+const legalView = readFileSync(join(SRC, 'components/LegalView.tsx'), 'utf8');
+const postDetail = readFileSync(join(SRC, 'components/PostDetailView.tsx'), 'utf8');
 const contactSection = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
@@ -206,13 +208,16 @@ test('reveal coverage: legal + note-detail views reveal their content (refinemen
   // Legal view (privacy/terms): every paragraph reveals as you scroll
   // the document — the view chrome (back link, h1) stays instant, and
   // the h1 keeps its focus target visible on view switch.
-  assert.ok(app.includes('.map((p) => <p key={p.slice(0, 24)} data-reveal="true">{p}</p>)'), 'legal paragraphs carry no data-reveal');
+  // (App.tsx split step 15: the legal view lives in LegalView.tsx now.)
+  assert.ok(legalView.includes('.map((p) => <p key={p.slice(0, 24)} data-reveal="true">{p}</p>)'), 'legal paragraphs carry no data-reveal');
   // Note detail: the body and the comments block reveal; the h1 (the
   // view-transition target) and back link stay instant.
-  assert.ok(app.includes('<p className="pre" data-reveal="true">{openPost.post.body}</p>'), 'note-detail body carries no data-reveal');
-  assert.ok(app.includes('<section data-reveal="true">'), 'note-detail comments section carries no data-reveal');
+  // (App.tsx split step 15: the note-detail view lives in
+  // PostDetailView.tsx now.)
+  assert.ok(postDetail.includes('<p className="pre" data-reveal="true">{openPost.post.body}</p>'), 'note-detail body carries no data-reveal');
+  assert.ok(postDetail.includes('<section data-reveal="true">'), 'note-detail comments section carries no data-reveal');
   // Exactly one bare comments section carries it (the note-detail view).
-  assert.equal((app.match(/<section data-reveal="true">/g) || []).length, 1, 'more than one bare section reveals');
+  assert.equal((postDetail.match(/<section data-reveal="true">/g) || []).length, 1, 'more than one bare section reveals');
 });
 
 // --- 5. OG re-composition ---
