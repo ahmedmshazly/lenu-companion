@@ -23,6 +23,7 @@ const hero = readFileSync(join(SRC, 'components/HeroSection.tsx'), 'utf8');
 const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
 const demos = readFileSync(join(SRC, 'components/DemosSection.tsx'), 'utf8');
 const demoFlip = readFileSync(join(SRC, 'lib/useDemoFlip.ts'), 'utf8');
+const caseToggle = readFileSync(join(SRC, 'lib/useCaseToggle.ts'), 'utf8');
 const services = readFileSync(join(SRC, 'components/ServicesSection.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const header = readFileSync(join(SRC, 'components/SiteHeader.tsx'), 'utf8');
@@ -190,8 +191,8 @@ test('hero + pain sections: mounted from their components (App.tsx split step 8)
 test('work + process sections: mounted from their components (App.tsx split step 11)', () => {
   // Wiring pin (App.tsx split step 11): App.tsx mounts the extracted
   // sections and holds no work/process section markup; the row-expansion
-  // state (openCase + toggleCase) stays parent-owned, like the demos
-  // section's openDemo + toggleDemo (lib/useDemoFlip).
+  // state (openCase + toggleCase) lives in lib/useCaseToggle, like the
+  // demos section's openDemo + toggleDemo (lib/useDemoFlip).
   assert.ok(app.includes('<WorkSection c={c} lang={lang} openCase={openCase} onToggleCase={toggleCase} />'), 'App.tsx does not mount WorkSection with copy + language + open-row state + toggle');
   // (App.tsx split step 14: the contact section lives in ContactSection.tsx now.)
   assert.ok(app.includes('<ContactSection c={c} lang={lang} whatsapp={whatsapp} whatsappNumber={whatsappNumber} email={email} emailHref={emailHref} link={link} enquiry={enquiry} enquiryErrors={enquiryErrors} enquiryFocus={enquiryFocus} enquiryMascotState={enquiryMascotState} enquirySuccessRef={enquirySuccessRef} lookup={lookup} onEnquiryFocus={handleEnquiryFocus} onEnquiryBlur={handleEnquiryBlur} onBlurEnquiryField={blurEnquiryField} onClearEnquiryFieldError={clearEnquiryFieldError} onSubmitEnquiry={submitEnquiry} onSubmitLookup={submitLookup} />'), 'App.tsx does not mount ContactSection with copy + language + links + enquiry/lookup state + handlers');
@@ -199,7 +200,7 @@ test('work + process sections: mounted from their components (App.tsx split step
   assert.ok(app.includes('<ProcessSection c={c} />'), 'App.tsx does not mount ProcessSection with copy');
   assert.ok(!app.includes('<section id="work"'), 'the work section markup remains in App.tsx');
   assert.ok(!app.includes('<section id="process"'), 'the process section markup remains in App.tsx');
-  assert.ok(app.includes('const [openCase, setOpenCase] = useState<string | null>(null)') && app.includes('function toggleCase(id: string)'), 'the case-row state must stay parent-owned in App.tsx');
+  assert.ok(caseToggle.includes('const [openCase, setOpenCase] = useState<string | null>(null)') && caseToggle.includes('function toggleCase(id: string)') && app.includes('const { openCase, toggleCase } = useCaseToggle();'), 'the case-row state must live in lib/useCaseToggle, mounted by App.tsx');
 });
   assert.ok(hero.includes('<section id="home"'), 'the hero section must exist in HeroSection.tsx');
   assert.ok(pain.includes('<section id="pain"'), 'the pain section must exist in PainSection.tsx');

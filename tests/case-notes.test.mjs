@@ -25,6 +25,7 @@ const data = readFileSync(join(SRC, 'lib/data.ts'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const artefactSrc = readFileSync(join(SRC, 'components/CaseArtefact.tsx'), 'utf8');
 const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
+const caseToggle = readFileSync(join(SRC, 'lib/useCaseToggle.ts'), 'utf8');
 const cssFiles = readdirSync(SRC).filter((f) => f.endsWith('.css'));
 const css = cssFiles
   .map((f) => readFileSync(join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
@@ -214,8 +215,9 @@ test('editorial composition: typographic list, 12-column detail, hairlines', () 
 });
 
 test('expanding rows reveal the artefact and the full note', () => {
-  assert.ok(app.includes('const [openCase, setOpenCase] = useState<string | null>(null)'), 'case-note open state must exist');
-  assert.ok(app.includes('function toggleCase(id: string)'), 'case-note toggle must exist');
+  assert.ok(caseToggle.includes('const [openCase, setOpenCase] = useState<string | null>(null)'), 'case-note open state must exist in lib/useCaseToggle');
+  assert.ok(app.includes('const { openCase, toggleCase } = useCaseToggle();'), 'App.tsx must mount useCaseToggle');
+  assert.ok(caseToggle.includes('function toggleCase(id: string)'), 'case-note toggle must exist in lib/useCaseToggle');
   assert.ok(workSection.includes('className="case-row-head" aria-expanded={open}'), 'row head must expose its expanded state');
   assert.ok(workSection.includes("aria-controls={'case-detail-' + n.id}"), 'row head must control its detail');
   assert.ok(workSection.includes('className="case-detail" id={\'case-detail-\' + n.id} hidden={!open}'), 'the detail must hide until its row opens');

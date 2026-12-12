@@ -23,6 +23,7 @@ import { useHeroMascot } from './lib/useHeroMascot';
 import { useDemoFlip } from './lib/useDemoFlip';
 import { useEnquiry } from './lib/useEnquiry';
 import { useNotes } from './lib/useNotes';
+import { useCaseToggle } from './lib/useCaseToggle';
 import { copy } from './lib/copy';
 import { services } from './lib/data';
 import { useEffect, useRef, useState } from 'react';
@@ -71,13 +72,8 @@ export default function App() {
   const legalHeadingRef = useRef<HTMLHeadingElement | null>(null);
   // Enquiry + lookup state machine lives in lib/useEnquiry.
   const { enquiry, lookup, enquiryErrors, enquiryFocus, enquiryMascotState, enquirySuccessRef, handleEnquiryFocus, handleEnquiryBlur, blurEnquiryField, clearEnquiryFieldError, submitEnquiry, submitLookup } = useEnquiry(apiUrl, c);
-  // Slice 10 — case notes: one open row at a time, like the demo index,
-  // but with no FLIP (four rows, short list — the row opens in place and
-  // the detail fades up 200ms; under reduced motion it opens instantly).
-  const [openCase, setOpenCase] = useState<string | null>(null);
-  function toggleCase(id: string) {
-    setOpenCase((cur) => (cur === id ? null : id));
-  }
+  // Slice 10 — case-note open-row state lives in lib/useCaseToggle.
+  const { openCase, toggleCase } = useCaseToggle();
   const reducedMotion = useReducedMotion();
   // Phase Q R3 — the one site-wide scroll-reveal system (DESIGN §3.2):
   // sections carry data-reveal; the hook observes them once via
