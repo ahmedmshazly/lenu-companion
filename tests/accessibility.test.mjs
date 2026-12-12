@@ -179,7 +179,7 @@ test('hero + pain sections: mounted from their components (App.tsx split step 8)
   // Wiring pin (App.tsx split step 8): App.tsx mounts the extracted
   // hero + pain sections with copy (+ parent-owned mascot state and
   // WhatsApp URL for the hero), and the section markup lives in the
-  // components now. The mascot state + choreography stay in App.tsx.
+  // components now. The mascot choreography lives in lib/useHeroMascot.ts.
   assert.ok(app.includes('<HeroSection c={c} heroMascot={heroMascot} whatsapp={whatsapp} />'), 'App.tsx does not mount HeroSection with copy + mascot state + WhatsApp URL');
   assert.ok(app.includes('<PainSection c={c} />'), 'App.tsx does not mount PainSection with copy');
   assert.ok(!app.includes('<section id="home"'), 'the hero section markup remains in App.tsx');
@@ -201,7 +201,7 @@ test('work + process sections: mounted from their components (App.tsx split step
 });
   assert.ok(hero.includes('<section id="home"'), 'the hero section must exist in HeroSection.tsx');
   assert.ok(pain.includes('<section id="pain"'), 'the pain section must exist in PainSection.tsx');
-  assert.ok(app.includes("useState<MascotState>('greet')"), 'the hero mascot state must stay parent-owned in App.tsx');
+  assert.ok(app.includes('const heroMascot = useHeroMascot();'), 'App.tsx must get the hero mascot state from useHeroMascot');
 });
 
 test('mobile menu: CSS hides the desktop nav and shows the button below 880px', () => {

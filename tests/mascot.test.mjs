@@ -19,6 +19,7 @@ const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const hero = readFileSync(join(SRC, 'components/HeroSection.tsx'), 'utf8');
 const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
 const hook = readFileSync(join(SRC, 'lib/useReducedMotion.ts'), 'utf8');
+const heroHook = readFileSync(join(SRC, 'lib/useHeroMascot.ts'), 'utf8');
 
 const STATES = ['greet', 'follow', 'focus', 'delight', 'oops', 'sleepy', 'still'];
 
@@ -110,7 +111,7 @@ test('the pain section uses the real AntennaMark, not the coral-rule placeholder
   assert.ok(antennaMark.includes('M48 62V30Q48 20 58 20H91L75 38H67V62Z'), 'AntennaMark antenna path differs from the mascot');
 });
 
-test('the hero choreographs the mascot: greet → follow → sleepy (parent-owned)', () => {
+test('the hero choreographs the mascot: greet → follow → sleepy (useHeroMascot hook)', () => {
   // Slice 4: the parent owns every transition and the idle timer; Mascot
   // only renders the state it is given. The old static
   // <Mascot state="greet" /> is gone — a static greet can never reach
@@ -120,19 +121,20 @@ test('the hero choreographs the mascot: greet → follow → sleepy (parent-owne
   // ContactSection.tsx; App.tsx keeps the MascotState type for the
   // parent-owned hero + enquiry mascot states.)
   assert.ok(app.includes("import { type MascotState } from './components/Mascot'"), 'App.tsx does not import the MascotState type');
-  assert.ok(app.includes("useState<MascotState>('greet')"), 'hero does not start the mascot in greet');
+  assert.ok(app.includes('const heroMascot = useHeroMascot();'), 'App.tsx does not use the hero mascot hook');
+  assert.ok(heroHook.includes("useState<MascotState>('greet')"), 'hero does not start the mascot in greet');
   // (App.tsx split step 8: the hero JSX lives in
-  // components/HeroSection.tsx now — the mascot render assertion reads
-  // that file; the state + choreography stay parent-owned in App.tsx.)
+  // components/HeroSection.tsx; the choreography moved to
+  // lib/useHeroMascot.ts in the hook extraction — assertions read it.)
   assert.ok(hero.includes('<Mascot state={heroMascot} />'), 'hero does not pass the parent-owned state to Mascot');
   assert.ok(!hero.includes('<Mascot state="greet" />'), 'hero still renders a static greet mascot');
   // Entrance: follow takes over once the 420ms rise-in lands.
-  assert.ok(app.includes("setHeroMascot('follow')"), 'hero never switches the mascot to follow after the entrance');
+  assert.ok(heroHook.includes("setHeroMascot('follow')"), 'hero never switches the mascot to follow after the entrance');
   // Idle: ~25–30s without input → sleepy (DESIGN.md §2.3); any input
   // wakes it back to follow and re-arms the timer.
-  assert.ok(app.includes("setHeroMascot('sleepy')"), 'hero never switches the mascot to sleepy after idle');
-  assert.ok(app.includes('28000'), 'hero idle timer is not ~25–30s (28000ms)');
-  assert.ok(app.includes("s === 'sleepy' ? 'follow' : s"), 'hero does not wake the mascot back to follow on input');
+  assert.ok(heroHook.includes("setHeroMascot('sleepy')"), 'hero never switches the mascot to sleepy after idle');
+  assert.ok(heroHook.includes('28000'), 'hero idle timer is not ~25–30s (28000ms)');
+  assert.ok(heroHook.includes("s === 'sleepy' ? 'follow' : s"), 'hero does not wake the mascot back to follow on input');
 });
 
 test('no coral text colour is introduced by the mascot CSS', () => {
