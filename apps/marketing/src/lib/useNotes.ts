@@ -28,7 +28,10 @@ export function useNotes(apiUrl: string, reducedMotion: boolean, legal: 'privacy
   // title its shared view-transition-name in the list row and in the
   // detail, so the title travels between the two views.
   const postHeadingRef = useRef<HTMLHeadingElement | null>(null);
-  const defaultTitleRef = useRef(typeof document !== 'undefined' ? document.title : 'Lenu');
+  // The view the focus/title effect last acted on. A language switch
+  // re-runs that effect (copy changed) to re-localise document.title,
+  // but the view itself did not change, so focus must not move.
+  const titleViewRef = useRef<string | null>(null);
   const [vtSlug, setVtSlug] = useState<string | null>(null);
   const restorePostRef = useRef<string | null>(null);
   // Slice 14 — the legal close remembers which page was open, so focus
@@ -80,18 +83,25 @@ export function useNotes(apiUrl: string, reducedMotion: boolean, legal: 'privacy
   // and closing a post restores focus to the list row it came from (the
   // row button carries data-post-slug). Slice 14 adds the same discipline
   // to the legal pages: closing one restores focus to the footer link
-  // that opened it (#privacy / #terms). Runs on openPost/legal change
-  // only — a language switch must not steal focus mid-page.
+  // that opened it (#privacy / #terms). The home title is the localised
+  // copy.pageTitle (the static index.html title is Arabic, the default
+  // language), and `c` is a dependency so a language switch re-localises
+  // the title in place — titleViewRef keeps that re-run from stealing
+  // focus, since the view itself did not change.
   useEffect(() => {
+    const view = openPost ? 'post:' + openPost.post.slug : legal ? 'legal:' + legal : 'home';
+    const viewChanged = titleViewRef.current !== view;
+    titleViewRef.current = view;
     if (openPost) {
       document.title = openPost.post.title + ' — Lenu';
-      postHeadingRef.current?.focus();
+      if (viewChanged) postHeadingRef.current?.focus();
     } else if (legal) {
       document.title = (legal === 'privacy' ? c.privacyTitle : c.termsTitle) + ' — Lenu';
       restoreLegalRef.current = legal;
-      legalHeadingRef.current?.focus();
+      if (viewChanged) legalHeadingRef.current?.focus();
     } else {
-      document.title = defaultTitleRef.current;
+      document.title = c.pageTitle;
+      if (!viewChanged) return;
       if (restorePostRef.current) {
         const slug = restorePostRef.current;
         restorePostRef.current = null;
@@ -105,7 +115,7 @@ export function useNotes(apiUrl: string, reducedMotion: boolean, legal: 'privacy
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openPost, legal]);
+  }, [openPost, legal, c]);
 
   async function openPostDetail(slug: string) {
     if (!apiUrl || postDetailLoading) return;

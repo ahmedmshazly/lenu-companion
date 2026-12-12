@@ -321,8 +321,10 @@ test('focus restore: closing a legal page returns focus to the footer link that 
   // The post-detail restore is unchanged (regression pin).
   assert.ok(notesHook.includes("document.querySelector<HTMLButtonElement>('[data-post-slug=\"'"), 'post close must still restore focus to the list row');
   // The language switch must not steal focus: the view-change effect
-  // runs on openPost/legal only, and the switch is an in-place re-render.
-  assert.ok(notesHook.includes('}, [openPost, legal]);'), 'the view-change effect must run on view changes only');
+  // re-runs on copy change only to re-localise document.title, and the
+  // titleViewRef guard keeps focus moves to real view changes.
+  assert.ok(notesHook.includes('}, [openPost, legal, c]);'), 'the view-change effect must re-run on copy change to re-localise the title');
+  assert.ok(notesHook.includes('const viewChanged = titleViewRef.current !== view;'), 'focus moves must be guarded to real view changes');
 });
 
 // --- 4. Touch targets + input font size ---

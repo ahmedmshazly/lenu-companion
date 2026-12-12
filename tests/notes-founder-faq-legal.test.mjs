@@ -252,7 +252,11 @@ test('post detail: focus-managed, title follows, focus restored on close', () =>
   // LegalView.tsx now; the heading ref arrives as a prop.)
   assert.ok(legalView.includes('ref={headingRef} tabIndex={-1}'), 'the legal heading must be the focus target');
   assert.ok(notesHook.includes('legalHeadingRef.current?.focus()'), 'opening a legal page must move focus to its heading');
-  assert.ok(notesHook.includes("document.title = defaultTitleRef.current"), 'leaving a view must restore the page title');
+  assert.ok(notesHook.includes('document.title = c.pageTitle'), 'leaving a view must restore the localised page title');
+  assert.ok(!notesHook.includes('defaultTitleRef'), 'the static index.html title must not be captured as the restore target');
+  assert.ok(notesHook.includes('}, [openPost, legal, c]);'), 'a language switch must re-localise document.title');
+  assert.ok(notesHook.includes('if (viewChanged) postHeadingRef.current?.focus()'), 'a language switch must not steal focus to the post heading');
+  assert.ok(notesHook.includes('if (viewChanged) legalHeadingRef.current?.focus()'), 'a language switch must not steal focus to the legal heading');
 });
 
 test('post detail: View Transition as safe progressive enhancement', () => {

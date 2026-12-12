@@ -8,7 +8,7 @@ test('SEO basics @smoke — title, description, OG and Twitter tags', async ({ p
   await mockApi(page);
   await gotoHome(page, 'ar');
 
-  await expect(page).toHaveTitle('Lenu | Technology on your side');
+  await expect(page).toHaveTitle('Lenu | التقنية في صفّك');
 
   const meta = async (selector: string) =>
     page.locator(selector).first().getAttribute('content');
@@ -95,6 +95,32 @@ test('OG image returns 200', async ({ page, consoleErrors }) => {
   const res = await page.request.get('/brand/og-mascot.png');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toContain('image/png');
+
+  expectNoConsoleErrors(consoleErrors);
+});
+
+test('document.title follows the language — Arabic default, English on switch, back again', async ({ page, consoleErrors }) => {
+  await mockApi(page);
+  await gotoHome(page, 'ar');
+  await expect(page).toHaveTitle('Lenu | التقنية في صفّك');
+
+  await page.locator('button.ghost').click();
+  await expect(page).toHaveTitle('Lenu | Technology on your side');
+
+  await page.locator('button.ghost').click();
+  await expect(page).toHaveTitle('Lenu | التقنية في صفّك');
+
+  expectNoConsoleErrors(consoleErrors);
+});
+
+test('document.title in English from ?lang=en, and legal close restores it localised', async ({ page, consoleErrors }) => {
+  await mockApi(page);
+  await page.goto('/?lang=en#privacy');
+  await expect(page.locator('main.legal h1')).toHaveText('Privacy');
+  await expect(page).toHaveTitle('Privacy — Lenu');
+
+  await page.locator('main.legal a[href="#home"]').click();
+  await expect(page).toHaveTitle('Lenu | Technology on your side');
 
   expectNoConsoleErrors(consoleErrors);
 });
