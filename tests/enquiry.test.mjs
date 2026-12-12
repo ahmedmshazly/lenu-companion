@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const enquiryHook = readFileSync(join(SRC, 'lib/useEnquiry.ts'), 'utf8');
 const contact = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
 const postDetail = readFileSync(join(SRC, 'components/PostDetailView.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
@@ -26,7 +27,7 @@ function fnBody(src, start) {
   const i = src.indexOf(start);
   assert.ok(i >= 0, `${start} not found`);
   const next = src.indexOf('\n  async function ', i + 1);
-  const end = src.indexOf('\n  return (', i);
+  const end = Math.max(src.indexOf('\n  return (', i), src.indexOf('\n  return {', i));
   const cut = [next, end].filter((x) => x > i);
   return src.slice(i, Math.min(...cut));
 }
@@ -53,7 +54,8 @@ test('the form has exactly the design’s four fields — business and budget ar
 });
 
 test('validation runs on blur, in عامية, and never wipes input on error', () => {
-  assert.ok(app.includes('blurEnquiryField'), 'no blur-validation handler');
+  assert.ok(app.includes('useEnquiry(apiUrl, c)'), 'App.tsx does not use the enquiry hook');
+  assert.ok(enquiryHook.includes('blurEnquiryField'), 'no blur-validation handler');
   assert.ok(contact.includes("onBlur={(e) => onBlurEnquiryField('name', e.currentTarget.value)}"), 'name field has no blur validation');
   assert.ok(contact.includes("onBlur={(e) => onBlurEnquiryField('phone', e.currentTarget.value)}"), 'phone field has no blur validation');
   assert.ok(contact.includes('noValidate'), 'form does not disable native validation (native bubbles would replace the عامية errors)');
@@ -68,7 +70,7 @@ test('validation runs on blur, in عامية, and never wipes input on error', (
   assert.ok(!contact.includes("onBlurEnquiryField('message'"), 'message field still has blur validation');
   assert.ok(!contact.includes("enquiryErrors.message"), 'message field still carries an error state');
   // The form is reset only after a successful submit — never on error.
-  const submit = fnBody(app, 'async function submitEnquiry');
+  const submit = fnBody(enquiryHook, 'async function submitEnquiry');
   assert.equal((submit.match(/\.reset\(\)/g) || []).length, 1, 'submitEnquiry must reset exactly once (on success)');
   const catchBlock = submit.slice(submit.indexOf('} catch {'));
   assert.ok(!catchBlock.includes('.reset()'), 'submitEnquiry resets the form on failure');
@@ -132,12 +134,12 @@ test('429 and 400 branch into their own error states — never the generic “co
   assert.ok(api.includes("throw fail(429,'Too many lookups."), 'API has no 429 on public lookups');
   assert.ok(api.includes('err instanceof z.ZodError?400'), 'API does not map Zod errors to 400');
   assert.ok(!/fail\(422/.test(api), 'API returns a 422 somewhere — the client branches on the wrong status');
-  const submit = fnBody(app, 'async function submitEnquiry');
+  const submit = fnBody(enquiryHook, 'async function submitEnquiry');
   const submitCatch = submit.slice(submit.indexOf('} catch (err) {'));
   assert.ok(submitCatch.includes("err.status === 429 ? 'ratelimited'"), 'submit does not branch 429 into ratelimited');
   assert.ok(submitCatch.includes("err.status === 400 ? 'invalid'"), 'submit does not branch 400 into invalid');
   assert.ok(submitCatch.includes("err.kind === 'timeout' ? 'timeout'"), 'submit lost the timeout branch');
-  const lookup = fnBody(app, 'async function submitLookup');
+  const lookup = fnBody(enquiryHook, 'async function submitLookup');
   const lookupCatch = lookup.slice(lookup.indexOf('} catch (err) {'));
   assert.ok(lookupCatch.includes("err.status === 429 ? 'ratelimited'"), 'lookup does not branch 429 into ratelimited');
   assert.ok(lookupCatch.includes("err.status === 404"), 'lookup lost the 404 not-found branch');
@@ -160,7 +162,7 @@ test('lookup has its own no-API state — never the generic “could not check�
   // lookup collapsed into `failed` ("try again"), but retrying can
   // never succeed in that build — the enquiry has its own noApi card,
   // so the lookup gets its own state and copy, with WhatsApp now.
-  const lookup = fnBody(app, 'async function submitLookup');
+  const lookup = fnBody(enquiryHook, 'async function submitLookup');
   assert.ok(lookup.includes("if (!apiUrl) { setLookup({ checking: false, result: '', error: 'noapi' }); return; }"), 'lookup does not branch unconfigured API into noapi');
   assert.ok(!lookup.includes("if (!apiUrl) { setLookup({ checking: false, result: '', error: 'failed' }); return; }"), 'lookup still collapses unconfigured API into failed');
   assert.ok(copySrc.includes("lookupNoApi: 'Status checks aren’t available right now — message us on WhatsApp right away with your reference number.'"), 'English lookup no-API copy missing or changed');
@@ -222,25 +224,25 @@ test('the reply promise is the published one (2 working days) — the design’s
 test('the mascot is wired into the enquiry flow — focus / delight / oops', () => {
   assert.ok(contact.includes('<Mascot state={enquiryMascotState}'), 'enquiry does not render the mascot with the parent-owned state');
   assert.ok(contact.includes("lookAt={enquiryMascotState === 'focus' ? enquiryFocus : null}"), 'mascot is not given lookAt in focus state');
-  assert.ok(app.includes("enquiry.reference || lookup.result ? 'delight'"), 'mascot does not show delight on success');
-  assert.ok(app.includes("enquiryHasError ? 'oops'"), 'mascot does not show oops on error');
-  assert.ok(app.includes("enquiryFocus ? 'focus' : 'follow'"), 'mascot does not show focus while a field has focus');
+  assert.ok(enquiryHook.includes("enquiry.reference || lookup.result ? 'delight'"), 'mascot does not show delight on success');
+  assert.ok(enquiryHook.includes("enquiryHasError ? 'oops'"), 'mascot does not show oops on error');
+  assert.ok(enquiryHook.includes("enquiryFocus ? 'focus' : 'follow'"), 'mascot does not show focus while a field has focus');
   // focus aims at the focused field's inline-start third (viewport coords).
-  assert.ok(app.includes('getBoundingClientRect()'), 'focus aim does not measure the focused field');
-  assert.ok(app.includes('r.right - r.width / 6'), 'focus aim does not use the inline-start third in RTL');
-  assert.ok(app.includes('r.left + r.width / 6'), 'focus aim does not use the inline-start third in LTR');
+  assert.ok(enquiryHook.includes('getBoundingClientRect()'), 'focus aim does not measure the focused field');
+  assert.ok(enquiryHook.includes('r.right - r.width / 6'), 'focus aim does not use the inline-start third in RTL');
+  assert.ok(enquiryHook.includes('r.left + r.width / 6'), 'focus aim does not use the inline-start third in LTR');
   // The mascot sits in the flow next to the heading — never overlapping.
   assert.ok(contact.includes('<div className="enquiry-mascot">'), 'enquiry mascot container missing');
   assert.ok(componentsCss.includes('.enquiry-mascot{width:72px'), 'enquiry mascot has no small in-flow size rule');
 });
 
 test('submit returns a reference and the lookup keeps working against the existing endpoints', () => {
-  const submit = fnBody(app, 'async function submitEnquiry');
+  const submit = fnBody(enquiryHook, 'async function submitEnquiry');
   assert.ok(submit.includes("fetchJson(apiUrl + '/v1/public/leads'"), 'submit does not POST to /v1/public/leads');
   assert.ok(submit.includes("method: 'POST'"), 'submit is not a POST');
   assert.ok(submit.includes('d.reference'), 'submit does not keep the returned reference');
   assert.ok(app.includes('enquirySuccessRef'), 'success state does not show the reference');
-  const lookup = fnBody(app, 'async function submitLookup');
+  const lookup = fnBody(enquiryHook, 'async function submitLookup');
   assert.ok(lookup.includes("fetchJson(apiUrl + '/v1/public/leads/' + encodeURIComponent(reference)"), 'lookup does not GET /v1/public/leads/:reference');
   assert.ok(lookup.includes("'?phone=' + encodeURIComponent(phone)"), 'lookup does not pass the phone');
   // The five API statuses map to the design's four display states (§5.6).
@@ -256,7 +258,7 @@ test('the API contract is satisfied inside the marketing app — the API is unto
   // The API still requires business (min 2) and message (min 10).
   assert.ok(api.includes('business:z.string().trim().min(2).max(120)'), 'API no longer requires business — contract assumption broken');
   assert.ok(api.includes('message:z.string().trim().min(10).max(1000)'), 'API no longer requires message (min 10) — contract assumption broken');
-  const submit = fnBody(app, 'async function submitEnquiry');
+  const submit = fnBody(enquiryHook, 'async function submitEnquiry');
   // Budget is omitted (optional in the API); business comes from the
   // sector label, never from a form field the visitor no longer sees.
   assert.ok(!submit.includes('budget:'), 'submit still sends a budget');
@@ -271,7 +273,7 @@ test('the API contract is satisfied inside the marketing app — the API is unto
   assert.ok(submit.includes("messageTrimmed + ' — طلب من الموقع.'"), 'short message is not sent verbatim with a system note appended');
   assert.ok(!submit.includes('enquiryMessageError'), 'submit still references the deleted message error');
   // The lookup normalises the phone the same way as the submit.
-  const lookupFn = fnBody(app, 'async function submitLookup');
+  const lookupFn = fnBody(enquiryHook, 'async function submitLookup');
   assert.ok(lookupFn.includes('normalizeEgyptianPhone'), 'lookup does not normalise the phone like the submit does');
 });
 
@@ -279,12 +281,12 @@ test('on success, focus moves to the success panel — the form unmounts, so foc
   // PLAN.md §5 Phase Q leftover — success-screen focus management: the
   // success panel is the focus target (tabIndex -1, same discipline as
   // the Slice 12 view-change focus on the post/legal headings).
-  assert.ok(app.includes('const enquirySuccessRef = useRef<HTMLDivElement | null>(null);'), 'no enquirySuccessRef declared');
+  assert.ok(enquiryHook.includes('const enquirySuccessRef = useRef<HTMLDivElement | null>(null);'), 'no enquirySuccessRef declared');
   assert.ok(contact.includes('<div className="enquiry-success" role="status" ref={enquirySuccessRef} tabIndex={-1}>'), 'success panel is not a tabIndex -1 focus target');
-  assert.ok(app.includes('enquirySuccessRef.current?.focus()'), 'nothing focuses the success panel');
+  assert.ok(enquiryHook.includes('enquirySuccessRef.current?.focus()'), 'nothing focuses the success panel');
   // The effect runs on the reference only — a language switch or a
   // lookup result must not steal focus mid-page.
-  const focusEffect = app.slice(app.indexOf('enquirySuccessRef.current?.focus()') - 400, app.indexOf('enquirySuccessRef.current?.focus()') + 100);
+  const focusEffect = enquiryHook.slice(enquiryHook.indexOf('enquirySuccessRef.current?.focus()') - 400, enquiryHook.indexOf('enquirySuccessRef.current?.focus()') + 100);
   assert.ok(focusEffect.includes('if (enquiry.reference)'), 'success focus is not gated on the reference being set');
   assert.ok(focusEffect.includes('}, [enquiry.reference]);'), 'success focus effect does not depend on enquiry.reference alone');
   // A keyboard submit gets a visible ring on the panel; a mouse submit
@@ -300,7 +302,7 @@ test('P0 (2026-12-11, found by E2E): a successful submit keeps its success state
   // showed the failure alert. Both submitters must capture the form
   // up front and reset the captured element.
   for (const fn of ['async function submitEnquiry', 'async function submitComment']) {
-    const body = fnBody(app, fn);
+    const body = fnBody(fn === 'async function submitEnquiry' ? enquiryHook : app, fn);
     const captureAt = body.indexOf('const form = e.currentTarget;');
     assert.ok(captureAt >= 0, `${fn} does not capture the form before the await`);
     const awaitAt = body.indexOf('await fetchJson');

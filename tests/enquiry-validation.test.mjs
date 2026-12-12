@@ -13,6 +13,7 @@ import { enquiryFieldError, validateEnquiry } from '../apps/marketing/src/lib/en
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const enquiryHook = readFileSync(join(SRC, 'lib/useEnquiry.ts'), 'utf8');
 
 // --- 1. Name field ---
 
@@ -64,10 +65,10 @@ test('validation: validateEnquiry returns an empty object when valid', () => {
 
 // --- 4. Wiring: App.tsx uses the lib module and defines nothing itself ---
 
-test('wiring: App.tsx imports the validation from lib/enquiry-validation', () => {
+test('wiring: lib/useEnquiry imports the validation from lib/enquiry-validation', () => {
   assert.ok(
-    app.includes("import { validateEnquiry, enquiryFieldError, type EnquiryErrors } from './lib/enquiry-validation';"),
-    'App.tsx does not import the validation from lib/enquiry-validation',
+    enquiryHook.includes("import { validateEnquiry, enquiryFieldError, type EnquiryErrors } from './enquiry-validation';"),
+    'lib/useEnquiry does not import the validation from lib/enquiry-validation',
   );
   assert.ok(!app.includes('function validateEnquiry'), 'App.tsx still defines validateEnquiry');
   assert.ok(!app.includes('function enquiryFieldError'), 'App.tsx still defines enquiryFieldError');

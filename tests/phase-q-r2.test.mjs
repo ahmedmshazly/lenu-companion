@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const enquiryHook = readFileSync(join(SRC, 'lib/useEnquiry.ts'), 'utf8');
 const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
 const demos = readFileSync(join(SRC, 'components/DemosSection.tsx'), 'utf8');
 const services = readFileSync(join(SRC, 'components/ServicesSection.tsx'), 'utf8');
@@ -215,8 +216,8 @@ test('sector dropdown covers all 15 demo sectors; short messages are accepted', 
   assert.ok(!app.includes('enquiryErrors.message'), 'message error state remains');
   // Submit maps a short message verbatim + a system note (API min-10 is
   // satisfied in-app, never by correcting the visitor).
-  assert.ok(app.includes("messageTrimmed.length < 10"), 'submit does not handle a short message');
-  assert.ok(app.includes("messageTrimmed + ' — طلب من الموقع.'"), 'short message is not kept verbatim with a system note');
+  assert.ok(enquiryHook.includes("messageTrimmed.length < 10"), 'submit does not handle a short message');
+  assert.ok(enquiryHook.includes("messageTrimmed + ' — طلب من الموقع.'"), 'short message is not kept verbatim with a system note');
 });
 
 test('no new facts, no changed figures: prices, split, fixes, care untouched', () => {

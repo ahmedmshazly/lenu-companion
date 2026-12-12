@@ -20,6 +20,7 @@ const hero = readFileSync(join(SRC, 'components/HeroSection.tsx'), 'utf8');
 const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
 const hook = readFileSync(join(SRC, 'lib/useReducedMotion.ts'), 'utf8');
 const heroHook = readFileSync(join(SRC, 'lib/useHeroMascot.ts'), 'utf8');
+const enquiryHook = readFileSync(join(SRC, 'lib/useEnquiry.ts'), 'utf8');
 
 const STATES = ['greet', 'follow', 'focus', 'delight', 'oops', 'sleepy', 'still'];
 
@@ -120,7 +121,7 @@ test('the hero choreographs the mascot: greet → follow → sleepy (useHeroMasc
   // the hero renders it in HeroSection.tsx and the enquiry in
   // ContactSection.tsx; App.tsx keeps the MascotState type for the
   // parent-owned hero + enquiry mascot states.)
-  assert.ok(app.includes("import { type MascotState } from './components/Mascot'"), 'App.tsx does not import the MascotState type');
+  assert.ok(enquiryHook.includes("import { type MascotState } from '../components/Mascot'"), 'lib/useEnquiry does not import the MascotState type');
   assert.ok(app.includes('const heroMascot = useHeroMascot();'), 'App.tsx does not use the hero mascot hook');
   assert.ok(heroHook.includes("useState<MascotState>('greet')"), 'hero does not start the mascot in greet');
   // (App.tsx split step 8: the hero JSX lives in

@@ -17,6 +17,7 @@ import { ApiError, TIMEOUTS, createInFlightGuard, fetchJson } from '../apps/mark
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
+const enquiryHook = readFileSync(join(SRC, 'lib/useEnquiry.ts'), 'utf8');
 const contact = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
 const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
 const postDetail = readFileSync(join(SRC, 'components/PostDetailView.tsx'), 'utf8');
@@ -163,11 +164,12 @@ test('wiring: no bare fetch( remains anywhere in the marketing app except the si
       assert.ok(!/[^A-Za-z0-9_]fetch\(/.test(src), `bare fetch( without a timeout signal in ${file}`);
     }
   }
-  // And App.tsx routes every one of the five calls through the helper.
-  for (const call of ['/v1/public/posts', '/v1/public/posts/', '/comments', '/v1/public/leads']) {
+  // And App.tsx + lib/useEnquiry route every one of the five calls through the helper.
+  for (const call of ['/v1/public/posts', '/v1/public/posts/', '/comments']) {
     assert.ok(app.includes(call), `App.tsx lost the ${call} call`);
   }
-  assert.equal((app.match(/fetchJson\(/g) || []).length, 5, 'exactly the five API calls must go through fetchJson');
+  assert.ok(enquiryHook.includes('/v1/public/leads'), 'lib/useEnquiry lost the /v1/public/leads call');
+  assert.equal(((app + enquiryHook).match(/fetchJson\(/g) || []).length, 5, 'exactly the five API calls must go through fetchJson');
 });
 
 test('wiring: note detail has its own loading + failure state, separate from the list postsFailed', () => {
@@ -190,7 +192,7 @@ test('wiring: comment submit has a sending guard, a disabled-while-sending butto
   assert.ok(postDetail.includes("{commentError === 'failed' ? <p role=\"alert\">{c.commentFailed}"), 'failed comment shows no error UI');
   assert.ok(app.includes("setCommentError(err instanceof ApiError && err.status === 429 ? 'ratelimited'"), 'failed comment never sets its branched error state');
   // The form is not reset on failure, so the input is preserved for retry.
-  const commentFn = app.slice(app.indexOf('async function submitComment'), app.indexOf('async function submitEnquiry'));
+  const commentFn = app.slice(app.indexOf('async function submitComment'));
   assert.ok(commentFn.includes('commentGuardRef.current.finish()'), 'guard is never released — a failed comment could never retry');
 });
 
@@ -201,10 +203,10 @@ test('wiring: timeout + format error states exist in copy (both languages) and r
   assert.ok(contact.includes("{enquiry.error === 'timeout' ? <p role=\"alert\">{c.enquiryTimeout} <a href={whatsapp}>"), 'enquiry timeout state missing');
   assert.ok(contact.includes("{lookup.error === 'format' ? <p role=\"alert\">{c.lookupFormat} <a href={whatsapp}>"), 'lookup format state missing');
   assert.ok(contact.includes("{lookup.error === 'timeout' ? <p role=\"alert\">{c.lookupTimeout} <a href={whatsapp}>"), 'lookup timeout state missing');
-  assert.ok(app.includes("error: 'format'"), 'lookup never sets the format error');
+  assert.ok(enquiryHook.includes("error: 'format'"), 'lookup never sets the format error');
   // Lookup validation happens before any network call.
-  const lookupStart = app.indexOf('async function submitLookup');
-  const lookupFn = app.slice(lookupStart, app.indexOf('  return (', lookupStart));
+  const lookupStart = enquiryHook.indexOf('async function submitLookup');
+  const lookupFn = enquiryHook.slice(lookupStart, enquiryHook.indexOf('  return {', lookupStart));
   assert.ok(lookupFn.indexOf("error: 'format'") < lookupFn.indexOf('fetchJson('), 'lookup format check must run before the fetch');
 });
 
