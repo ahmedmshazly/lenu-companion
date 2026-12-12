@@ -159,3 +159,18 @@ test('canonical is self-referencing per ?lang= version', async ({ page, consoleE
   await expect(canonical).toHaveAttribute('href', 'https://lenu.me/');
   expectNoConsoleErrors(consoleErrors);
 });
+
+test('meta/OG localise for ?lang=en, Arabic stays the static default', async ({ page, consoleErrors }) => {
+  await mockApi(page);
+  await page.goto('/?lang=en');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /technology on your side/);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Lenu | Technology on your side');
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://lenu.me/?lang=en');
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
+  await expect(page.locator('meta[property="og:locale:alternate"]')).toHaveAttribute('content', 'ar_EG');
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', 'Lenu | Technology on your side');
+  await page.goto('/');
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'ar_EG');
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://lenu.me/');
+  expectNoConsoleErrors(consoleErrors);
+});

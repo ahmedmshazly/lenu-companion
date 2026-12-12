@@ -53,7 +53,7 @@ test('CSP /demos/** rule is last in the marketing headers array', () => {
   // must not.
   for (const rule of marketing.headers.slice(0, -1)) {
     const csp = rule.headers.find((h) => h.key === 'Content-Security-Policy').value;
-    assert.ok(csp.includes('sha256-tk8fjd01htRleDizWW7Na9soN3Cb7fcqWi8zbgh8Qvk='), `strict rule ${rule.source} lost the inline-script hash`);
+    assert.ok(csp.includes('sha256-ShQ28urAzjcyzVSN//vzx7yD9mR61VUUUe/YtMC1XM0='), `strict rule ${rule.source} lost the inline-script hash`);
   }
   assert.ok(!lastCsp.includes('sha256-'), 'demos CSP rule must not carry the inline-script hash');
 });
@@ -227,6 +227,29 @@ test('canonical: static bare homepage, pre-paint script follows ?lang= only', ()
     indexHtml.includes(`var c=document.querySelector('link[rel="canonical"]');if(c&&(q==='en'||q==='ar'))c.href='https://lenu.me/?lang='+q;`),
     'pre-paint script does not repoint the canonical from ?lang=',
   );
+});
+
+// --- 5d. English meta/OG for ?lang=en (2026-12-12 refinement) ---
+// The static head is Arabic (default). The explicit English version must
+// describe itself in English to rendering crawlers, so the pre-paint
+// script swaps description/OG/Twitter/locale/og:url only when
+// ?lang=en is in the URL (same identity rule as the canonical).
+
+test('meta: pre-paint script localises description/OG/Twitter for ?lang=en only', () => {
+  assert.ok(indexHtml.includes("if(q==='en'){var m=["), 'pre-paint script has no ?lang=en meta swap');
+  for (const frag of [
+    `'meta[name="description"]','Lenu — technology on your side.`,
+    `'meta[property="og:title"]','Lenu | Technology on your side'`,
+    `'meta[property="og:url"]','https://lenu.me/?lang=en'`,
+    `'meta[property="og:locale"]','en_US'`,
+    `'meta[property="og:locale:alternate"]','ar_EG'`,
+    `'meta[name="twitter:title"]','Lenu | Technology on your side'`,
+  ]) {
+    assert.ok(indexHtml.includes(frag), `English meta swap missing ${frag}`);
+  }
+  // Static (no-JS / Arabic default) head stays Arabic.
+  assert.ok(indexHtml.includes('<meta property="og:locale" content="ar_EG">'), 'static og:locale must stay ar_EG');
+  assert.ok(indexHtml.includes('<meta property="og:url" content="https://lenu.me/">'), 'static og:url must stay the bare homepage');
 });
 
 // --- 6. Nav: 5 items (DESIGN §4.2), mirroring page order ---
