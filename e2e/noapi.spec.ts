@@ -3,9 +3,8 @@
 // The build with VITE_API_URL unset (served on :4174): the enquiry form
 // shows its honest no-API card and the lookup shows its no-API state.
 // No fetch to /v1/public/leads is attempted in either branch.
-// NOTE: in this variant the notes section stays on "جارٍ تحميل
-// الملاحظات…" forever (pre-existing quirk) — nothing about notes is
-// asserted in this file.
+// The notes section shows its unavailable state in this variant
+// (nothing to load) — never an eternal loading line.
 import {
   NOAPI_BASE,
   WHATSAPP_URL,
@@ -87,6 +86,17 @@ test.describe('no-API variant', () => {
     // The lookup form stays mounted so the visitor can retry later.
     await expect(page.locator('form.lookup-form')).toBeVisible();
     expect(await page.content()).not.toContain(WRONG_WHATSAPP_NUMBER);
+    expectNoConsoleErrors(consoleErrors);
+  });
+
+  test('notes show unavailable, not eternal loading', async ({ page, consoleErrors }) => {
+    await gotoNoApi(page);
+    const notes = page.locator('section#notes');
+    await expect(notes.locator('.notes-state[role="alert"]')).toContainText(
+      'الملاحظات مش متاحة دلوقتي — كلّمنا واتساب.',
+    );
+    await expect(notes).not.toContainText('جارٍ تحميل الملاحظات…');
+    await expect(notes.locator('a[href^="https://wa.me/"]')).toHaveCount(1);
     expectNoConsoleErrors(consoleErrors);
   });
 });

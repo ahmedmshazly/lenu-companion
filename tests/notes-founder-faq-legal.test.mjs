@@ -212,6 +212,9 @@ test('notes: designed loading, empty and failed states — no bare "…"', () =>
   // Both states point to WhatsApp in the same view (never a dead end).
   // (App.tsx split step 13: the notes section lives in NotesSection.tsx now.)
   assert.ok((notesSection.match(/href=\{whatsapp\}/g) || []).length >= 2, 'empty and failed states must both link to WhatsApp');
+  // No-API build: nothing to load — the unavailable state, never an
+  // eternal loading line (the enquiry/lookup no-API discipline).
+  assert.ok(app.includes('if (!apiUrl) { setPostsFailed(true); return; }'), 'no-API build must show notes unavailable, not load forever');
 });
 
 test('notes section is a mounted component (App.tsx split step 13)', () => {

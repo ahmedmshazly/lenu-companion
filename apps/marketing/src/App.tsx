@@ -265,7 +265,10 @@ export default function App() {
     return () => window.removeEventListener('hashchange', f);
   }, []);
   useEffect(() => {
-    if (!apiUrl) return;
+    // No-API build: there is nothing to load, so show the honest
+    // unavailable state (with WhatsApp) instead of loading forever —
+    // the same discipline as the enquiry/lookup no-API states.
+    if (!apiUrl) { setPostsFailed(true); return; }
     // Phase Q R1 — every call goes through fetchJson (lib/api): a 10 s
     // timeout, so a cold API cannot leave the notes loading forever.
     fetchJson(apiUrl + '/v1/public/posts', { timeoutMs: TIMEOUTS.postsMs }).then((d) => {
