@@ -24,9 +24,10 @@ import { useDemoFlip } from './lib/useDemoFlip';
 import { useEnquiry } from './lib/useEnquiry';
 import { useNotes } from './lib/useNotes';
 import { useCaseToggle } from './lib/useCaseToggle';
+import { useLegalHash } from './lib/useLegalHash';
 import { copy } from './lib/copy';
 import { services } from './lib/data';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 
 const portal = import.meta.env.VITE_PORTAL_URL || 'https://app.lenu.me';
 const apiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
@@ -68,8 +69,8 @@ export default function App() {
   // array order is the page order.
   const dominantService = services[0];
   const clusterServices = services.slice(1);
-  const [legal, setLegal] = useState<'privacy' | 'terms' | ''>(location.hash === '#privacy' ? 'privacy' : location.hash === '#terms' ? 'terms' : '');
-  const legalHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  // Legal hash routing (#privacy / #terms) lives in lib/useLegalHash.
+  const { legal, legalHeadingRef } = useLegalHash();
   // Enquiry + lookup state machine lives in lib/useEnquiry.
   const { enquiry, lookup, enquiryErrors, enquiryFocus, enquiryMascotState, enquirySuccessRef, handleEnquiryFocus, handleEnquiryBlur, blurEnquiryField, clearEnquiryFieldError, submitEnquiry, submitLookup } = useEnquiry(apiUrl, c);
   // Slice 10 — case-note open-row state lives in lib/useCaseToggle.
@@ -103,11 +104,6 @@ export default function App() {
   // (greet → follow → sleepy on idle, wake on input); App only passes
   // the state to HeroSection.
   const heroMascot = useHeroMascot();
-  useEffect(() => {
-    const f = () => setLegal(location.hash === '#privacy' ? 'privacy' : location.hash === '#terms' ? 'terms' : '');
-    window.addEventListener('hashchange', f);
-    return () => window.removeEventListener('hashchange', f);
-  }, []);
   const link = portal + '/?lang=' + lang;
   // Slice 9 — the WhatsApp escape hatch with a pre-filled message (the
   // visitor sends it themself; Lenu sends nothing). No reference number is

@@ -37,6 +37,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const notesHook = readFileSync(join(SRC, 'lib/useNotes.ts'), 'utf8');
+const legalHook = readFileSync(join(SRC, 'lib/useLegalHash.ts'), 'utf8');
 const faqSection = readFileSync(join(SRC, 'components/FaqSection.tsx'), 'utf8');
 const founderSection = readFileSync(join(SRC, 'components/FounderSection.tsx'), 'utf8');
 const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
@@ -232,7 +233,9 @@ test('legal + post-detail views are mounted components (App.tsx split step 15)',
   assert.ok(app.includes('<PostDetailView c={c} openPost={openPost} headingRef={postHeadingRef} commentSent={commentSent} commentSending={commentSending} commentError={commentError} whatsapp={whatsapp} onClosePostDetail={closePostDetail} onSubmitComment={submitComment} />'), 'App.tsx must mount the post-detail view with copy + open post + comment state + handlers');
   assert.ok(!app.includes('className="wrap legal"'), 'the legal/post-detail view markup must not remain in App.tsx');
   assert.ok(!app.includes('className="comment-form"'), 'the comment form markup must not remain in App.tsx');
-  assert.ok(app.includes("const [legal, setLegal] = useState<'privacy' | 'terms' | ''>"), 'the legal state must stay parent-owned in App.tsx');
+  assert.ok(legalHook.includes("const [legal, setLegal] = useState<'privacy' | 'terms' | ''>"), 'the legal state must live in lib/useLegalHash');
+  assert.ok(legalHook.includes("window.addEventListener('hashchange', f)"), 'the legal hook must sync on hashchange');
+  assert.ok(app.includes('const { legal, legalHeadingRef } = useLegalHash();'), 'App.tsx must mount useLegalHash');
   assert.ok(notesHook.includes('function closePostDetail()') && notesHook.includes('async function submitComment'), 'the close + comment-submit handlers must live in lib/useNotes');
   assert.ok(app.includes('useNotes(apiUrl, reducedMotion, legal, c, legalHeadingRef)'), 'App.tsx must use the notes hook');
 });
