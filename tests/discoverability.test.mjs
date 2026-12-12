@@ -252,6 +252,31 @@ test('meta: pre-paint script localises description/OG/Twitter for ?lang=en only'
   assert.ok(indexHtml.includes('<meta property="og:url" content="https://lenu.me/">'), 'static og:url must stay the bare homepage');
 });
 
+// --- 5e. JSON-LD structured data (2026-12-12 refinement) ---
+// Search engines get a machine-readable identity for the studio. Every
+// field must already be published on the page (name, URL, phone, email,
+// Sohag/Upper Egypt service area, ar/en) — no ratings, reviews, prices,
+// address or opening hours may be invented for the markup.
+
+test('json-ld: valid graph with only published facts', () => {
+  const blocks = [...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  assert.equal(blocks.length, 1, 'exactly one JSON-LD block');
+  const data = JSON.parse(blocks[0][1]);
+  assert.equal(data['@context'], 'https://schema.org');
+  const [site, biz] = data['@graph'];
+  assert.equal(site['@type'], 'WebSite');
+  assert.equal(site.url, 'https://lenu.me/');
+  assert.deepEqual(site.inLanguage, ['ar', 'en']);
+  assert.equal(biz['@type'], 'ProfessionalService');
+  assert.equal(biz.name, 'Lenu');
+  assert.equal(biz.telephone, '+201154684553');
+  assert.equal(biz.email, 'ahmed@lenu.me');
+  assert.deepEqual(biz.areaServed.map((a) => a.name), ['Sohag', 'Upper Egypt']);
+  for (const invented of ['aggregateRating', 'review', 'priceRange', 'address', 'openingHours', 'sameAs']) {
+    assert.ok(!(invented in biz), `JSON-LD must not invent ${invented}`);
+  }
+});
+
 // --- 6. Nav: 5 items (DESIGN §4.2), mirroring page order ---
 
 const EXPECTED_NAV = ['demos', 'services', 'work', 'pricing', 'faq'];

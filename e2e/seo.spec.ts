@@ -174,3 +174,18 @@ test('meta/OG localise for ?lang=en, Arabic stays the static default', async ({ 
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://lenu.me/');
   expectNoConsoleErrors(consoleErrors);
 });
+
+test('json-ld structured data parses with published facts only', async ({ page, consoleErrors }) => {
+  await mockApi(page);
+  await page.goto('/');
+  const raw = await page.locator('script[type="application/ld+json"]').textContent();
+  const data = JSON.parse(raw ?? '{}');
+  expect(data['@context']).toBe('https://schema.org');
+  const biz = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'ProfessionalService');
+  expect(biz.name).toBe('Lenu');
+  expect(biz.telephone).toBe('+201154684553');
+  expect(biz.email).toBe('ahmed@lenu.me');
+  expect(biz.aggregateRating).toBeUndefined();
+  expect(biz.priceRange).toBeUndefined();
+  expectNoConsoleErrors(consoleErrors);
+});
