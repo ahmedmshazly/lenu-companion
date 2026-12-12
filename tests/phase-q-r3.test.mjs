@@ -37,6 +37,7 @@ const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf
 const legalView = readFileSync(join(SRC, 'components/LegalView.tsx'), 'utf8');
 const postDetail = readFileSync(join(SRC, 'components/PostDetailView.tsx'), 'utf8');
 const contactSection = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
+const breathingZone = readFileSync(join(SRC, 'components/BreathingZone.tsx'), 'utf8');
 const footer = readFileSync(join(SRC, 'components/SiteFooter.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const mascot = readFileSync(join(SRC, 'components/Mascot.tsx'), 'utf8');
@@ -193,7 +194,8 @@ test('reveal coverage: every home section + breathing zones + footer reveal; her
   for (const id of ['pain', 'demos', 'services', 'work', 'process', 'pricing', 'notes', 'faq', 'founder', 'contact']) {
     assert.ok(sectionTag(id).includes('data-reveal="true"'), `section #${id} has no data-reveal`);
   }
-  assert.equal((app.match(/<div className="breathing-zone wrap" data-reveal="true">/g) || []).length, 2, 'both breathing zones must reveal');
+  assert.equal((app.match(/<BreathingZone line=\{c\.breathingZone2?\} \/>/g) || []).length, 2, 'both breathing zones must mount');
+  assert.ok(breathingZone.includes('<div className="breathing-zone wrap" data-reveal="true">'), 'both breathing zones must reveal');
   // (App.tsx split step 5: the footer lives in SiteFooter.tsx now.)
   assert.ok(footer.includes('<footer className="wrap footer" data-reveal="true">'), 'footer has no data-reveal');
   // The hero owns its own entrance (greet rise-in) and must not also reveal.

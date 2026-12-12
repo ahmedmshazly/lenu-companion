@@ -25,6 +25,7 @@ const processSection = readFileSync(join(SRC, 'components/ProcessSection.tsx'), 
 const pricingSection = readFileSync(join(SRC, 'components/PricingSection.tsx'), 'utf8');
 const notesSection = readFileSync(join(SRC, 'components/NotesSection.tsx'), 'utf8');
 const contactSection = readFileSync(join(SRC, 'components/ContactSection.tsx'), 'utf8');
+const breathingZone = readFileSync(join(SRC, 'components/BreathingZone.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 const navSrc = readFileSync(join(SRC, 'lib/navigation.ts'), 'utf8');
 
@@ -53,6 +54,7 @@ const home = app.slice(homeMain)
   .replace('<NotesSection c={c} lang={lang} posts={posts} postsFailed={postsFailed} postDetailLoading={postDetailLoading} postDetailFailed={postDetailFailed} vtSlug={vtSlug} whatsapp={whatsapp} whatsappNumber={whatsappNumber} onOpenPostDetail={openPostDetail} />', notesSection)
   .replace('<FaqSection c={c} whatsapp={whatsapp} />', faq)
   .replace('<FounderSection c={c} onOpenKigaliFaq={openKigaliFaq} />', founder)
+  .replace('<BreathingZone line={c.breathingZone2} />', breathingZone)
   .replace('<ContactSection c={c} lang={lang} whatsapp={whatsapp} whatsappNumber={whatsappNumber} email={email} emailHref={emailHref} link={link} enquiry={enquiry} enquiryErrors={enquiryErrors} enquiryFocus={enquiryFocus} enquiryMascotState={enquiryMascotState} enquirySuccessRef={enquirySuccessRef} lookup={lookup} onEnquiryFocus={handleEnquiryFocus} onEnquiryBlur={handleEnquiryBlur} onBlurEnquiryField={blurEnquiryField} onClearEnquiryFieldError={clearEnquiryFieldError} onSubmitEnquiry={submitEnquiry} onSubmitLookup={submitLookup} />', contactSection);
 
 const EXPECTED_ORDER = [
@@ -80,7 +82,8 @@ test('the second breathing zone sits between work and process', () => {
   assert.ok(workEnd > 0 && zone > 0 && process > 0, 'work, second breathing zone or process not found');
   assert.ok(workEnd < zone, 'second breathing zone is not after the work section');
   assert.ok(zone < process, 'second breathing zone is not before the process section');
-  assert.ok(home.includes('<p className="breathing-line">{c.breathingZone2}</p>'), 'second breathing zone does not render the ownership line');
+  assert.ok(app.includes('<BreathingZone line={c.breathingZone2} />'), 'second breathing zone does not render the ownership line');
+  assert.ok(breathingZone.includes('<p className="breathing-line">{line}</p>'), 'BreathingZone does not render its line');
   assert.ok(home.slice(zone, process).includes('<AntennaMark className="breathing-mark" />'), 'second breathing zone has no antenna divider mark');
 });
 

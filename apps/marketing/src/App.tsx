@@ -1,5 +1,5 @@
 import CompanionGuide from './CompanionGuide';
-import AntennaMark from './components/illustrations/AntennaMark';
+import BreathingZone from './components/BreathingZone';
 import FaqSection from './components/FaqSection';
 import FounderSection from './components/FounderSection';
 import HeroSection from './components/HeroSection';
@@ -147,10 +147,7 @@ export default function App() {
               large type. The antenna mark above it is the divider into
               the next section (§2.4). No button, no paragraph, nothing
               else competes. */}
-          <div className="breathing-zone wrap" data-reveal="true">
-            <AntennaMark className="breathing-mark" />
-            <p className="breathing-line">{c.breathingZone}</p>
-          </div>
+          <BreathingZone line={c.breathingZone} />
 
           {/* App.tsx split step 8 (PLAN.md §5): the pain section lives in
               components/PainSection.tsx — same markup, same copy. */}
@@ -172,10 +169,7 @@ export default function App() {
               line, large, alone — the ownership promise. Same
               breathing-zone markup as slice 4's zone above the pain
               section; no button, no paragraph, nothing else competes. */}
-          <div className="breathing-zone wrap" data-reveal="true">
-            <AntennaMark className="breathing-mark" />
-            <p className="breathing-line">{c.breathingZone2}</p>
-          </div>
+          <BreathingZone line={c.breathingZone2} />
 
           <ProcessSection c={c} />
 

@@ -16,12 +16,14 @@ const SRC = join(ROOT, 'apps/marketing/src');
 const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
 const hero = readFileSync(join(SRC, 'components/HeroSection.tsx'), 'utf8');
 const pain = readFileSync(join(SRC, 'components/PainSection.tsx'), 'utf8');
+const breathingZone = readFileSync(join(SRC, 'components/BreathingZone.tsx'), 'utf8');
 const copySrc = readFileSync(join(SRC, 'lib/copy.ts'), 'utf8');
 // (App.tsx split step 8: the hero + pain sections live in their
 // components now — expand the mounts so the order check below still
 // sees the sections in page order.)
 const home = app
   .replace('<HeroSection c={c} heroMascot={heroMascot} whatsapp={whatsapp} />', hero)
+  .replace('<BreathingZone line={c.breathingZone} />', breathingZone)
   .replace('<PainSection c={c} />', pain);
 const componentsCss = readFileSync(join(SRC, 'components.css'), 'utf8');
 const motionCss = readFileSync(join(SRC, 'motion.css'), 'utf8');
@@ -94,7 +96,8 @@ test('the breathing zone sits between the hero and the pain section', () => {
   assert.ok(heroEnd > 0 && zone > 0 && pain > 0, 'hero, breathing zone or pain section not found');
   assert.ok(heroEnd < zone, 'breathing zone is not after the hero');
   assert.ok(zone < pain, 'breathing zone is not before the pain section');
-  assert.ok(home.includes('<p className="breathing-line">{c.breathingZone}</p>'), 'breathing zone does not render the demo-first promise line');
+  assert.ok(app.includes('<BreathingZone line={c.breathingZone} />'), 'breathing zone does not render the demo-first promise line');
+  assert.ok(breathingZone.includes('<p className="breathing-line">{line}</p>'), 'BreathingZone does not render its line');
   assert.ok(home.includes('<AntennaMark className="breathing-mark" />'), 'breathing zone has no antenna divider mark');
   const css = stripComments(componentsCss);
   // The base rule (not the 880px override, which comes first in the
